@@ -9,29 +9,34 @@ namespace Janus.Infrastructure.Persistence.EF.DbContexts.Configurations;
 
 internal sealed class LedgerMemberConfiguration : IEntityTypeConfiguration<LedgerMember>
 {
+    private const string Table = "ledger_member";
+
     public void Configure(EntityTypeBuilder<LedgerMember> builder)
     {
-        builder.ToTable("ledger_member");
+        builder.ToTable(Table);
 
-        builder.HasKey(x => x.Id);
-        builder.Property(x => x.Id);
-        builder.Property(x => x.LedgerId);
-        builder.Property(x => x.UserId);
-
-        builder.Property(x => x.Role).HasColumnType("tinyint unsigned");
+        builder.HasKey(x => x.Id).HasName(JanusDbNaming.PrimaryKey(Table));
+        builder.Property(x => x.Id).AsUuidBinary();
+        builder.Property(x => x.LedgerId).AsUuidBinary();
+        builder.Property(x => x.UserId).AsUuidBinary();
+        builder.Property(x => x.Role).AsUnsignedEnumColumn();
 
         LedgerConfiguration.ConfigureAuditableColumns(builder);
 
-        builder.HasIndex(x => new { x.LedgerId, x.UserId }).IsUnique();
+        builder.HasIndex(x => new { x.LedgerId, x.UserId })
+               .IsUnique()
+               .HasDatabaseName(JanusDbNaming.UniqueIndex(Table, "ledger_id", "user_id"));
 
         builder.HasOne<Ledger>()
                .WithMany()
                .HasForeignKey(x => x.LedgerId)
+               .HasConstraintName(JanusDbNaming.ForeignKey(Table, "ledger_id"))
                .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne<User>()
                .WithMany()
                .HasForeignKey(x => x.UserId)
+               .HasConstraintName(JanusDbNaming.ForeignKey(Table, "user_id"))
                .OnDelete(DeleteBehavior.Restrict);
     }
 }

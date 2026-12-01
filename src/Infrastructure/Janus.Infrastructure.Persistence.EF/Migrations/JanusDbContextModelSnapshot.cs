@@ -24,118 +24,151 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Accounts.Account", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<byte[]>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("char(36)");
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("id");
 
                     b.Property<string>("Code")
                         .HasMaxLength(50)
-                        .HasColumnType("varchar(50)");
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("code");
 
                     b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
 
                     b.Property<ulong?>("CreatedBy")
-                        .HasColumnType("bigint unsigned");
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by");
 
                     b.Property<string>("CurrencyCode")
                         .IsRequired()
                         .HasMaxLength(3)
-                        .HasColumnType("char(3)");
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency_code");
 
                     b.Property<DateTimeOffset?>("DeletedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at");
 
                     b.Property<ulong?>("DeletedBy")
-                        .HasColumnType("bigint unsigned");
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by");
 
                     b.Property<ulong>("IsSystem")
-                        .HasColumnType("bit(1)");
+                        .HasColumnType("bit(1)")
+                        .HasColumnName("is_system");
 
-                    b.Property<Guid>("LedgerId")
-                        .HasColumnType("char(36)");
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ledger_id");
 
                     b.Property<DateTimeOffset?>("ModifiedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("updated_at");
 
                     b.Property<ulong?>("ModifiedBy")
-                        .HasColumnType("bigint unsigned");
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("varchar(200)");
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("name");
 
-                    b.Property<Guid?>("ParentAccountId")
-                        .HasColumnType("char(36)");
+                    b.Property<byte[]>("ParentAccountId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("parent_account_id");
 
                     b.Property<byte>("Type")
-                        .HasColumnType("tinyint unsigned");
+                        .HasColumnType("tinyint unsigned")
+                        .HasColumnName("type");
 
                     b.Property<ulong>("Version")
                         .IsConcurrencyToken()
                         .HasColumnType("bigint unsigned")
                         .HasColumnName("row_version");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_account");
 
-                    b.HasIndex("ParentAccountId");
+                    b.HasIndex("ParentAccountId")
+                        .HasDatabaseName("ix_account_parent_account_id");
 
                     b.HasIndex("LedgerId", "Code")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("ux_account_ledger_id_code");
 
                     b.ToTable("account", (string)null);
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.JournalEntries.Entities.JournalLine", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<byte[]>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("char(36)");
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("id");
 
-                    b.Property<Guid>("AccountId")
-                        .HasColumnType("char(36)");
+                    b.Property<byte[]>("AccountId")
+                        .IsRequired()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("account_id");
 
                     b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
 
                     b.Property<ulong?>("CreatedBy")
-                        .HasColumnType("bigint unsigned");
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by");
 
                     b.Property<string>("CurrencyCode")
                         .IsRequired()
                         .HasMaxLength(3)
-                        .HasColumnType("char(3)");
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency_code");
 
                     b.Property<DateTimeOffset?>("DeletedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at");
 
                     b.Property<ulong?>("DeletedBy")
-                        .HasColumnType("bigint unsigned");
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by");
 
                     b.Property<decimal?>("ExchangeRate")
-                        .HasColumnType("decimal(28,8)");
+                        .HasColumnType("decimal(28,8)")
+                        .HasColumnName("exchange_rate");
 
                     b.Property<decimal?>("FunctionalAmount")
-                        .HasColumnType("decimal(28,8)");
+                        .HasColumnType("decimal(28,8)")
+                        .HasColumnName("functional_amount");
 
-                    b.Property<Guid>("JournalEntryId")
-                        .HasColumnType("char(36)");
+                    b.Property<byte[]>("JournalEntryId")
+                        .IsRequired()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("journal_entry_id");
 
-                    b.Property<Guid>("LedgerId")
-                        .HasColumnType("char(36)");
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ledger_id");
 
                     b.Property<string>("Memo")
                         .HasMaxLength(500)
-                        .HasColumnType("varchar(500)");
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("memo");
 
                     b.Property<DateTimeOffset?>("ModifiedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("updated_at");
 
                     b.Property<ulong?>("ModifiedBy")
-                        .HasColumnType("bigint unsigned");
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by");
 
                     b.Property<decimal>("SignedAmount")
                         .HasColumnType("decimal(28,8)")
@@ -146,294 +179,372 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .HasColumnType("bigint unsigned")
                         .HasColumnName("row_version");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_journal_line");
 
-                    b.HasIndex("AccountId");
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_journal_line_account_id");
 
-                    b.HasIndex("JournalEntryId");
+                    b.HasIndex("JournalEntryId")
+                        .HasDatabaseName("ix_journal_line_journal_entry_id");
 
-                    b.HasIndex("LedgerId", "AccountId");
+                    b.HasIndex("LedgerId", "AccountId")
+                        .HasDatabaseName("ix_journal_line_ledger_id_account_id");
 
                     b.ToTable("journal_line", (string)null);
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.JournalEntries.JournalEntry", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<byte[]>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("char(36)");
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("id");
 
                     b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
 
                     b.Property<ulong?>("CreatedBy")
-                        .HasColumnType("bigint unsigned");
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by");
 
                     b.Property<DateTimeOffset?>("DeletedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at");
 
                     b.Property<ulong?>("DeletedBy")
-                        .HasColumnType("bigint unsigned");
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by");
 
-                    b.Property<Guid>("LedgerId")
-                        .HasColumnType("char(36)");
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ledger_id");
 
                     b.Property<string>("Memo")
                         .HasMaxLength(500)
-                        .HasColumnType("varchar(500)");
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("memo");
 
                     b.Property<DateTimeOffset?>("ModifiedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("updated_at");
 
                     b.Property<ulong?>("ModifiedBy")
-                        .HasColumnType("bigint unsigned");
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by");
 
                     b.Property<DateOnly>("OccurredOn")
-                        .HasColumnType("date");
+                        .HasColumnType("date")
+                        .HasColumnName("occurred_on");
 
                     b.Property<DateTimeOffset?>("PostedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("posted_at");
 
-                    b.Property<Guid?>("ReversesEntryId")
-                        .HasColumnType("char(36)");
+                    b.Property<byte[]>("ReversesEntryId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("reverses_entry_id");
 
                     b.Property<byte>("Status")
-                        .HasColumnType("tinyint unsigned");
+                        .HasColumnType("tinyint unsigned")
+                        .HasColumnName("status");
 
                     b.Property<ulong>("Version")
                         .IsConcurrencyToken()
                         .HasColumnType("bigint unsigned")
                         .HasColumnName("row_version");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_journal_entry");
 
-                    b.HasIndex("LedgerId");
+                    b.HasIndex("LedgerId")
+                        .HasDatabaseName("ix_journal_entry_ledger_id");
 
-                    b.HasIndex("ReversesEntryId");
+                    b.HasIndex("ReversesEntryId")
+                        .HasDatabaseName("ix_journal_entry_reverses_entry_id");
 
                     b.ToTable("journal_entry", (string)null);
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Ledgers.Entities.LedgerMember", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<byte[]>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("char(36)");
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("id");
 
                     b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
 
                     b.Property<ulong?>("CreatedBy")
-                        .HasColumnType("bigint unsigned");
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by");
 
                     b.Property<DateTimeOffset?>("DeletedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at");
 
                     b.Property<ulong?>("DeletedBy")
-                        .HasColumnType("bigint unsigned");
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by");
 
-                    b.Property<Guid>("LedgerId")
-                        .HasColumnType("char(36)");
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ledger_id");
 
                     b.Property<DateTimeOffset?>("ModifiedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("updated_at");
 
                     b.Property<ulong?>("ModifiedBy")
-                        .HasColumnType("bigint unsigned");
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by");
 
                     b.Property<byte>("Role")
-                        .HasColumnType("tinyint unsigned");
+                        .HasColumnType("tinyint unsigned")
+                        .HasColumnName("role");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("char(36)");
+                    b.Property<byte[]>("UserId")
+                        .IsRequired()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("user_id");
 
                     b.Property<ulong>("Version")
                         .IsConcurrencyToken()
                         .HasColumnType("bigint unsigned")
                         .HasColumnName("row_version");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_ledger_member");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_ledger_member_user_id");
 
                     b.HasIndex("LedgerId", "UserId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("ux_ledger_member_ledger_id_user_id");
 
                     b.ToTable("ledger_member", (string)null);
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Ledgers.Ledger", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<byte[]>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("char(36)");
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("id");
 
                     b.Property<string>("BaseCurrencyCode")
                         .IsRequired()
                         .HasMaxLength(3)
-                        .HasColumnType("char(3)");
+                        .HasColumnType("char(3)")
+                        .HasColumnName("base_currency_code");
 
                     b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
 
                     b.Property<ulong?>("CreatedBy")
-                        .HasColumnType("bigint unsigned");
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by");
 
                     b.Property<DateTimeOffset?>("DeletedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at");
 
                     b.Property<ulong?>("DeletedBy")
-                        .HasColumnType("bigint unsigned");
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by");
 
                     b.Property<byte>("EncryptionMode")
-                        .HasColumnType("tinyint unsigned");
+                        .HasColumnType("tinyint unsigned")
+                        .HasColumnName("encryption_mode");
 
                     b.Property<DateTimeOffset?>("ModifiedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("updated_at");
 
                     b.Property<ulong?>("ModifiedBy")
-                        .HasColumnType("bigint unsigned");
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("varchar(200)");
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("name");
 
                     b.Property<ulong>("Version")
                         .IsConcurrencyToken()
                         .HasColumnType("bigint unsigned")
                         .HasColumnName("row_version");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_ledger");
 
                     b.ToTable("ledger", (string)null);
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities.AuditLog", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<byte[]>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("char(36)");
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("id");
 
                     b.Property<string>("Action")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("varchar(50)");
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("action");
 
-                    b.Property<Guid?>("ActorUserId")
-                        .HasColumnType("char(36)");
+                    b.Property<byte[]>("ActorUserId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("actor_user_id");
 
                     b.Property<string>("CorrelationId")
                         .HasMaxLength(36)
-                        .HasColumnType("varchar(36)");
+                        .HasColumnType("varchar(36)")
+                        .HasColumnName("correlation_id");
 
                     b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
 
                     b.Property<ulong?>("CreatedBy")
-                        .HasColumnType("bigint unsigned");
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by");
 
                     b.Property<DateTimeOffset?>("DeletedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at");
 
                     b.Property<ulong?>("DeletedBy")
-                        .HasColumnType("bigint unsigned");
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by");
 
-                    b.Property<Guid>("EntityId")
-                        .HasColumnType("char(36)");
+                    b.Property<byte[]>("EntityId")
+                        .IsRequired()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("entity_id");
 
                     b.Property<string>("EntityType")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("entity_type");
 
-                    b.Property<Guid>("LedgerId")
-                        .HasColumnType("char(36)");
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ledger_id");
 
                     b.Property<DateTimeOffset?>("ModifiedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
 
                     b.Property<ulong?>("ModifiedBy")
-                        .HasColumnType("bigint unsigned");
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by");
 
                     b.Property<DateTimeOffset>("OccurredAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("occurred_at");
 
                     b.Property<string>("PayloadJson")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasColumnType("longtext")
+                        .HasColumnName("payload_json");
 
-                    b.Property<uint>("Version")
-                        .HasColumnType("int unsigned");
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_audit_log");
 
-                    b.HasIndex("LedgerId", "OccurredAt");
+                    b.HasIndex("LedgerId", "OccurredAt")
+                        .HasDatabaseName("ix_audit_log_ledger_id_occurred_at");
 
                     b.ToTable("audit_log", (string)null);
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities.ChangeLog", b =>
                 {
-                    b.Property<Guid>("LedgerId")
-                        .HasColumnType("char(36)");
+                    b.Property<byte[]>("LedgerId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ledger_id");
 
                     b.Property<ulong>("Seq")
-                        .HasColumnType("bigint unsigned");
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("seq");
 
-                    b.Property<Guid?>("AuditLogId")
-                        .HasColumnType("char(36)");
+                    b.Property<byte[]>("AuditLogId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("audit_log_id");
 
-                    b.Property<Guid>("ChangeId")
-                        .HasColumnType("char(36)")
+                    b.Property<byte[]>("ChangeId")
+                        .IsRequired()
+                        .HasColumnType("binary(16)")
                         .HasColumnName("change_id");
 
-                    b.Property<Guid>("EntityId")
-                        .HasColumnType("char(36)");
+                    b.Property<byte[]>("EntityId")
+                        .IsRequired()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("entity_id");
 
                     b.Property<string>("EntityType")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("entity_type");
 
                     b.Property<DateTimeOffset>("OccurredAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("occurred_at");
 
                     b.Property<string>("Operation")
                         .IsRequired()
                         .HasMaxLength(20)
-                        .HasColumnType("varchar(20)");
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("operation");
 
-                    b.HasKey("LedgerId", "Seq");
-
-                    b.HasIndex("LedgerId", "Seq");
+                    b.HasKey("LedgerId", "Seq")
+                        .HasName("pk_change_log");
 
                     b.ToTable("change_log", (string)null);
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Users.User", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<byte[]>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("char(36)");
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("id");
 
                     b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
 
                     b.Property<DateTimeOffset?>("DeletedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at");
 
                     b.Property<string>("DisplayName")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("varchar(200)");
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("display_name");
 
                     b.Property<string>("Email")
                         .HasMaxLength(320)
-                        .HasColumnType("varchar(320)");
+                        .HasColumnType("varchar(320)")
+                        .HasColumnName("email");
 
                     b.Property<DateTimeOffset?>("ModifiedAt")
                         .HasColumnType("datetime(6)")
@@ -441,21 +552,26 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
 
                     b.Property<string>("Phone")
                         .HasMaxLength(20)
-                        .HasColumnType("varchar(20)");
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("phone");
 
                     b.Property<string>("PreferredLocale")
                         .IsRequired()
                         .HasMaxLength(5)
-                        .HasColumnType("char(5)");
+                        .HasColumnType("char(5)")
+                        .HasColumnName("preferred_locale");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_user");
 
                     b.HasIndex("Email")
                         .IsUnique()
+                        .HasDatabaseName("ux_user_email")
                         .HasFilter("email IS NOT NULL");
 
                     b.HasIndex("Phone")
                         .IsUnique()
+                        .HasDatabaseName("ux_user_phone")
                         .HasFilter("phone IS NOT NULL");
 
                     b.ToTable("user", (string)null);
@@ -467,12 +583,14 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .WithMany()
                         .HasForeignKey("LedgerId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_account_ledger_id");
 
                     b.HasOne("Janus.Domain.Models.Core.Aggregate.Accounts.Account", null)
                         .WithMany()
                         .HasForeignKey("ParentAccountId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_account_parent_account_id");
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.JournalEntries.Entities.JournalLine", b =>
@@ -481,19 +599,22 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .WithMany()
                         .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_journal_line_account_id");
 
                     b.HasOne("Janus.Domain.Models.Core.Aggregate.JournalEntries.JournalEntry", null)
                         .WithMany("_lines")
                         .HasForeignKey("JournalEntryId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_journal_line_journal_entry_id");
 
                     b.HasOne("Janus.Domain.Models.Core.Aggregate.Ledgers.Ledger", null)
                         .WithMany()
                         .HasForeignKey("LedgerId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_journal_line_ledger_id");
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.JournalEntries.JournalEntry", b =>
@@ -502,12 +623,14 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .WithMany()
                         .HasForeignKey("LedgerId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_journal_entry_ledger_id");
 
                     b.HasOne("Janus.Domain.Models.Core.Aggregate.JournalEntries.JournalEntry", null)
                         .WithMany()
                         .HasForeignKey("ReversesEntryId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_journal_entry_reverses_entry_id");
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Ledgers.Entities.LedgerMember", b =>
@@ -516,13 +639,25 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .WithMany()
                         .HasForeignKey("LedgerId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_ledger_member_ledger_id");
 
                     b.HasOne("Janus.Domain.Models.Core.Aggregate.Users.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_ledger_member_user_id");
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities.AuditLog", b =>
+                {
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Ledgers.Ledger", null)
+                        .WithMany()
+                        .HasForeignKey("LedgerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_audit_log_ledger_id");
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.JournalEntries.JournalEntry", b =>

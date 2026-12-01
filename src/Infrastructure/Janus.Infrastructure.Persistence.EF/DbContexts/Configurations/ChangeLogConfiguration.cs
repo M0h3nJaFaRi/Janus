@@ -7,22 +7,23 @@ namespace Janus.Infrastructure.Persistence.EF.DbContexts.Configurations;
 
 internal sealed class ChangeLogConfiguration : IEntityTypeConfiguration<ChangeLog>
 {
+    private const string Table = "change_log";
+
     public void Configure(EntityTypeBuilder<ChangeLog> builder)
     {
-        builder.ToTable("change_log");
+        builder.ToTable(Table);
 
-        builder.HasKey(x => new { x.LedgerId, x.Seq });
+        builder.HasKey(x => new { x.LedgerId, x.Seq })
+               .HasName(JanusDbNaming.PrimaryKey(Table));
 
-        builder.Property(x => x.LedgerId);
+        builder.Property(x => x.LedgerId).AsUuidBinary();
         builder.Property(x => x.Seq).HasColumnType("bigint unsigned");
-        builder.Property(x => x.ChangeId).HasColumnName("change_id");
-        builder.Property(x => x.EntityId);
-        builder.Property(x => x.AuditLogId);
+        builder.Property(x => x.ChangeId).HasColumnName("change_id").AsUuidBinary();
+        builder.Property(x => x.EntityId).AsUuidBinary();
+        builder.Property(x => x.AuditLogId).AsNullableUuidBinary();
 
-        builder.Property(x => x.EntityType).HasMaxLength(100).IsRequired();
-        builder.Property(x => x.Operation).HasMaxLength(20).IsRequired();
+        builder.Property(x => x.EntityType).HasMaxLength(JanusColumnLengths.EntityType).IsRequired();
+        builder.Property(x => x.Operation).HasMaxLength(JanusColumnLengths.ChangeOperation).IsRequired();
         builder.Property(x => x.OccurredAt).AsUtcDateTime();
-
-        builder.HasIndex(x => new { x.LedgerId, x.Seq });
     }
 }

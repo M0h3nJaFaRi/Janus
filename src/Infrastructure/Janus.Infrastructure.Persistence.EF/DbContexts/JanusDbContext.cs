@@ -9,6 +9,7 @@ using Janus.Domain.Models.Core.Aggregate.Ledgers;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Entities;
 using Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities;
 using Janus.Domain.Models.Core.Aggregate.Users;
+using Janus.Infrastructure.Persistence.EF.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Common.Infrastructure.Persistence.EF.DbContexts;
 
@@ -58,6 +59,7 @@ public sealed class JanusDbContext : BaseDbContext
     protected sealed override void OnModelCreatingInternal(ModelBuilder modelBuilder)
     {
         base.OnModelCreatingInternal(modelBuilder);
+        modelBuilder.ApplyJanusRelationalNaming();
         ConfigureJanusQueryFilters(modelBuilder);
     }
 

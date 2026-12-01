@@ -7,17 +7,22 @@ namespace Janus.Infrastructure.Persistence.EF.DbContexts.Configurations;
 
 internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
 {
+    private const string Table = "user";
+
     public void Configure(EntityTypeBuilder<User> builder)
     {
-        builder.ToTable("user");
+        builder.ToTable(Table);
 
-        builder.HasKey(x => x.Id);
-        builder.Property(x => x.Id);
+        builder.HasKey(x => x.Id).HasName(JanusDbNaming.PrimaryKey(Table));
+        builder.Property(x => x.Id).AsUuidBinary();
 
-        builder.Property(x => x.Email).HasMaxLength(320);
-        builder.Property(x => x.Phone).HasMaxLength(20);
-        builder.Property(x => x.DisplayName).HasMaxLength(200).IsRequired();
-        builder.Property(x => x.PreferredLocale).HasMaxLength(5).IsRequired().HasColumnType("char(5)");
+        builder.Property(x => x.Email).HasMaxLength(JanusColumnLengths.Email);
+        builder.Property(x => x.Phone).HasMaxLength(JanusColumnLengths.Phone);
+        builder.Property(x => x.DisplayName).HasMaxLength(JanusColumnLengths.DisplayName).IsRequired();
+        builder.Property(x => x.PreferredLocale)
+               .HasMaxLength(JanusColumnLengths.PreferredLocale)
+               .IsRequired()
+               .HasColumnType("char(5)");
 
         builder.Property(x => x.CreatedAt).AsUtcDateTime();
         builder.Property(x => x.ModifiedAt).HasColumnName("updated_at").AsUtcDateTimeNullable();
@@ -29,7 +34,14 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Ignore(x => x.Version);
         builder.Ignore(x => x.DomainEvents);
 
-        builder.HasIndex(x => x.Email).IsUnique().HasFilter("email IS NOT NULL");
-        builder.HasIndex(x => x.Phone).IsUnique().HasFilter("phone IS NOT NULL");
+        builder.HasIndex(x => x.Email)
+               .IsUnique()
+               .HasDatabaseName(JanusDbNaming.UniqueIndex(Table, "email"))
+               .HasFilter("email IS NOT NULL");
+
+        builder.HasIndex(x => x.Phone)
+               .IsUnique()
+               .HasDatabaseName(JanusDbNaming.UniqueIndex(Table, "phone"))
+               .HasFilter("phone IS NOT NULL");
     }
 }

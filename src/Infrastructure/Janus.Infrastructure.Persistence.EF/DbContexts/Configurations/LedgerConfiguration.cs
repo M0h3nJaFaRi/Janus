@@ -8,16 +8,21 @@ namespace Janus.Infrastructure.Persistence.EF.DbContexts.Configurations;
 
 internal sealed class LedgerConfiguration : IEntityTypeConfiguration<Ledger>
 {
+    private const string Table = "ledger";
+
     public void Configure(EntityTypeBuilder<Ledger> builder)
     {
-        builder.ToTable("ledger");
+        builder.ToTable(Table);
 
-        builder.HasKey(x => x.Id);
-        builder.Property(x => x.Id);
+        builder.HasKey(x => x.Id).HasName(JanusDbNaming.PrimaryKey(Table));
+        builder.Property(x => x.Id).AsUuidBinary();
 
-        builder.Property(x => x.Name).HasMaxLength(200).IsRequired();
-        builder.Property(x => x.BaseCurrencyCode).HasMaxLength(3).IsRequired().HasColumnType("char(3)");
-        builder.Property(x => x.EncryptionMode).HasColumnType("tinyint unsigned");
+        builder.Property(x => x.Name).HasMaxLength(JanusColumnLengths.LedgerName).IsRequired();
+        builder.Property(x => x.BaseCurrencyCode)
+               .HasMaxLength(JanusColumnLengths.CurrencyCode)
+               .IsRequired()
+               .HasColumnType("char(3)");
+        builder.Property(x => x.EncryptionMode).AsUnsignedEnumColumn();
 
         ConfigureAuditableColumns(builder);
 

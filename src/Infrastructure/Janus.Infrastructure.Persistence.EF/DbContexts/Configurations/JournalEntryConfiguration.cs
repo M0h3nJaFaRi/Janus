@@ -9,34 +9,39 @@ namespace Janus.Infrastructure.Persistence.EF.DbContexts.Configurations;
 
 internal sealed class JournalEntryConfiguration : IEntityTypeConfiguration<JournalEntry>
 {
+    private const string Table = "journal_entry";
+
     public void Configure(EntityTypeBuilder<JournalEntry> builder)
     {
-        builder.ToTable("journal_entry");
+        builder.ToTable(Table);
 
-        builder.HasKey(x => x.Id);
-        builder.Property(x => x.Id);
-        builder.Property(x => x.LedgerId);
-        builder.Property(x => x.Status).HasColumnType("tinyint unsigned");
+        builder.HasKey(x => x.Id).HasName(JanusDbNaming.PrimaryKey(Table));
+        builder.Property(x => x.Id).AsUuidBinary();
+        builder.Property(x => x.LedgerId).AsUuidBinary();
+        builder.Property(x => x.Status).AsUnsignedEnumColumn();
         builder.Property(x => x.OccurredOn).HasColumnType("date");
         builder.Property(x => x.PostedAt).AsUtcDateTimeNullable();
-        builder.Property(x => x.Memo).HasMaxLength(500);
-        builder.Property(x => x.ReversesEntryId);
+        builder.Property(x => x.Memo).HasMaxLength(JanusColumnLengths.PersianText);
+        builder.Property(x => x.ReversesEntryId).AsNullableUuidBinary();
 
         LedgerConfiguration.ConfigureAuditableColumns(builder);
 
         builder.HasOne<Ledger>()
                .WithMany()
                .HasForeignKey(x => x.LedgerId)
+               .HasConstraintName(JanusDbNaming.ForeignKey(Table, "ledger_id"))
                .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne<JournalEntry>()
                .WithMany()
                .HasForeignKey(x => x.ReversesEntryId)
+               .HasConstraintName(JanusDbNaming.ForeignKey(Table, "reverses_entry_id"))
                .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasMany<JournalLine>("_lines")
                .WithOne()
                .HasForeignKey(x => x.JournalEntryId)
+               .HasConstraintName(JanusDbNaming.ForeignKey("journal_line", "journal_entry_id"))
                .OnDelete(DeleteBehavior.Cascade);
 
         builder.Ignore(x => x.Lines);
