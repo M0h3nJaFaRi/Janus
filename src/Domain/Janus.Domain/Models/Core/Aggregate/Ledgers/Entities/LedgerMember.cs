@@ -5,19 +5,36 @@ using Janus.Domain.Models.Core.Aggregate.Ledgers.Enums;
 namespace Janus.Domain.Models.Core.Aggregate.Ledgers.Entities;
 
 /// <summary>
-/// Membership and role within a ledger (IDN-03).
+/// Membership link between a platform user and a ledger with an authorization role (IDN-03).
 /// </summary>
 public sealed class LedgerMember : Entity<Guid>, ILedgerScoped
 {
+    /// <summary>
+    /// Ledger this membership belongs to.
+    /// </summary>
     public Guid LedgerId { get; private set; }
 
+    /// <summary>
+    /// Platform user that is a member.
+    /// </summary>
     public Guid UserId { get; private set; }
 
+    /// <summary>
+    /// Effective role for authorization within the ledger.
+    /// </summary>
     public LedgerMemberRole Role { get; private set; }
 
     private LedgerMember() { }
 
-    internal static LedgerMember Create(
+    /// <summary>
+    /// Creates a new ledger membership row.
+    /// </summary>
+    /// <param name="id">Member row identifier.</param>
+    /// <param name="ledgerId">Parent ledger.</param>
+    /// <param name="userId">Member user.</param>
+    /// <param name="role">Granted role.</param>
+    /// <param name="createdBy">Actor snowflake id when known.</param>
+    public static LedgerMember Create(
         Guid id,
         Guid ledgerId,
         Guid userId,

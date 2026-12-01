@@ -7,27 +7,56 @@ using Janus.Domain.Models.Core.Aggregate.Ledgers.ValueObjects;
 namespace Janus.Domain.Models.Core.Aggregate.Ledgers;
 
 /// <summary>
-/// Workspace / multi-ledger root (IDN-02). Not ledger-scoped itself.
+/// Workspace / multi-ledger root aggregate (IDN-02). Not ledger-scoped itself.
 /// </summary>
 public sealed class Ledger : AggregateRoot<Guid>
 {
-    private readonly DomainCollection<LedgerMember> _members = new();
+    private readonly DomainCollection<LedgerMember> _members;
 
-    public string Name { get; private set; } = string.Empty;
+    /// <summary>
+    /// Display name of the workspace.
+    /// </summary>
+    public string Name { get; private set; }
 
-    public string BaseCurrencyCode { get; private set; } = "IRR";
+    /// <summary>
+    /// ISO 4217 code for the ledger functional currency (e.g. IRR).
+    /// </summary>
+    public string BaseCurrencyCode { get; private set; }
 
-    public EncryptionMode EncryptionMode { get; private set; } = EncryptionMode.None;
+    /// <summary>
+    /// Reserved encryption policy for future E2EE milestones.
+    /// </summary>
+    public EncryptionMode EncryptionMode { get; private set; }
 
+    /// <summary>
+    /// In-memory members of this aggregate (persisted as separate rows).
+    /// </summary>
     public IReadOnlyList<LedgerMember> Members => _members;
 
-    private Ledger() { }
+    /// <summary>
+    /// EF Core materialization only.
+    /// </summary>
+    private Ledger()
+    {
+        _members = new DomainCollection<LedgerMember>();
+        Name = null!;
+        BaseCurrencyCode = null!;
+    }
 
+    /// <summary>
+    /// Creates a new ledger workspace.
+    /// </summary>
+    /// <param name="id">Ledger identifier.</param>
+    /// <param name="name">Validated display name.</param>
+    /// <param name="baseCurrencyCode">ISO 4217 currency code; defaults to IRR when omitted.</param>
+    /// <param name="createdBy">Actor snowflake id when known.</param>
+    /// <param name="encryptionMode">Encryption policy; only <see cref="EncryptionMode.None"/> in M0.</param>
     public static Ledger Create(
         Guid id,
         LedgerName name,
-        string baseCurrencyCode,
-        ulong? createdBy = null)
+        string baseCurrencyCode = "IRR",
+        ulong? createdBy = null,
+        EncryptionMode encryptionMode = EncryptionMode.None)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(baseCurrencyCode);
 
@@ -35,10 +64,18 @@ public sealed class Ledger : AggregateRoot<Guid>
         {
             Name = name.Value,
             BaseCurrencyCode = baseCurrencyCode.Trim().ToUpperInvariant(),
-            EncryptionMode = EncryptionMode.None,
+            EncryptionMode = encryptionMode,
         };
     }
 
+    /// <summary>
+    /// Adds a member to this ledger in the aggregate collection.
+    /// </summary>
+    /// <param name="memberId">New membership row id.</param>
+    /// <param name="userId">User to add.</param>
+    /// <param name="role">Role to grant.</param>
+    /// <param name="createdBy">Actor snowflake id when known.</param>
+    /// <returns>The created <see cref="LedgerMember"/>.</returns>
     public LedgerMember AddMember(Guid memberId, Guid userId, LedgerMemberRole role, ulong? createdBy = null)
     {
         var member = LedgerMember.Create(memberId, Id, userId, role, createdBy);
@@ -46,5 +83,10 @@ public sealed class Ledger : AggregateRoot<Guid>
         return member;
     }
 
-    private Ledger(Guid id, ulong? createdBy) : base(id, createdBy) { }
+    private Ledger(Guid id, ulong? createdBy) : base(id, createdBy)
+    {
+        _members = new DomainCollection<LedgerMember>();
+        Name = null!;
+        BaseCurrencyCode = null!;
+    }
 }

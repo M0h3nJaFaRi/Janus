@@ -3,28 +3,62 @@ using Janus.Domain.Models.Core.Abstractions;
 namespace Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities;
 
 /// <summary>
-/// Per-ledger monotonic sync cursor entry (PLT-06, ADR 0005). Not a standard <see cref="Entity{TId}"/> (composite key).
+/// Per-ledger monotonic sync cursor entry (PLT-06, ADR 0005).
 /// </summary>
 public sealed class ChangeLog : ILedgerScoped
 {
+    /// <summary>
+    /// Ledger whose sequence is advanced.
+    /// </summary>
     public Guid LedgerId { get; private set; }
 
+    /// <summary>
+    /// Monotonic sequence number within <see cref="LedgerId"/>.
+    /// </summary>
     public ulong Seq { get; private set; }
 
+    /// <summary>
+    /// Unique id for this change event (UUIDv7).
+    /// </summary>
     public Guid ChangeId { get; private set; }
 
-    public string EntityType { get; private set; } = string.Empty;
+    /// <summary>
+    /// Logical type name of the affected entity.
+    /// </summary>
+    public string EntityType { get; private set; }
 
+    /// <summary>
+    /// Identifier of the affected entity.
+    /// </summary>
     public Guid EntityId { get; private set; }
 
-    public string Operation { get; private set; } = string.Empty;
+    /// <summary>
+    /// Sync operation verb (upsert or delete).
+    /// </summary>
+    public string Operation { get; private set; }
 
+    /// <summary>
+    /// UTC time when the change occurred.
+    /// </summary>
     public DateTimeOffset OccurredAt { get; private set; }
 
+    /// <summary>
+    /// Optional link to a related <see cref="AuditLog"/> row.
+    /// </summary>
     public Guid? AuditLogId { get; private set; }
 
-    private ChangeLog() { }
+    /// <summary>
+    /// EF Core materialization only.
+    /// </summary>
+    private ChangeLog()
+    {
+        EntityType = null!;
+        Operation = null!;
+    }
 
+    /// <summary>
+    /// Creates a change-log cursor row for sync clients.
+    /// </summary>
     public static ChangeLog Create(
         Guid ledgerId,
         ulong seq,

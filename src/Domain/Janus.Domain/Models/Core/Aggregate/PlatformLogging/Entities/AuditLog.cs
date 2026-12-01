@@ -4,28 +4,63 @@ using Janus.Domain.Models.Core.Abstractions;
 namespace Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities;
 
 /// <summary>
-/// Append-only compliance audit row (PLT-01, ADR 0005).
+/// Append-only compliance audit row for mutating operations (PLT-01, ADR 0005).
 /// </summary>
 public sealed class AuditLog : Entity<Guid>, ILedgerScoped
 {
+    /// <summary>
+    /// Ledger context of the change.
+    /// </summary>
     public Guid LedgerId { get; private set; }
 
-    public string EntityType { get; private set; } = string.Empty;
+    /// <summary>
+    /// Logical type name of the affected entity (e.g. journal_entry).
+    /// </summary>
+    public string EntityType { get; private set; }
 
+    /// <summary>
+    /// Identifier of the affected entity.
+    /// </summary>
     public Guid EntityId { get; private set; }
 
-    public string Action { get; private set; } = string.Empty;
+    /// <summary>
+    /// Verb describing the mutation (create, update, delete, post, …).
+    /// </summary>
+    public string Action { get; private set; }
 
+    /// <summary>
+    /// User who performed the action when known.
+    /// </summary>
     public Guid? ActorUserId { get; private set; }
 
+    /// <summary>
+    /// UTC time when the change occurred.
+    /// </summary>
     public DateTimeOffset OccurredAt { get; private set; }
 
+    /// <summary>
+    /// Request or idempotency trace identifier.
+    /// </summary>
     public string? CorrelationId { get; private set; }
 
-    public string PayloadJson { get; private set; } = "{}";
+    /// <summary>
+    /// Redacted JSON snapshot of changed fields (no secrets).
+    /// </summary>
+    public string PayloadJson { get; private set; }
 
-    private AuditLog() { }
+    /// <summary>
+    /// EF Core materialization only.
+    /// </summary>
+    private AuditLog()
+    {
+        EntityType = null!;
+        Action = null!;
+        PayloadJson = null!;
+    }
 
+    /// <summary>
+    /// Creates an audit log row for a successful mutation.
+    /// </summary>
     public static AuditLog Create(
         Guid id,
         Guid ledgerId,
@@ -54,5 +89,10 @@ public sealed class AuditLog : Entity<Guid>, ILedgerScoped
         };
     }
 
-    private AuditLog(Guid id) : base(id) { }
+    private AuditLog(Guid id) : base(id)
+    {
+        EntityType = null!;
+        Action = null!;
+        PayloadJson = null!;
+    }
 }
