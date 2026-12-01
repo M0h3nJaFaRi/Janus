@@ -76,7 +76,7 @@ Janus/
 
 | Assembly | References (direct) | Test source today |
 |----------|---------------------|-------------------|
-| **Janus.Commen.UnitTests** | Common.Application, Common.Domain, Common.Framework | 5 helper tests |
+| **Janus.Common.UnitTests** | Common.Application, Common.Domain, Common.Framework | 5 helper tests |
 | **Janus.Domain.UnitTests** | Janus.Domain | Scaffold only |
 | **Janus.Application.UnitTests** | Janus.Application | Scaffold only |
 | **Janus.Framework.UnitTests** | Janus.Framework | Scaffold only |
@@ -225,7 +225,7 @@ Each row is **project → references → project**. Test projects are listed sep
 
 | Project | Direct references |
 |---------|-------------------|
-| **Janus.Commen.UnitTests** | Common.Application, Common.Domain, Common.Framework |
+| **Janus.Common.UnitTests** | Common.Application, Common.Domain, Common.Framework |
 | **Janus.Domain.UnitTests** | Janus.Domain |
 | **Janus.Application.UnitTests** | Janus.Application |
 | **Janus.Framework.UnitTests** | Janus.Framework |

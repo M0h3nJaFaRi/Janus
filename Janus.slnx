@@ -106,6 +106,9 @@
     <Project Path="tests/IntegrationTests/Api/Janus.Api.IntegrationTests/Janus.Api.IntegrationTests.csproj" />
     <Project Path="tests/IntegrationTests/Scheduler/Janus.Scheduler.IntegrationTests/Janus.Scheduler.IntegrationTests.csproj" />
   </Folder>
+  <Folder Name="/tests/ArchitectureTests/">
+    <Project Path="tests/ArchitectureTests/Janus.ArchitectureTests/Janus.ArchitectureTests.csproj" />
+  </Folder>
   <Folder Name="/tests/UnitTests/" />
   <Folder Name="/tests/UnitTests/Hosts/">
     <Project Path="tests/UnitTests/Janus.Api.UnitTests/Janus.Api.UnitTests.csproj" />
@@ -113,7 +116,7 @@
   </Folder>
   <Folder Name="/tests/UnitTests/Src/">
     <Project Path="tests/UnitTests/Janus.Application.UnitTests/Janus.Application.UnitTests.csproj" />
-    <Project Path="tests/UnitTests/Janus.Commen.UnitTests/Janus.Commen.UnitTests.csproj" />
+    <Project Path="tests/UnitTests/Janus.Common.UnitTests/Janus.Common.UnitTests.csproj" />
     <Project Path="tests/UnitTests/Janus.Domain.UnitTests/Janus.Domain.UnitTests.csproj" />
     <Project Path="tests/UnitTests/Janus.Framework.UnitTests/Janus.Framework.UnitTests.csproj" />
     <Project Path="tests/UnitTests/Janus.Infrastructure.UnitTests/Janus.Infrastructure.UnitTests.csproj" />

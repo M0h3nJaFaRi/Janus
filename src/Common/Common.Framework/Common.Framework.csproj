@@ -25,7 +25,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="Janus.Commen.UnitTests" />
+    <InternalsVisibleTo Include="Janus.Common.UnitTests" />
   </ItemGroup>
 
 </Project>
