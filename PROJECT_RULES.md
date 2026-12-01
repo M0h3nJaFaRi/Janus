@@ -145,4 +145,4 @@ These come from reviewing the current dependency graph. Implement only after the
 - **P6:** Decide the scheduler engine (Quartz.NET or Hangfire), the distributed-lock mechanism, and where the outbox dispatcher runs.
 - **P7:** Decide how `Common.*` is shared across products (project references, NuGet feed or submodule) and how it is versioned.
 
-Status: P1 [ ] P2 [ ] P3 [ ] P4 [ ] P5 [ ] P6 [ ] P7 [ ]
+Status: P1 [x] P2 [ ] P3 [x] P4 [x] P5 [x] P6 [x] P7 [x] — see `docs/adr/0007-structure-review-p1-p7.md` (P2 phased modify; P5 persistence integration tests deferred).

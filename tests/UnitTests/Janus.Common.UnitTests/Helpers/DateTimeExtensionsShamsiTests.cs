@@ -1,6 +1,6 @@
 using Common.Framework.Extentions.DateTimes;
 
-namespace Janus.Commen.UnitTests.Helpers;
+namespace Janus.Common.UnitTests.Helpers;
 
 public sealed class DateTimeExtensionsShamsiTests
 {

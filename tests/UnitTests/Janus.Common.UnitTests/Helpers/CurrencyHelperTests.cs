@@ -2,7 +2,7 @@ using System.Net;
 using System.Text;
 using Common.Framework.Helpers.Currency;
 
-namespace Janus.Commen.UnitTests.Helpers;
+namespace Janus.Common.UnitTests.Helpers;
 
 public sealed class CurrencyHelperTests : IDisposable
 {

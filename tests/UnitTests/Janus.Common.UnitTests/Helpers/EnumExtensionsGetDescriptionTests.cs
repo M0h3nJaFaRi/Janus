@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using Common.Framework.Extentions.Enums;
 
-namespace Janus.Commen.UnitTests.Helpers;
+namespace Janus.Common.UnitTests.Helpers;
 
 public sealed class EnumExtensionsGetDescriptionTests
 {
