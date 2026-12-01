@@ -1,4 +1,4 @@
-using Janus.Domain.Models.Core.Events;
+using Common.Domain.Events;
 
 namespace Janus.Domain.Models.Core.Aggregate.Ledgers.Events;
 
@@ -6,4 +6,4 @@ namespace Janus.Domain.Models.Core.Aggregate.Ledgers.Events;
 /// Raised when ledger settings such as name or base currency change.
 /// </summary>
 public sealed record LedgerEditedEvent(Guid LedgerId, DateTimeOffset OccurredAtUtc)
-    : JanusDomainEvent(OccurredAtUtc);
+    : DomainEvent(OccurredAtUtc);

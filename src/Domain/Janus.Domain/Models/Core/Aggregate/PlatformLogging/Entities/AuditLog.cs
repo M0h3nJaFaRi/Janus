@@ -2,7 +2,6 @@ using Common.Domain.Core;
 using Common.Domain.Events;
 using Janus.Domain.Models.Core.Abstractions;
 using Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities.Events;
-using Janus.Domain.Models.Core.Events;
 
 namespace Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities;
 

@@ -1,4 +1,4 @@
-using Janus.Domain.Models.Core.Events;
+using Common.Domain.Events;
 
 namespace Janus.Domain.Models.Core.Aggregate.Users.Events;
 
@@ -6,4 +6,4 @@ namespace Janus.Domain.Models.Core.Aggregate.Users.Events;
 /// Raised when a new platform user is registered.
 /// </summary>
 public sealed record UserCreatedEvent(Guid UserId, DateTimeOffset OccurredAtUtc)
-    : JanusDomainEvent(OccurredAtUtc);
+    : DomainEvent(OccurredAtUtc);

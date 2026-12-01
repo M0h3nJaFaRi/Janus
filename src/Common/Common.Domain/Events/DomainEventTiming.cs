@@ -1,4 +1,4 @@
-namespace Janus.Domain.Models.Core.Events;
+namespace Common.Domain.Events;
 
 /// <summary>
 /// Normalizes occurrence timestamps for domain events when no <c>IClock</c> is available in Domain yet.

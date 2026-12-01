@@ -1,4 +1,4 @@
-using Janus.Domain.Models.Core.Events;
+using Common.Domain.Events;
 
 namespace Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities.Events;
 
@@ -9,4 +9,4 @@ public sealed record ChangeLogEditedEvent(
     Guid LedgerId,
     Guid ChangeLogId,
     DateTimeOffset OccurredAtUtc)
-    : JanusDomainEvent(OccurredAtUtc);
+    : DomainEvent(OccurredAtUtc);

@@ -1,6 +1,4 @@
-using Common.Domain.Events;
-
-namespace Janus.Domain.Models.Core.Events;
+namespace Common.Domain.Events;
 
 /// <summary>
 /// Collects domain events for entities that are not aggregate roots (Reggie <see cref="Common.Domain.Core.Entity{TId}"/> has no event list).

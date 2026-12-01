@@ -1,4 +1,4 @@
-using Janus.Domain.Models.Core.Events;
+using Common.Domain.Events;
 
 namespace Janus.Domain.Models.Core.Aggregate.Ledgers.Events;
 
@@ -6,4 +6,4 @@ namespace Janus.Domain.Models.Core.Aggregate.Ledgers.Events;
 /// Raised when a ledger is soft-deleted.
 /// </summary>
 public sealed record LedgerDeletedEvent(Guid LedgerId, DateTimeOffset OccurredAtUtc)
-    : JanusDomainEvent(OccurredAtUtc);
+    : DomainEvent(OccurredAtUtc);
