@@ -39,7 +39,9 @@
     <File Path="solutionItem/deployment/k8s/stage/scheduler/secrets.yaml" />
     <File Path="solutionItem/deployment/packages/stage/scheduler/nuget.config" />
   </Folder>
-  <Folder Name="/solutionitem/docs/" />
+  <Folder Name="/solutionitem/docs/">
+    <File Path="README.md" />
+  </Folder>
   <Folder Name="/solutionitem/docs/feature/" />
   <Folder Name="/solutionitem/docs/presentation/" />
   <Folder Name="/solutionitem/docs/presentation/api/">
