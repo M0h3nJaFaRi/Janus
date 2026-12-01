@@ -123,6 +123,12 @@ Modules (Identity, Ledger, Budgeting, Obligations, Assets, Projects, Collaborati
 - No static mutable state; dependency injection only.
 - Meaningful names; public APIs documented; no commented-out code.
 
+### Enumerations
+1. **Underlying type:** member count ≤255 → `: byte`; ≤65535 → `: ushort`; otherwise `: uint`.
+2. **Type documentation:** English `///` summary on the enum type.
+3. **Member documentation:** English `///` summary on each enum member.
+4. **Localization:** `[Description("فارسی")]` on each member (`System.ComponentModel`) for UI and API display; use sensible Persian labels for Janus domain values.
+
 ## 14. Workflow and definition of done
 - Small PRs; conventional commit messages; one concern per PR.
 - ADR in `docs/adr/` for any irreversible or structural decision (money model, IDs, multi-currency posting, sync policy, search engine, scheduler choice, reference changes).
