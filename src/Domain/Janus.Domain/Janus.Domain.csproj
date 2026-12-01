@@ -7,11 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Core\**" />
     <Compile Remove="Markets\**" />
-    <EmbeddedResource Remove="Core\**" />
     <EmbeddedResource Remove="Markets\**" />
-    <None Remove="Core\**" />
     <None Remove="Markets\**" />
   </ItemGroup>
 

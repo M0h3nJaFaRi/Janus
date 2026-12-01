@@ -9,6 +9,8 @@ using Janus.Infrastructure.Persistence.EF.Health;
 using Janus.Infrastructure.Persistence.EF.Interceptors;
 using Janus.Infrastructure.Persistence.EF.Interceptors.Observability;
 using Janus.Infrastructure.Persistence.EF.Observability;
+using Janus.Application.Contracts.Persistence;
+using Janus.Infrastructure.Persistence.EF.Tenancy;
 using Janus.Infrastructure.Persistence.EF.UnitOfWorks;
 using Framework;
 using Framework.Configurations.Options;
@@ -112,6 +114,11 @@ public static class DependencyInjection
         services.TryAddSingleton<CommandObservabilityInterceptor>();
         services.TryAddSingleton<ConnectionObservabilityInterceptor>();
         services.TryAddSingleton<TransactionObservabilityInterceptor>();
+        services.TryAddSingleton<RowVersionSaveChangesInterceptor>();
+        services.TryAddSingleton<AuditLogSaveChangesInterceptor>();
+        services.TryAddSingleton<ChangeLogSaveChangesInterceptor>();
+
+        services.TryAddScoped<ILedgerTenantContext, NullLedgerTenantContext>();
 
         return services;
     }
@@ -141,6 +148,8 @@ public static class DependencyInjection
         {
             options.UseMySql(connectionString, DefaultServerVersion, builder =>
             {
+                builder.MigrationsAssembly(typeof(JanusDbContext).Assembly.GetName().Name);
+
                 if (endpoint.CommandTimeoutSeconds is { } timeout)
                     builder.CommandTimeout(timeout);
             });
@@ -149,6 +158,9 @@ public static class DependencyInjection
             options.AddInterceptors(sp.GetRequiredService<CommandObservabilityInterceptor>());
             options.AddInterceptors(sp.GetRequiredService<ConnectionObservabilityInterceptor>());
             options.AddInterceptors(sp.GetRequiredService<TransactionObservabilityInterceptor>());
+            options.AddInterceptors(sp.GetRequiredService<RowVersionSaveChangesInterceptor>());
+            options.AddInterceptors(sp.GetRequiredService<AuditLogSaveChangesInterceptor>());
+            options.AddInterceptors(sp.GetRequiredService<ChangeLogSaveChangesInterceptor>());
         });
 
         return services;

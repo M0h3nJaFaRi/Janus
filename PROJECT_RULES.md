@@ -50,7 +50,8 @@ Because .NET project references are transitive, dependency rules are enforced by
 Modules (Identity, Ledger, Budgeting, Obligations, Assets, Projects, Collaboration, Ingestion, Reporting, Planning, Platform) are **folders and namespaces inside the layer projects** (e.g. `Janus.Domain.Obligations`). Modules talk to each other through Application ports or domain events, never through each other's internals.
 
 ## 4. Domain rules
-- Rich aggregates; invariants enforced in constructors/methods, not in handlers.
+- Rich aggregates; invariants enforced in factory methods and aggregate behavior, not in handlers.
+- Aggregates and entities follow the **Domain models** conventions in section 13 (private ctor + `Create`, XML docs, no property defaults).
 - State machines (cheque, installment, guarantee) are explicit, with illegal transitions rejected.
 - Pure domain services (allocation, FIFO, forecast math, ra's-giri) take data in and return results; no I/O.
 - Budget periods follow the Jalali calendar by default; Jalali logic lives in Domain (period boundaries) and is covered by golden tests. Formatting for display belongs to the presentation layer.
@@ -122,6 +123,25 @@ Modules (Identity, Ledger, Budgeting, Obligations, Assets, Projects, Collaborati
 - `async` end to end with `CancellationToken`; no `.Result`/`.Wait()`.
 - No static mutable state; dependency injection only.
 - Meaningful names; public APIs documented; no commented-out code.
+
+### Enumerations
+1. **Underlying type:** member count ≤255 → `: byte`; ≤65535 → `: ushort`; otherwise `: uint`.
+2. **Type documentation:** English `///` summary on the enum type.
+3. **Member documentation:** English `///` summary on each enum member.
+4. **Localization:** `[Description("فارسی")]` on each member (`System.ComponentModel`) for UI and API display; use sensible Persian labels for Janus domain values.
+
+### Domain models (Janus.Domain)
+1. **Documentation:** English `///` on every aggregate, entity, and value object type; English `///` on every public property and public method.
+2. **Construction:** Private constructors only; expose a public static `Create(...)` factory. External layers must not call constructors directly.
+3. **Defaults:** No property field initializers (`= ...`) for business defaults — use `Create` parameters and validation instead.
+4. **Persistence:** EF Core may use the parameterless private constructor for materialization only; do not add public constructors for EF. Prefer keeping creation logic in `Create` and documented interceptors/repositories for persistence edge cases.
+
+### Domain events
+1. **Placement:** Each aggregate root and each domain entity has an `Events/` folder sibling to the type (e.g. `Ledgers/Events/LedgerCreatedEvent.cs`, `Ledgers/Entities/Events/LedgerMemberCreatedEvent.cs`).
+2. **Triple:** `{Name}Created`, `{Name}Edited`, `{Name}Deleted` records implementing `IDomainEvent` (prefer `JanusDomainEvent` with an explicit UTC timestamp).
+3. **Payload:** Aggregate events carry aggregate root id + `OccurredAtUtc`. Entity events carry parent aggregate (ledger) id + entity id + `OccurredAtUtc`.
+4. **Raising:** `Create` raises Created; add minimal edit/delete methods that raise Edited/Deleted (soft delete uses `MarkAsRemoved` where applicable). Aggregate roots use `RaiseDomainEvent`; entities use `EntityDomainEventSupport` until Common gains entity event dispatch.
+5. **Exceptions:** Append-only or non-entity types (e.g. sync cursor rows) document why events are not raised in M0; still add event types when promoted to `Entity`/`AggregateRoot`.
 
 ## 14. Workflow and definition of done
 - Small PRs; conventional commit messages; one concern per PR.

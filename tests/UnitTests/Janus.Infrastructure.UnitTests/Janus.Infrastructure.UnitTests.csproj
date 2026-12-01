@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Infrastructure\Janus.Infrastructure\Janus.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\Infrastructure\Janus.Infrastructure.Persistence.EF\Janus.Infrastructure.Persistence.EF.csproj" />
   </ItemGroup>
 
   <ItemGroup>
