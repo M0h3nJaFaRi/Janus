@@ -1,4 +1,11 @@
 using System.Reflection;
+using Common.Domain.Core;
+using Janus.Application.Contracts.Persistence;
+using Janus.Domain.Models.Core.Abstractions;
+using Janus.Domain.Models.Core.Aggregate.Ledgers;
+using Janus.Domain.Models.Core.Aggregate.Ledgers.Entities;
+using Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities;
+using Janus.Domain.Models.Core.Aggregate.Users;
 using Microsoft.EntityFrameworkCore;
 using Common.Infrastructure.Persistence.EF.DbContexts;
 
@@ -7,13 +14,61 @@ namespace Janus.Infrastructure.Persistence.EF.DbContexts;
 /// <summary>
 /// Janus accounting service MySQL DbContext.
 /// </summary>
-public sealed class JanusDbContext(DbContextOptions<JanusDbContext> options) : BaseDbContext(options)
+public sealed class JanusDbContext : BaseDbContext
 {
+    private readonly ILedgerTenantContext _ledgerTenant;
+
+    public JanusDbContext(DbContextOptions<JanusDbContext> options, ILedgerTenantContext ledgerTenant)
+        : base(options)
+    {
+        _ledgerTenant = ledgerTenant ?? throw new ArgumentNullException(nameof(ledgerTenant));
+    }
+
+    /// <summary>
+    /// Active ledger for global tenant filter (null = all visible).
+    /// </summary>
+    public Guid? CurrentLedgerId => _ledgerTenant.LedgerId;
+
+    public DbSet<User> Users => Set<User>();
+
+    public DbSet<Ledger> Ledgers => Set<Ledger>();
+
+    public DbSet<LedgerMember> LedgerMembers => Set<LedgerMember>();
+
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
+    public DbSet<ChangeLog> ChangeLogs => Set<ChangeLog>();
+
     /// <inheritdoc />
     protected override Assembly ConfigurationsAssembly => typeof(JanusDbContext).Assembly;
 
     protected sealed override void OnModelCreatingInternal(ModelBuilder modelBuilder)
     {
         base.OnModelCreatingInternal(modelBuilder);
+        // Tenant filters wired when EF10 + MySQL provider validates ILedgerScoped filters.
+        // ConfigureJanusQueryFilters(modelBuilder);
+    }
+
+    private void ConfigureJanusQueryFilters(ModelBuilder modelBuilder)
+    {
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+        {
+            if (entityType.ClrType is null)
+                continue;
+
+            if (typeof(ILedgerScoped).IsAssignableFrom(entityType.ClrType))
+            {
+                var method = typeof(JanusDbContext).GetMethod(nameof(ApplyLedgerTenantFilter), BindingFlags.NonPublic | BindingFlags.Instance)!
+                    .MakeGenericMethod(entityType.ClrType);
+                method.Invoke(this, [modelBuilder]);
+            }
+        }
+    }
+
+    private void ApplyLedgerTenantFilter<TEntity>(ModelBuilder modelBuilder)
+        where TEntity : class, ILedgerScoped
+    {
+        modelBuilder.Entity<TEntity>()
+            .HasQueryFilter(e => CurrentLedgerId == null || e.LedgerId == CurrentLedgerId);
     }
 }
