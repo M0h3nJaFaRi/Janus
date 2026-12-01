@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo("Janus.Infrastructure.Persistence.EF.UnitTests")]
+[assembly: InternalsVisibleTo("Janus.Infrastructure.UnitTests")]
 
 namespace Janus.Infrastructure.Persistence.EF;
 

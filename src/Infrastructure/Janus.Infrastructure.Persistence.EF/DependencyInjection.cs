@@ -117,6 +117,7 @@ public static class DependencyInjection
         services.TryAddSingleton<RowVersionSaveChangesInterceptor>();
         services.TryAddSingleton<AuditLogSaveChangesInterceptor>();
         services.TryAddSingleton<ChangeLogSaveChangesInterceptor>();
+        services.TryAddSingleton<SoftDeleteSaveChangesInterceptor>();
 
         services.TryAddScoped<ILedgerTenantContext, NullLedgerTenantContext>();
 
@@ -161,6 +162,7 @@ public static class DependencyInjection
             options.AddInterceptors(sp.GetRequiredService<RowVersionSaveChangesInterceptor>());
             options.AddInterceptors(sp.GetRequiredService<AuditLogSaveChangesInterceptor>());
             options.AddInterceptors(sp.GetRequiredService<ChangeLogSaveChangesInterceptor>());
+            options.AddInterceptors(sp.GetRequiredService<SoftDeleteSaveChangesInterceptor>());
         });
 
         return services;

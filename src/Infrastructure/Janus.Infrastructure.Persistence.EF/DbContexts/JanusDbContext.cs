@@ -2,6 +2,9 @@ using System.Reflection;
 using Common.Domain.Core;
 using Janus.Application.Contracts.Persistence;
 using Janus.Domain.Models.Core.Abstractions;
+using Janus.Domain.Models.Core.Aggregate.Accounts;
+using Janus.Domain.Models.Core.Aggregate.JournalEntries;
+using Janus.Domain.Models.Core.Aggregate.JournalEntries.Entities;
 using Janus.Domain.Models.Core.Aggregate.Ledgers;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Entities;
 using Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities;
@@ -39,14 +42,23 @@ public sealed class JanusDbContext : BaseDbContext
 
     public DbSet<ChangeLog> ChangeLogs => Set<ChangeLog>();
 
+    public DbSet<Account> Accounts => Set<Account>();
+
+    public DbSet<JournalEntry> JournalEntries => Set<JournalEntry>();
+
+    public DbSet<JournalLine> JournalLines => Set<JournalLine>();
+
     /// <inheritdoc />
     protected override Assembly ConfigurationsAssembly => typeof(JanusDbContext).Assembly;
+
+    /// <inheritdoc />
+    protected override bool SkipSoftDeleteGlobalFilter(Type clrType) =>
+        typeof(ILedgerScoped).IsAssignableFrom(clrType);
 
     protected sealed override void OnModelCreatingInternal(ModelBuilder modelBuilder)
     {
         base.OnModelCreatingInternal(modelBuilder);
-        // Tenant filters wired when EF10 + MySQL provider validates ILedgerScoped filters.
-        // ConfigureJanusQueryFilters(modelBuilder);
+        ConfigureJanusQueryFilters(modelBuilder);
     }
 
     private void ConfigureJanusQueryFilters(ModelBuilder modelBuilder)
@@ -69,6 +81,8 @@ public sealed class JanusDbContext : BaseDbContext
         where TEntity : class, ILedgerScoped
     {
         modelBuilder.Entity<TEntity>()
-            .HasQueryFilter(e => CurrentLedgerId == null || e.LedgerId == CurrentLedgerId);
+            .HasQueryFilter(e =>
+                (CurrentLedgerId == null || e.LedgerId == CurrentLedgerId)
+                && Microsoft.EntityFrameworkCore.EF.Property<DateTimeOffset?>(e, "DeletedAt") == null);
     }
 }

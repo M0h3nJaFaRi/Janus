@@ -32,10 +32,15 @@ public abstract class BaseDbContext(DbContextOptions options) : DbContext(option
     /// </summary>
     protected virtual void OnModelCreatingInternal(ModelBuilder modelBuilder) { }
 
+    /// <summary>
+    /// When true, soft-delete filter for <paramref name="clrType"/> is supplied elsewhere (e.g. combined with tenant scope).
+    /// </summary>
+    protected virtual bool SkipSoftDeleteGlobalFilter(Type clrType) => false;
+
 
     #region Apply Soft Delete
 
-    private static void ApplySoftDeleteQueryFilters(ModelBuilder modelBuilder)
+    private void ApplySoftDeleteQueryFilters(ModelBuilder modelBuilder)
     {
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())
         {
@@ -43,6 +48,9 @@ public abstract class BaseDbContext(DbContextOptions options) : DbContext(option
                 continue;
 
             if (!IsSoftDeletableEntity(entityType.ClrType))
+                continue;
+
+            if (SkipSoftDeleteGlobalFilter(entityType.ClrType))
                 continue;
 
             var method = typeof(BaseDbContext).GetMethod(nameof(SetSoftDeleteFilter), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entityType.ClrType);
