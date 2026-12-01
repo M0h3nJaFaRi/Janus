@@ -1,0 +1,6 @@
+---
+description: Janus engineering rules — canonical text in PROJECT_RULES.md
+alwaysApply: true
+---
+
+Before implementing changes, read `PROJECT_RULES.md` at the repository root together with `00-context.md` when present. That file is authoritative over stage prompts in `prompts/Mx-*.md`. For the full rule set, open `PROJECT_RULES.md` or `AGENTS.md` (pointer only).

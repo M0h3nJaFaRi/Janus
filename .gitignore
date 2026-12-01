@@ -361,3 +361,14 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Cursor / AI local artifacts (committed rules live in .cursor/rules/)
+.cursor/plans/
+.cursor/scratch/
+.cursor/**/*.log
+
+# Agent scratch under docs (committed ADRs and project docs stay tracked)
+docs/.agent/
+docs/scratch/
+internal/
+prompts/.local/

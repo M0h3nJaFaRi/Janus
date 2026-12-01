@@ -1,6 +1,8 @@
 # Janus
 
-Accounting backend on **.NET 10**. This repository is the production foundation for **Janus**: Clean Architecture, CQRS, four isolated hosts, and shared infrastructure for API, Worker, Consumer, and Scheduler.
+Accounting backend on **.NET 10**. This repository is the production foundation for **Janus**:
+
+**Project rules (engineers and AI):** [PROJECT_RULES.md](./PROJECT_RULES.md) · [AGENTS.md](./AGENTS.md) · read with `00-context.md` when present · ADRs in [`docs/adr/`](./docs/adr/). Clean Architecture, CQRS, four isolated hosts, and shared infrastructure for API, Worker, Consumer, and Scheduler.
 
 The shared pipeline, persistence, Redis, health, and auth wiring is in place. Domain and public HTTP endpoints are still being filled in.
 
@@ -262,6 +264,4 @@ Add accounting capabilities on this contract. Do not bypass the layers.
 ## Host docs
 
 - [API](solutionItem/docs/presentation/api/README.md)
-- [Worker](solutionItem/docs/presentation/worker/README.md)
-- [Consumer](solutionItem/docs/presentation/consumer/README.md)
 - [Scheduler](solutionItem/docs/presentation/scheduler/README.md)
