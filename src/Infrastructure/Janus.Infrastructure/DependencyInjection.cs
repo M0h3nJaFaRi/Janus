@@ -1,0 +1,33 @@
+using Common.Framework.HealthChecks;
+using Janus.Infrastructure.Redis;
+using Janus.Infrastructure.Redis.Configuration.Options;
+using Janus.Infrastructure.Redis.Core;
+using Janus.Infrastructure.Redis.Observability;
+using Framework;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Janus.Infrastructure;
+
+/// <summary>
+/// Registers Janus infrastructure services.
+/// </summary>
+public static class DependencyInjection
+{
+    /// <summary>
+    /// Registers Janus infrastructure including Redis-backed CQRS adapters.
+    /// </summary>
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddJanusRedis(configuration);
+
+        return services;
+    }
+    public static IHealthChecksBuilder RegisterRedisHealthCheck(this IHealthChecksBuilder builder, IConfiguration configuration, string name = "redis")
+    {
+        var redis = configuration.GetSection(JanusRedisOptions.SectionName).Get<JanusRedisOptions>()
+            ?? throw new InvalidOperationException($"Missing Redis configuration at {JanusRedisOptions.SectionName}.");
+
+        return builder.AddDependencyHealthCheck(name, redis.Health, HealthTags.Redis, sp => new RedisHealthCheck(sp.GetRequiredService<IRedisCore>(), redis.Health));
+    }
+}

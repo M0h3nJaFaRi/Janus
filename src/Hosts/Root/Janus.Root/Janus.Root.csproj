@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="10.1.1">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Application\Janus.Application\Janus.Application.csproj" />
+    <ProjectReference Include="..\..\..\Common\Common.Presentation\Common.Presentation.csproj" />
+    <ProjectReference Include="..\..\..\Domain\Janus.Domain\Janus.Domain.csproj" />
+    <ProjectReference Include="..\..\..\Framework\Janus.Framework\Janus.Framework.csproj" />
+    <ProjectReference Include="..\..\..\Infrastructure\Janus.Infrastructure.Acl\Janus.Infrastructure.Acl.csproj" />
+    <ProjectReference Include="..\..\..\Infrastructure\Janus.Infrastructure.Persistence.EF\Janus.Infrastructure.Persistence.EF.csproj" />
+    <ProjectReference Include="..\..\..\Infrastructure\Janus.Infrastructure\Janus.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

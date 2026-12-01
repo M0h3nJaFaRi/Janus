@@ -1,0 +1,119 @@
+<Solution>
+  <Folder Name="/solutionitem/" />
+  <Folder Name="/solutionitem/deployment/" />
+  <Folder Name="/solutionitem/deployment/api/" />
+  <Folder Name="/solutionitem/deployment/api/development/">
+    <File Path="solutionItem/deployment/docker/development/api/Dockerfile" />
+    <File Path="solutionItem/deployment/k8s/development/api/configMap.yaml" />
+    <File Path="solutionItem/deployment/k8s/development/api/secrets.yaml" />
+    <File Path="solutionItem/deployment/packages/development/api/nuget.config" />
+  </Folder>
+  <Folder Name="/solutionitem/deployment/api/production/">
+    <File Path="solutionItem/deployment/docker/production/api/Dockerfile" />
+    <File Path="solutionItem/deployment/k8s/production/api/configMap.yaml" />
+    <File Path="solutionItem/deployment/k8s/production/api/secrets.yaml" />
+    <File Path="solutionItem/deployment/packages/production/api/nuget.config" />
+  </Folder>
+  <Folder Name="/solutionitem/deployment/api/stage/">
+    <File Path="solutionItem/deployment/docker/stage/api/Dockerfile" />
+    <File Path="solutionItem/deployment/k8s/stage/api/configMap.yaml" />
+    <File Path="solutionItem/deployment/k8s/stage/api/Secrets.yaml" />
+    <File Path="solutionItem/deployment/packages/stage/api/nuget.config" />
+  </Folder>
+  <Folder Name="/solutionitem/deployment/scheduler/" />
+  <Folder Name="/solutionitem/deployment/scheduler/development/">
+    <File Path="solutionItem/deployment/docker/development/scheduler/Dockerfile" />
+    <File Path="solutionItem/deployment/k8s/development/scheduler/configMap.yaml" />
+    <File Path="solutionItem/deployment/k8s/development/scheduler/secrets.yaml" />
+    <File Path="solutionItem/deployment/packages/development/scheduler/nuget.config" />
+  </Folder>
+  <Folder Name="/solutionitem/deployment/scheduler/production/">
+    <File Path="solutionItem/deployment/docker/production/scheduler/Dockerfile" />
+    <File Path="solutionItem/deployment/k8s/production/scheduler/configMap.yaml" />
+    <File Path="solutionItem/deployment/k8s/production/scheduler/secrets.yaml" />
+    <File Path="solutionItem/deployment/packages/production/scheduler/nuget.config" />
+  </Folder>
+  <Folder Name="/solutionitem/deployment/scheduler/stage/">
+    <File Path="solutionItem/deployment/docker/stage/scheduler/Dockerfile" />
+    <File Path="solutionItem/deployment/k8s/stage/scheduler/configMap.yaml" />
+    <File Path="solutionItem/deployment/k8s/stage/scheduler/secrets.yaml" />
+    <File Path="solutionItem/deployment/packages/stage/scheduler/nuget.config" />
+  </Folder>
+  <Folder Name="/solutionitem/docs/" />
+  <Folder Name="/solutionitem/docs/feature/" />
+  <Folder Name="/solutionitem/docs/presentation/" />
+  <Folder Name="/solutionitem/docs/presentation/api/">
+    <File Path="solutionItem/docs/presentation/api/README.md" />
+  </Folder>
+  <Folder Name="/solutionitem/docs/presentation/scheduler/">
+    <File Path="solutionItem/docs/presentation/scheduler/README.md" />
+  </Folder>
+  <Folder Name="/solutionitem/monitoring/" />
+  <Folder Name="/solutionitem/monitoring/api/" />
+  <Folder Name="/solutionitem/monitoring/scheduler/" />
+  <Folder Name="/solutionitem/postman/">
+    <File Path="solutionItem/postman/Janus-Local.postman_environment.json" />
+    <File Path="solutionItem/postman/Janus.postman_collection.json" />
+  </Folder>
+  <Folder Name="/solutionitem/scripts/" />
+  <Folder Name="/solutionitem/scripts/MySql/" />
+  <Folder Name="/solutionitem/scripts/MySql/Migrations/">
+    <File Path="solutionItem/scripts/MySql/Migrations/001-Init-Migration-.sql" />
+  </Folder>
+  <Folder Name="/solutionitem/scripts/MySql/Seed/">
+    <File Path="solutionItem/scripts/MySql/Seed/000-build-schema.sql" />
+  </Folder>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Application/">
+    <Project Path="src/Application/Janus.Application.Contracts/Janus.Application.Contracts.csproj" />
+    <Project Path="src/Application/Janus.Application/Janus.Application.csproj" />
+  </Folder>
+  <Folder Name="/src/Common/">
+    <Project Path="src/Common/Common.Application/Common.Application.csproj" />
+    <Project Path="src/Common/Common.Domain/Common.Domain.csproj" />
+    <Project Path="src/Common/Common.Framework/Common.Framework.csproj" />
+    <Project Path="src/Common/Common.Presentation/Common.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/src/Common/Infrastructure/">
+    <Project Path="src/Common/Common.Infrastructure.Persistence.EF/Common.Infrastructure.Persistence.EF.csproj" />
+    <Project Path="src/Common/Common.Infrastructure.Persistence/Common.Infrastructure.Persistence.csproj" />
+    <Project Path="src/Common/Common.Infrastructure/Common.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Domain/">
+    <Project Path="src/Domain/Janus.Domain/Janus.Domain.csproj" />
+  </Folder>
+  <Folder Name="/src/Framework/">
+    <Project Path="src/Framework/Janus.Framework/Janus.Framework.csproj" />
+  </Folder>
+  <Folder Name="/src/Infrastructure/">
+    <Project Path="src/Infrastructure/Janus.Infrastructure.Acl/Janus.Infrastructure.Acl.csproj" />
+    <Project Path="src/Infrastructure/Janus.Infrastructure.Persistence.EF/Janus.Infrastructure.Persistence.EF.csproj" />
+    <Project Path="src/Infrastructure/Janus.Infrastructure/Janus.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Presentations/">
+    <Project Path="src/Hosts/Root/Janus.Root/Janus.Root.csproj" Id="344de2c9-17ea-4f85-a954-e31c43abdbd9" />
+  </Folder>
+  <Folder Name="/src/Presentations/Api/">
+    <Project Path="src/Hosts/Api/Janus.Api/Janus.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Presentations/Scheduler/">
+    <Project Path="src/Hosts/Scheduler/Janus.Scheduler/Janus.Scheduler.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/IntegrationTests/">
+    <Project Path="tests/IntegrationTests/Api/Janus.Api.IntegrationTests/Janus.Api.IntegrationTests.csproj" />
+    <Project Path="tests/IntegrationTests/Scheduler/Janus.Scheduler.IntegrationTests/Janus.Scheduler.IntegrationTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/UnitTests/" />
+  <Folder Name="/tests/UnitTests/Hosts/">
+    <Project Path="tests/UnitTests/Janus.Api.UnitTests/Janus.Api.UnitTests.csproj" />
+    <Project Path="tests/UnitTests/Janus.Scheduler.UnitTests/Janus.Scheduler.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/UnitTests/Src/">
+    <Project Path="tests/UnitTests/Janus.Application.UnitTests/Janus.Application.UnitTests.csproj" />
+    <Project Path="tests/UnitTests/Janus.Commen.UnitTests/Janus.Commen.UnitTests.csproj" />
+    <Project Path="tests/UnitTests/Janus.Domain.UnitTests/Janus.Domain.UnitTests.csproj" />
+    <Project Path="tests/UnitTests/Janus.Framework.UnitTests/Janus.Framework.UnitTests.csproj" />
+    <Project Path="tests/UnitTests/Janus.Infrastructure.UnitTests/Janus.Infrastructure.UnitTests.csproj" />
+  </Folder>
+</Solution>
