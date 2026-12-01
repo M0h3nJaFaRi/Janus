@@ -227,6 +227,20 @@ dotnet test Janus.slnx
 
 ---
 
+## Branching
+
+Long-lived branches on GitHub:
+
+| Branch | Purpose |
+|--------|---------|
+| **development** | Default integration branch; day-to-day work merges here |
+| **stage** | Pre-production; kept aligned with what runs in stage |
+| **production** | Release line; promoted from `stage` when ready |
+
+Feature work uses short-lived branches (for example `cursor/<topic>-<id>`) opened against `development`. Deployment paths under `solutionItem/deployment/` map to these three environments.
+
+---
+
 ## Deployment
 
 Per host and environment (`development` / `stage` / `production`):
