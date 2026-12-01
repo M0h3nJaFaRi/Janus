@@ -1,31 +1,29 @@
 #Requires -Version 7.0
 <#
 .SYNOPSIS
-  Apply Janus GitHub repo settings: allow_auto_merge + branch protection for development and stage.
+  Apply Janus GitHub repo settings: allow_auto_merge + legacy branch protection for development and stage.
 
 .DESCRIPTION
+  Prefer rulesets: ./Apply-Rulesets.ps1 or ./Apply-GitHubRepoOperations.ps1
   Requires GitHub CLI (`gh`) authenticated with admin access:
-    gh auth login
+    gh auth login -h github.com -p https -s repo,admin:repo_hook
 
   Required status check context (must match CI job name in .github/workflows/ci.yml):
     build and test
 
-  production is intentionally not modified by this script.
+  production is managed via Apply-Rulesets.ps1 (not this script).
 #>
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$Owner = 'M0h3nJaFaRi'
-$Repo = 'Janus'
-$RepoSlug = "$Owner/$Repo"
-$StatusCheck = 'build and test'
+$here = $PSScriptRoot
+. (Join-Path $here 'GitHub-Janus.Common.ps1')
 
-$gh = (Get-Command gh -ErrorAction Stop).Source
+$RepoSlug = $script:JanusRepoSlug
+$StatusCheck = $script:JanusStatusCheckContext
+$gh = Assert-GhAuthenticated
 
-& $gh auth status | Out-Null
-
-Write-Host "Enabling allow_auto_merge on $RepoSlug ..."
-& $gh api -X PATCH "repos/$RepoSlug" -f allow_auto_merge=true | Out-Null
+Enable-RepoAutoMerge
 
 function Protect-Branch {
     param(
