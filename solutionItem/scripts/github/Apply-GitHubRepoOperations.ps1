@@ -14,6 +14,8 @@
 #>
 [CmdletBinding()]
 param(
+    [ValidateSet('Janus', 'CoreQuant')]
+    [string]$Profile = 'Janus',
     [switch]$SkipProject,
     [switch]$SkipEnvironments,
     [switch]$IncludeLegacyBranchProtection
@@ -24,13 +26,14 @@ $ErrorActionPreference = 'Stop'
 
 $here = $PSScriptRoot
 . (Join-Path $here 'GitHub-Janus.Common.ps1')
+Initialize-GitHubRepoProfile -Profile $Profile
 
 $null = Assert-GhAuthenticated
 
-Write-Host "=== Janus GitHub operations ($script:JanusRepoSlug) ===" -ForegroundColor Cyan
+Write-Host "=== GitHub operations ($script:ProfileName / $script:JanusRepoSlug) ===" -ForegroundColor Cyan
 
-& (Join-Path $here 'Apply-Labels.ps1')
-& (Join-Path $here 'Apply-Milestones.ps1')
+& (Join-Path $here 'Apply-Labels.ps1') -Profile $Profile
+& (Join-Path $here 'Apply-Milestones.ps1') -Profile $Profile
 
 if (-not $SkipEnvironments) {
     & (Join-Path $here 'Apply-Environments.ps1')
@@ -43,7 +46,7 @@ if ($IncludeLegacyBranchProtection) {
 }
 
 if (-not $SkipProject) {
-    & (Join-Path $here 'Apply-Project.ps1')
+    & (Join-Path $here 'Apply-Project.ps1') -Profile $Profile
 }
 
 Write-Host '=== All requested steps finished ===' -ForegroundColor Green
