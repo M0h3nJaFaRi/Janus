@@ -15,19 +15,19 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
-                name: "AuditLogs",
+                name: "audit_log",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
                     LedgerId = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
-                    EntityType = table.Column<string>(type: "longtext", nullable: false)
+                    EntityType = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     EntityId = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
-                    Action = table.Column<string>(type: "longtext", nullable: false)
+                    Action = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     ActorUserId = table.Column<Guid>(type: "char(36)", nullable: true, collation: "ascii_general_ci"),
                     OccurredAt = table.Column<DateTimeOffset>(type: "datetime(6)", nullable: false),
-                    CorrelationId = table.Column<string>(type: "longtext", nullable: true)
+                    CorrelationId = table.Column<string>(type: "varchar(36)", maxLength: 36, nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     PayloadJson = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
@@ -41,7 +41,7 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_AuditLogs", x => x.Id);
+                    table.PrimaryKey("PK_audit_log", x => x.Id);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
@@ -148,6 +148,11 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateIndex(
+                name: "IX_audit_log_LedgerId_OccurredAt",
+                table: "audit_log",
+                columns: new[] { "LedgerId", "OccurredAt" });
+
+            migrationBuilder.CreateIndex(
                 name: "IX_change_log_LedgerId_Seq",
                 table: "change_log",
                 columns: new[] { "LedgerId", "Seq" });
@@ -182,7 +187,7 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "AuditLogs");
+                name: "audit_log");
 
             migrationBuilder.DropTable(
                 name: "change_log");

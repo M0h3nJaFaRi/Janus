@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Janus.Infrastructure.Persistence.EF.Migrations
 {
     [DbContext(typeof(JanusDbContext))]
-    [Migration("20261201165227_M0_IdentityLedgerShell")]
+    [Migration("20261201165459_M0_IdentityLedgerShell")]
     partial class M0_IdentityLedgerShell
     {
         /// <inheritdoc />
@@ -130,13 +130,15 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
 
                     b.Property<string>("Action")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
 
                     b.Property<Guid?>("ActorUserId")
                         .HasColumnType("char(36)");
 
                     b.Property<string>("CorrelationId")
-                        .HasColumnType("longtext");
+                        .HasMaxLength(36)
+                        .HasColumnType("varchar(36)");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetime(6)");
@@ -155,7 +157,8 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
 
                     b.Property<string>("EntityType")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
 
                     b.Property<Guid>("LedgerId")
                         .HasColumnType("char(36)");
@@ -178,7 +181,9 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("AuditLogs");
+                    b.HasIndex("LedgerId", "OccurredAt");
+
+                    b.ToTable("audit_log", (string)null);
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities.ChangeLog", b =>
