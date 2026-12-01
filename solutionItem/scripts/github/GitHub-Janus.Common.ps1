@@ -8,6 +8,36 @@ $script:JanusGitHubRepo = 'Janus'
 $script:JanusRepoSlug = "$script:JanusGitHubOwner/$script:JanusGitHubRepo"
 $script:JanusStatusCheckContext = 'build and test'
 
+$script:ProfileName = 'Janus'
+$script:ProfileProjectTitle = 'Janus Roadmap'
+$script:ProfileLabels = @()
+$script:ProfileMilestones = @()
+$script:ProfileProjectFields = @()
+
+function Initialize-GitHubRepoProfile {
+    param(
+        [ValidateSet('Janus', 'CoreQuant')]
+        [string]$Profile = $(if ($env:JANUS_GITHUB_PROFILE) { $env:JANUS_GITHUB_PROFILE } else { 'Janus' })
+    )
+
+    $profileFile = Join-Path $PSScriptRoot "profiles/$Profile.ps1"
+    if (-not (Test-Path -LiteralPath $profileFile)) {
+        throw "Unknown profile '$Profile'. Expected Janus or CoreQuant."
+    }
+
+    . $profileFile
+
+    if ($Profile -eq 'CoreQuant') {
+        $script:JanusGitHubRepo = 'CoreQuant'
+    }
+    else {
+        $script:JanusGitHubRepo = 'Janus'
+    }
+    $script:JanusRepoSlug = "$script:JanusGitHubOwner/$script:JanusGitHubRepo"
+
+    Write-Host "[profile] $script:ProfileName -> $script:JanusRepoSlug" -ForegroundColor Cyan
+}
+
 function Get-GhExecutable {
     $gh = Get-Command gh -ErrorAction SilentlyContinue
     if (-not $gh) {

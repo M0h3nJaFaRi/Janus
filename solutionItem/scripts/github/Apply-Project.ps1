@@ -1,21 +1,31 @@
-#Requires -Version 7.0
+﻿#Requires -Version 7.0
 <#
 .SYNOPSIS
-  Link a GitHub Project (v2) to Janus and seed Status / Area single-select fields.
+  Link a GitHub Project (v2) to the target repo and seed single-select fields from the profile.
 
 .DESCRIPTION
-  GraphQL coverage for saved board/table/roadmap views is limited; after this script,
-  complete views manually per docs/github/PROJECT_VIEWS.md (generated in repo docs).
-
-  Project title: Janus Roadmap
+  GraphQL cannot create saved views — see docs/github/corequant-project-views.md (CoreQuant) or runbook.md (Janus).
 #>
+[CmdletBinding()]
+param(
+    [ValidateSet('Janus', 'CoreQuant')]
+    [string]$Profile
+)
+
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $here = $PSScriptRoot
 . (Join-Path $here 'GitHub-Janus.Common.ps1')
 
-$projectTitle = 'Janus Roadmap'
+if ($Profile) {
+    Initialize-GitHubRepoProfile -Profile $Profile
+}
+elseif (-not $script:ProfileProjectFields -or $script:ProfileProjectFields.Count -eq 0) {
+    Initialize-GitHubRepoProfile
+}
+
+$projectTitle = $script:ProfileProjectTitle
 
 $query = @"
 query {
@@ -110,6 +120,7 @@ query {
             '^Done' { 'GREEN' }
             '^In Review' { 'YELLOW' }
             '^In Progress' { 'ORANGE' }
+            '^Metals' { 'GRAY' }
             default { 'GRAY' }
         }
         "{ name: \"$_\", color: $color, description: \"\" }"
@@ -137,22 +148,20 @@ mutation {
     }
 }
 
-Ensure-ProjectSingleSelectField -FieldName 'Status' -Options @(
-    'Todo', 'In Progress', 'In Review', 'Done', 'Blocked'
-)
+foreach ($field in $script:ProfileProjectFields) {
+    Ensure-ProjectSingleSelectField -FieldName $field.Name -Options $field.Options
+}
 
-Ensure-ProjectSingleSelectField -FieldName 'Area' -Options @(
-    'Ledger', 'Obligations', 'Budgeting', 'Assets', 'Projects', 'Identity',
-    'Collaboration', 'Ingestion', 'Reporting', 'Planning', 'Platform', 'Infrastructure'
-)
+$viewsDoc = if ($script:ProfileName -eq 'CoreQuant') {
+    'docs/github/corequant-project-views.md'
+} else {
+    'docs/github/runbook.md'
+}
 
 Write-Host @"
 
-Project v2 base setup complete. Configure views in UI (see docs/github/runbook.md):
-  - Board by Status (group: Status)
-  - Table by Area (sort: Area, Title)
-  - Roadmap by Milestone (layout: Roadmap, group: Milestone)
-  - PRs inbox (filter: is:pr state:open)
+Project v2 base setup complete ($script:ProfileName). Configure saved views in GitHub UI:
+  $viewsDoc
 
-Project URL pattern: https://github.com/users/$($script:JanusGitHubOwner)/projects/<number>
+Project URL: https://github.com/users/$($script:JanusGitHubOwner)/projects/$($project.number)
 "@
