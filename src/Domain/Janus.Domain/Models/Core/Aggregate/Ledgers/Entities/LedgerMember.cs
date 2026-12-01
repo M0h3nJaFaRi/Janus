@@ -3,7 +3,6 @@ using Common.Domain.Events;
 using Janus.Domain.Models.Core.Abstractions;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Entities.Events;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Enums;
-using Janus.Domain.Models.Core.Events;
 
 namespace Janus.Domain.Models.Core.Aggregate.Ledgers.Entities;
 

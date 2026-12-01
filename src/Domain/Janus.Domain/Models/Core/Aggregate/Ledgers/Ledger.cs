@@ -4,7 +4,7 @@ using Janus.Domain.Models.Core.Aggregate.Ledgers.Entities;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Enums;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Events;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.ValueObjects;
-using Janus.Domain.Models.Core.Events;
+using Common.Domain.Events;
 
 namespace Janus.Domain.Models.Core.Aggregate.Ledgers;
 

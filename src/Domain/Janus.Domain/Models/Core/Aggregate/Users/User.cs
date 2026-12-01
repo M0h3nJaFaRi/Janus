@@ -1,6 +1,6 @@
 using Common.Domain.Core;
 using Janus.Domain.Models.Core.Aggregate.Users.Events;
-using Janus.Domain.Models.Core.Events;
+using Common.Domain.Events;
 
 namespace Janus.Domain.Models.Core.Aggregate.Users;
 

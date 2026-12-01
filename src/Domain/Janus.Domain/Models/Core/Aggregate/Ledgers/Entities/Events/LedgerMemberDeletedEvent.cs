@@ -1,4 +1,4 @@
-using Janus.Domain.Models.Core.Events;
+using Common.Domain.Events;
 
 namespace Janus.Domain.Models.Core.Aggregate.Ledgers.Entities.Events;
 
@@ -9,4 +9,4 @@ public sealed record LedgerMemberDeletedEvent(
     Guid LedgerId,
     Guid LedgerMemberId,
     DateTimeOffset OccurredAtUtc)
-    : JanusDomainEvent(OccurredAtUtc);
+    : DomainEvent(OccurredAtUtc);

@@ -138,7 +138,7 @@ Modules (Identity, Ledger, Budgeting, Obligations, Assets, Projects, Collaborati
 
 ### Domain events
 1. **Placement:** Each aggregate root and each domain entity has an `Events/` folder sibling to the type (e.g. `Ledgers/Events/LedgerCreatedEvent.cs`, `Ledgers/Entities/Events/LedgerMemberCreatedEvent.cs`).
-2. **Triple:** `{Name}Created`, `{Name}Edited`, `{Name}Deleted` records implementing `IDomainEvent` (prefer `JanusDomainEvent` with an explicit UTC timestamp).
+2. **Triple:** `{Name}Created`, `{Name}Edited`, `{Name}Deleted` records implementing `IDomainEvent` (prefer `Common.Domain.Events.DomainEvent` with an explicit UTC timestamp).
 3. **Payload:** Aggregate events carry aggregate root id + `OccurredAtUtc`. Entity events carry parent aggregate (ledger) id + entity id + `OccurredAtUtc`.
 4. **Raising:** `Create` raises Created; add minimal edit/delete methods that raise Edited/Deleted (soft delete uses `MarkAsRemoved` where applicable). Aggregate roots use `RaiseDomainEvent`; entities use `EntityDomainEventSupport` until Common gains entity event dispatch.
 5. **Exceptions:** Append-only or non-entity types (e.g. sync cursor rows) document why events are not raised in M0; still add event types when promoted to `Entity`/`AggregateRoot`.

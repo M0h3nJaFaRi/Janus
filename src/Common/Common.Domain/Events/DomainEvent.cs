@@ -1,16 +1,13 @@
 namespace Common.Domain.Events;
 
 /// <summary>
-/// Base domain event supplying identity, timestamp, and schema version.
+/// Base domain event with an explicit UTC occurrence time and schema version.
 /// </summary>
-public abstract record DomainEvent(uint schemaVersion = 1) : IDomainEvent
+public abstract record DomainEvent(DateTimeOffset OccurredAtUtc, uint SchemaVersion = 1) : IDomainEvent
 {
     /// <inheritdoc />
     public Guid EventId { get; } = Guid.NewGuid();
 
     /// <inheritdoc />
-    public DateTimeOffset OccurredOnUtc { get; } = DateTimeOffset.UtcNow;
-
-    /// <inheritdoc />
-    public uint SchemaVersion { get; }
+    public DateTimeOffset OccurredOnUtc => OccurredAtUtc;
 }
