@@ -4,6 +4,8 @@ namespace Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities;
 
 /// <summary>
 /// Per-ledger monotonic sync cursor entry (PLT-06, ADR 0005).
+/// Not a <see cref="Common.Domain.Core.Entity{TId}"/> or <see cref="Common.Domain.Core.AggregateRoot{TId}"/>:
+/// event types exist under <c>Events/</c> for schema symmetry; M0 does not raise domain events here (persistence/interceptor owns the write path).
 /// </summary>
 public sealed class ChangeLog : ILedgerScoped
 {

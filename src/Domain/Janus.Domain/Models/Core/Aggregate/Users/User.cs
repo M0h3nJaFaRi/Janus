@@ -1,4 +1,6 @@
 using Common.Domain.Core;
+using Janus.Domain.Models.Core.Aggregate.Users.Events;
+using Janus.Domain.Models.Core.Events;
 
 namespace Janus.Domain.Models.Core.Aggregate.Users;
 
@@ -44,24 +46,69 @@ public sealed class User : AggregateRoot<Guid>
     /// <param name="email">Optional email.</param>
     /// <param name="phone">Optional phone.</param>
     /// <param name="preferredLocale">Locale; defaults to fa-IR when omitted.</param>
+    /// <param name="occurredAtUtc">UTC time for the created event.</param>
     public static User Create(
         Guid id,
         string displayName,
         string? email = null,
         string? phone = null,
-        string preferredLocale = "fa-IR")
+        string preferredLocale = "fa-IR",
+        DateTimeOffset occurredAtUtc = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(displayName);
 
         var locale = string.IsNullOrWhiteSpace(preferredLocale) ? "fa-IR" : preferredLocale.Trim();
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
 
-        return new User(id)
+        var user = new User(id)
         {
             DisplayName = displayName.Trim(),
             Email = NormalizeOptional(email),
             Phone = NormalizeOptional(phone),
             PreferredLocale = locale,
         };
+
+        user.RaiseDomainEvent(new UserCreatedEvent(user.Id, at));
+        return user;
+    }
+
+    /// <summary>
+    /// Updates profile fields.
+    /// </summary>
+    /// <param name="displayName">New display name.</param>
+    /// <param name="email">New email.</param>
+    /// <param name="phone">New phone.</param>
+    /// <param name="preferredLocale">New locale.</param>
+    /// <param name="modifiedBy">Actor snowflake id when known.</param>
+    /// <param name="occurredAtUtc">UTC time for the edited event.</param>
+    public void UpdateProfile(
+        string displayName,
+        string? email,
+        string? phone,
+        string preferredLocale,
+        ulong? modifiedBy = null,
+        DateTimeOffset occurredAtUtc = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(displayName);
+
+        DisplayName = displayName.Trim();
+        Email = NormalizeOptional(email);
+        Phone = NormalizeOptional(phone);
+        PreferredLocale = string.IsNullOrWhiteSpace(preferredLocale) ? "fa-IR" : preferredLocale.Trim();
+        Touch(modifiedBy);
+
+        RaiseDomainEvent(new UserEditedEvent(Id, DomainEventTiming.Resolve(occurredAtUtc)));
+    }
+
+    /// <summary>
+    /// Soft-deletes the user.
+    /// </summary>
+    /// <param name="deletedBy">Actor snowflake id when known.</param>
+    /// <param name="occurredAtUtc">UTC time for the deleted event.</param>
+    public void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        MarkAsRemoved(deletedBy);
+        RaiseDomainEvent(new UserDeletedEvent(Id, DomainEventTiming.Resolve(occurredAtUtc)));
     }
 
     private User(Guid id) : base(id)

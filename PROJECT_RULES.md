@@ -136,6 +136,13 @@ Modules (Identity, Ledger, Budgeting, Obligations, Assets, Projects, Collaborati
 3. **Defaults:** No property field initializers (`= ...`) for business defaults — use `Create` parameters and validation instead.
 4. **Persistence:** EF Core may use the parameterless private constructor for materialization only; do not add public constructors for EF. Prefer keeping creation logic in `Create` and documented interceptors/repositories for persistence edge cases.
 
+### Domain events
+1. **Placement:** Each aggregate root and each domain entity has an `Events/` folder sibling to the type (e.g. `Ledgers/Events/LedgerCreatedEvent.cs`, `Ledgers/Entities/Events/LedgerMemberCreatedEvent.cs`).
+2. **Triple:** `{Name}Created`, `{Name}Edited`, `{Name}Deleted` records implementing `IDomainEvent` (prefer `JanusDomainEvent` with an explicit UTC timestamp).
+3. **Payload:** Aggregate events carry aggregate root id + `OccurredAtUtc`. Entity events carry parent aggregate (ledger) id + entity id + `OccurredAtUtc`.
+4. **Raising:** `Create` raises Created; add minimal edit/delete methods that raise Edited/Deleted (soft delete uses `MarkAsRemoved` where applicable). Aggregate roots use `RaiseDomainEvent`; entities use `EntityDomainEventSupport` until Common gains entity event dispatch.
+5. **Exceptions:** Append-only or non-entity types (e.g. sync cursor rows) document why events are not raised in M0; still add event types when promoted to `Entity`/`AggregateRoot`.
+
 ## 14. Workflow and definition of done
 - Small PRs; conventional commit messages; one concern per PR.
 - ADR in `docs/adr/` for any irreversible or structural decision (money model, IDs, multi-currency posting, sync policy, search engine, scheduler choice, reference changes).

@@ -1,5 +1,8 @@
 using Common.Domain.Core;
+using Common.Domain.Events;
 using Janus.Domain.Models.Core.Abstractions;
+using Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities.Events;
+using Janus.Domain.Models.Core.Events;
 
 namespace Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities;
 
@@ -8,6 +11,13 @@ namespace Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities;
 /// </summary>
 public sealed class AuditLog : Entity<Guid>, ILedgerScoped
 {
+    private readonly List<IDomainEvent> _domainEvents = [];
+
+    /// <summary>
+    /// Pending domain events raised by this entity.
+    /// </summary>
+    public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents.AsReadOnly();
+
     /// <summary>
     /// Ledger context of the change.
     /// </summary>
@@ -61,6 +71,7 @@ public sealed class AuditLog : Entity<Guid>, ILedgerScoped
     /// <summary>
     /// Creates an audit log row for a successful mutation.
     /// </summary>
+    /// <param name="occurredAtUtc">UTC time for the created event; defaults to <paramref name="occurredAt"/> when omitted.</param>
     public static AuditLog Create(
         Guid id,
         Guid ledgerId,
@@ -70,13 +81,16 @@ public sealed class AuditLog : Entity<Guid>, ILedgerScoped
         DateTimeOffset occurredAt,
         string payloadJson,
         Guid? actorUserId = null,
-        string? correlationId = null)
+        string? correlationId = null,
+        DateTimeOffset occurredAtUtc = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(entityType);
         ArgumentException.ThrowIfNullOrWhiteSpace(action);
         ArgumentException.ThrowIfNullOrWhiteSpace(payloadJson);
 
-        return new AuditLog(id)
+        var eventAt = DomainEventTiming.Resolve(occurredAtUtc == default ? occurredAt : occurredAtUtc);
+
+        var row = new AuditLog(id)
         {
             LedgerId = ledgerId,
             EntityType = entityType.Trim(),
@@ -87,7 +101,19 @@ public sealed class AuditLog : Entity<Guid>, ILedgerScoped
             CorrelationId = string.IsNullOrWhiteSpace(correlationId) ? null : correlationId.Trim(),
             PayloadJson = payloadJson,
         };
+
+        EntityDomainEventSupport.Raise(
+            row._domainEvents,
+            new AuditLogCreatedEvent(ledgerId, row.Id, eventAt));
+
+        return row;
     }
+
+    /// <summary>
+    /// Returns and clears pending domain events for dispatch.
+    /// </summary>
+    public IReadOnlyCollection<IDomainEvent> DequeueDomainEvents() =>
+        EntityDomainEventSupport.Dequeue(_domainEvents);
 
     private AuditLog(Guid id) : base(id)
     {
