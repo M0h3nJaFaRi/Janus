@@ -225,6 +225,19 @@ dotnet test Janus.slnx
 - Unit: Domain, Application, Common, Framework, Infrastructure, ACL, EF, and each host.
 - Integration: one project per Api / Worker / Consumer / Scheduler.
 
+### Continuous integration
+
+GitHub Actions workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) restores, builds, and tests `Janus.slnx` on **.NET 10**. It runs on pull requests into `development` or `stage`, and on pushes to `development`.
+
+Branch protection expects the status check named **`build and test`**. After the workflow exists on the default branch, apply repo settings with:
+
+```powershell
+gh auth login   # once, if needed
+./solutionItem/scripts/github/Apply-BranchProtection.ps1
+```
+
+That enables **auto-merge** on the repository and protects `development` and `stage` (not `production`).
+
 ---
 
 ## Branching
