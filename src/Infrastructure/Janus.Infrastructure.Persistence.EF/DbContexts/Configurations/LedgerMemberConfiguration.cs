@@ -27,6 +27,9 @@ internal sealed class LedgerMemberConfiguration : IEntityTypeConfiguration<Ledge
                .IsUnique()
                .HasDatabaseName(JanusDbNaming.UniqueIndex(Table, "ledger_id", "user_id"));
 
+        builder.HasIndex(x => x.UserId)
+               .HasDatabaseName(JanusDbNaming.Index(Table, "user_id"));
+
         builder.HasOne<Ledger>()
                .WithMany()
                .HasForeignKey(x => x.LedgerId)

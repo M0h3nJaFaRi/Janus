@@ -15,8 +15,8 @@ Cross-cutting persistence rules also appear in [`PROJECT_RULES.md`](../PROJECT_R
 |------|--------|
 | Table names | Singular `snake_case` (`ledger`, `journal_entry`). Set with `ToTable`. |
 | Column names | `snake_case`. Use explicit `HasColumnName` only when CLR name differs (`ModifiedAt` → `updated_at`, `Version` → `row_version`, `SignedAmount` → `amount`). |
-| Primary keys | UUIDv7 as `binary(16)` via `.AsUuidBinary()` / `.AsNullableUuidBinary()` (ADR 0002). Name: `pk_{table}`. |
-| Surrogate numeric keys | Use `bigint unsigned` only when the domain assigns monotonic values (e.g. `change_log.seq`). No auto-increment on business entities. |
+| Primary keys | UUIDv7 as `binary(16)` via `.AsUuidBinary()` / `.AsNullableUuidBinary()` (ADR 0002). Name: `pk_{table}`. Janus business entities use opaque GUID PKs, not MySQL `AUTO_INCREMENT`. |
+| Surrogate numeric keys | Use `bigint unsigned` (or `int unsigned` when appropriate) only when the domain assigns monotonic values (e.g. `change_log.seq`). No auto-increment on business entities. |
 | Money | `decimal(28,8)` per amount column + `currency_code` `char(3)`. |
 | Timestamps | UTC `datetime(6)` via `.AsUtcDateTime()` / `.AsUtcDateTimeNullable()`. Business dates: `date`. |
 | Enums | Persisted as `tinyint unsigned` via `.AsUnsignedEnumColumn()` (or `smallint unsigned` / `int unsigned` when member count requires it per PROJECT_RULES §13). |

@@ -1,3 +1,4 @@
+using Janus.Domain.Models.Core.Aggregate.Ledgers;
 using Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities;
 using Janus.Infrastructure.Persistence.EF.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -25,5 +26,17 @@ internal sealed class ChangeLogConfiguration : IEntityTypeConfiguration<ChangeLo
         builder.Property(x => x.EntityType).HasMaxLength(JanusColumnLengths.EntityType).IsRequired();
         builder.Property(x => x.Operation).HasMaxLength(JanusColumnLengths.ChangeOperation).IsRequired();
         builder.Property(x => x.OccurredAt).AsUtcDateTime();
+
+        builder.HasOne<Ledger>()
+               .WithMany()
+               .HasForeignKey(x => x.LedgerId)
+               .HasConstraintName(JanusDbNaming.ForeignKey(Table, "ledger_id"))
+               .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<AuditLog>()
+               .WithMany()
+               .HasForeignKey(x => x.AuditLogId)
+               .HasConstraintName(JanusDbNaming.ForeignKey(Table, "audit_log_id"))
+               .OnDelete(DeleteBehavior.SetNull);
     }
 }

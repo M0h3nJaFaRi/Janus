@@ -26,6 +26,12 @@ internal sealed class JournalEntryConfiguration : IEntityTypeConfiguration<Journ
 
         LedgerConfiguration.ConfigureAuditableColumns(builder);
 
+        builder.HasIndex(x => x.LedgerId)
+               .HasDatabaseName(JanusDbNaming.Index(Table, "ledger_id"));
+
+        builder.HasIndex(x => x.ReversesEntryId)
+               .HasDatabaseName(JanusDbNaming.Index(Table, "reverses_entry_id"));
+
         builder.HasOne<Ledger>()
                .WithMany()
                .HasForeignKey(x => x.LedgerId)

@@ -34,6 +34,9 @@ internal sealed class JournalLineConfiguration : IEntityTypeConfiguration<Journa
 
         LedgerConfiguration.ConfigureAuditableColumns(builder);
 
+        builder.HasIndex(x => x.AccountId)
+               .HasDatabaseName(JanusDbNaming.Index(Table, "account_id"));
+
         builder.HasIndex(x => x.JournalEntryId)
                .HasDatabaseName(JanusDbNaming.Index(Table, "journal_entry_id"));
 

@@ -33,6 +33,9 @@ internal sealed class AccountConfiguration : IEntityTypeConfiguration<Account>
                .IsUnique()
                .HasDatabaseName(JanusDbNaming.UniqueIndex(Table, "ledger_id", "code"));
 
+        builder.HasIndex(x => x.ParentAccountId)
+               .HasDatabaseName(JanusDbNaming.Index(Table, "parent_account_id"));
+
         builder.HasOne<Ledger>()
                .WithMany()
                .HasForeignKey(x => x.LedgerId)

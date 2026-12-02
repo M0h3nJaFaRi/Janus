@@ -468,6 +468,9 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.HasKey("Id")
                         .HasName("pk_audit_log");
 
+                    b.HasIndex("ActorUserId")
+                        .HasDatabaseName("ix_audit_log_actor_user_id");
+
                     b.HasIndex("LedgerId", "OccurredAt")
                         .HasDatabaseName("ix_audit_log_ledger_id_occurred_at");
 
@@ -516,6 +519,9 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
 
                     b.HasKey("LedgerId", "Seq")
                         .HasName("pk_change_log");
+
+                    b.HasIndex("AuditLogId")
+                        .HasDatabaseName("ix_change_log_audit_log_id");
 
                     b.ToTable("change_log", (string)null);
                 });
@@ -652,12 +658,34 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities.AuditLog", b =>
                 {
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("ActorUserId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_audit_log_actor_user_id");
+
                     b.HasOne("Janus.Domain.Models.Core.Aggregate.Ledgers.Ledger", null)
                         .WithMany()
                         .HasForeignKey("LedgerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_audit_log_ledger_id");
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities.ChangeLog", b =>
+                {
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities.AuditLog", null)
+                        .WithMany()
+                        .HasForeignKey("AuditLogId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_change_log_audit_log_id");
+
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Ledgers.Ledger", null)
+                        .WithMany()
+                        .HasForeignKey("LedgerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_change_log_ledger_id");
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.JournalEntries.JournalEntry", b =>
