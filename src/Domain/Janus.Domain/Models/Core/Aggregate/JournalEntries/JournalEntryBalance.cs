@@ -8,16 +8,27 @@ namespace Janus.Domain.Models.Core.Aggregate.JournalEntries;
 public static class JournalEntryBalance
 {
     /// <summary>
-    /// Ensures posted-entry invariants: at least two lines and zero net amount in the valuation basis.
+    /// Outcome of evaluating posted-entry balance rules.
     /// </summary>
-    /// <param name="lines">Lines belonging to one entry.</param>
-    /// <exception cref="ArgumentException">Fewer than two lines or unbalanced amounts.</exception>
-    public static void EnsurePostedBalance(IReadOnlyList<JournalLine> lines)
+    /// <param name="IsBalanced">True when all invariants pass.</param>
+    /// <param name="ViolationCode">Machine-readable code when unbalanced.</param>
+    /// <param name="Message">Human-readable detail when unbalanced.</param>
+    public sealed record Evaluation(bool IsBalanced, string? ViolationCode, string? Message);
+
+    /// <summary>
+    /// Evaluates posted-entry invariants without throwing (integrity jobs).
+    /// </summary>
+    public static Evaluation Evaluate(IReadOnlyList<JournalLine> lines)
     {
         ArgumentNullException.ThrowIfNull(lines);
 
         if (lines.Count < 2)
-            throw new ArgumentException("A posted journal entry must have at least two lines.", nameof(lines));
+        {
+            return new Evaluation(
+                false,
+                "TooFewLines",
+                "A posted journal entry must have at least two lines.");
+        }
 
         var currencies = lines.Select(l => l.CurrencyCode).Distinct(StringComparer.Ordinal).ToArray();
 
@@ -25,21 +36,45 @@ public static class JournalEntryBalance
         {
             var sum = lines.Sum(l => l.SignedAmount);
             if (sum != 0m)
-                throw new ArgumentException(
-                    $"Journal lines must sum to zero in {currencies[0]}; actual sum is {sum}.",
-                    nameof(lines));
-            return;
+            {
+                return new Evaluation(
+                    false,
+                    "UnbalancedAmount",
+                    $"Journal lines must sum to zero in {currencies[0]}; actual sum is {sum}.");
+            }
+
+            return new Evaluation(true, null, null);
         }
 
         if (lines.Any(l => l.FunctionalAmount is null))
-            throw new ArgumentException(
-                "Multi-currency entries require functional amounts in ledger base currency on every line.",
-                nameof(lines));
+        {
+            return new Evaluation(
+                false,
+                "MissingFunctionalAmount",
+                "Multi-currency entries require functional amounts in ledger base currency on every line.");
+        }
 
         var functionalSum = lines.Sum(l => l.FunctionalAmount!.Value);
         if (functionalSum != 0m)
-            throw new ArgumentException(
-                $"Functional amounts must sum to zero; actual sum is {functionalSum}.",
-                nameof(lines));
+        {
+            return new Evaluation(
+                false,
+                "UnbalancedFunctionalAmount",
+                $"Functional amounts must sum to zero; actual sum is {functionalSum}.");
+        }
+
+        return new Evaluation(true, null, null);
+    }
+
+    /// <summary>
+    /// Ensures posted-entry invariants: at least two lines and zero net amount in the valuation basis.
+    /// </summary>
+    /// <param name="lines">Lines belonging to one entry.</param>
+    /// <exception cref="ArgumentException">Fewer than two lines or unbalanced amounts.</exception>
+    public static void EnsurePostedBalance(IReadOnlyList<JournalLine> lines)
+    {
+        var evaluation = Evaluate(lines);
+        if (!evaluation.IsBalanced)
+            throw new ArgumentException(evaluation.Message, nameof(lines));
     }
 }

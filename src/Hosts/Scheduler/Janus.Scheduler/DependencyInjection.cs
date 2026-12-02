@@ -1,0 +1,70 @@
+using Janus.Infrastructure.Persistence.EF.Configuration.Options;
+using Janus.Scheduler.Configuration;
+using Janus.Scheduler.Jobs;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Quartz;
+
+namespace Janus.Scheduler;
+
+/// <summary>
+/// Quartz and job registration for the Scheduler host.
+/// </summary>
+public static class DependencyInjection
+{
+    /// <summary>
+    /// Registers Quartz.NET and the ledger integrity verification job.
+    /// </summary>
+    public static IServiceCollection AddJanusSchedulerJobs(this IServiceCollection services, IConfiguration configuration)
+    {
+        var integrityOptions = configuration.GetSection(LedgerIntegrityJobOptions.SectionName).Get<LedgerIntegrityJobOptions>()
+            ?? new LedgerIntegrityJobOptions();
+
+        var quartzOptions = configuration.GetSection(QuartzSchedulerOptions.SectionName).Get<QuartzSchedulerOptions>()
+            ?? new QuartzSchedulerOptions();
+
+        services.AddOptions<LedgerIntegrityJobOptions>()
+            .Bind(configuration.GetSection(LedgerIntegrityJobOptions.SectionName));
+
+        services.AddQuartz(q =>
+        {
+            q.SchedulerId = "Janus.Scheduler";
+            q.SchedulerName = "Janus Scheduler";
+
+            if (quartzOptions.UsePersistentStore)
+            {
+                var databaseOptions = configuration.GetSection(DatabaseOptions.SectionName).Get<DatabaseOptions>() ?? [];
+                if (!databaseOptions.TryGetValue("Janus", out var endpoint) || !endpoint.IsConfigured)
+                    throw new InvalidOperationException(
+                        $"Persistent Quartz store requires configured database at {DatabaseOptions.SectionName}:Janus.");
+
+                q.UsePersistentStore(store =>
+                {
+                    store.UseProperties = true;
+                    store.RetryInterval = TimeSpan.FromSeconds(15);
+                    store.UseMySqlConnector(mySql =>
+                    {
+                        mySql.ConnectionString = endpoint.BuildMySqlConnectionString();
+                        mySql.TablePrefix = "QRTZ_";
+                    });
+                });
+            }
+
+            if (integrityOptions.Enabled)
+            {
+                q.AddJob<LedgerIntegrityVerificationJob>(opts => opts
+                    .WithIdentity(LedgerIntegrityVerificationJob.JobIdentity)
+                    .StoreDurably());
+
+                q.AddTrigger(opts => opts
+                    .ForJob(LedgerIntegrityVerificationJob.JobIdentity)
+                    .WithIdentity(LedgerIntegrityVerificationJob.TriggerIdentity)
+                    .WithCronSchedule(integrityOptions.CronUtc, x => x.InTimeZone(TimeZoneInfo.Utc)));
+            }
+        });
+
+        services.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);
+
+        return services;
+    }
+}

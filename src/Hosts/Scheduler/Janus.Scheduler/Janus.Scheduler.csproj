@@ -23,12 +23,15 @@
 
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
 
+    <PackageReference Include="Quartz.Extensions.Hosting" Version="3.15.0" />
+
   </ItemGroup>
 
 
 
   <ItemGroup>
     <ProjectReference Include="..\..\Root\Janus.Root\Janus.Root.csproj" />
+    <ProjectReference Include="..\..\..\Infrastructure\Janus.Infrastructure.Persistence.EF\Janus.Infrastructure.Persistence.EF.csproj" />
   </ItemGroup>
 
 
