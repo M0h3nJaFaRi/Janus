@@ -74,6 +74,7 @@ Modules (Identity, Ledger, Budgeting, Obligations, Assets, Projects, Collaborati
 
 ## 7. Persistence rules (MySQL 8)
 - Code-first migrations, small and additive, backward compatible. **MySQL DDL is non-transactional**: write migrations so a failed run can be re-applied safely.
+- **EF configurations:** every `IEntityTypeConfiguration<T>` must follow [`docs/ef-configuration-conventions.md`](./docs/ef-configuration-conventions.md) (snake_case, `pk_` / `fk_` / `ux_` / `ix_` names, `binary(16)` UUIDs, `datetime(6)` UTC, unsigned enums, string caps, explicit `DeleteBehavior`, indexes only with a use case).
 - Naming: `snake_case` tables/columns. IDs: UUIDv7 as `BINARY(16)`. Money/quantities: `DECIMAL(28,8)` with a currency column. Timestamps: UTC `DATETIME(6)`; business date in `occurred_on DATE`. Charset `utf8mb4`.
 - Every business table: `ledger_id`, `created_at`, `updated_at`, `created_by`, `row_version`, `deleted_at`. Global query filters for tenant and soft delete.
 - Optimistic concurrency via `row_version`.

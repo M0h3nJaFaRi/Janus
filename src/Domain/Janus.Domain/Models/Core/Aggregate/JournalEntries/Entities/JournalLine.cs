@@ -30,7 +30,7 @@ public sealed class JournalLine : Entity<Guid>, ILedgerScoped
     /// <summary>
     /// Account this line posts to.
     /// </summary>
-    public Guid AccountId { get; private set; }
+    public ulong AccountId { get; private set; }
 
     /// <summary>
     /// Signed amount in <see cref="CurrencyCode"/> (debit positive).
@@ -69,7 +69,7 @@ public sealed class JournalLine : Entity<Guid>, ILedgerScoped
         Guid id,
         Guid ledgerId,
         Guid journalEntryId,
-        Guid accountId,
+        ulong accountId,
         decimal signedAmount,
         string currencyCode,
         decimal? functionalAmount = null,

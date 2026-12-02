@@ -8,6 +8,6 @@ public static class DomainEventTiming
     /// <summary>
     /// Uses <paramref name="occurredAtUtc"/> when set; otherwise <see cref="DateTimeOffset.UtcNow"/>.
     /// </summary>
-    public static DateTimeOffset Resolve(DateTimeOffset occurredAtUtc) =>
+    public static DateTimeOffset Resolve(DateTimeOffset occurredAtUtc = default) =>
         occurredAtUtc == default ? DateTimeOffset.UtcNow : occurredAtUtc;
 }

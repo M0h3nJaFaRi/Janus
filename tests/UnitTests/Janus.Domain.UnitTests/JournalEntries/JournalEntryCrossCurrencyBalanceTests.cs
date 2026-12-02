@@ -33,7 +33,7 @@ public sealed class JournalEntryCrossCurrencyBalanceTests
                 Guid.NewGuid(),
                 ledgerId,
                 entryId,
-                Guid.NewGuid(),
+                1ul,
                 usdLeg,
                 "USD",
                 functionalAmount: functionalUsd,
@@ -43,7 +43,7 @@ public sealed class JournalEntryCrossCurrencyBalanceTests
                 Guid.NewGuid(),
                 ledgerId,
                 entryId,
-                Guid.NewGuid(),
+                2ul,
                 irrLeg,
                 "IRR",
                 functionalAmount: functionalIrr,
@@ -61,8 +61,8 @@ public sealed class JournalEntryCrossCurrencyBalanceTests
         var entryId = Guid.NewGuid();
         var lines = new[]
         {
-            JournalLine.Create(Guid.NewGuid(), ledgerId, entryId, Guid.NewGuid(), -100m, "USD", occurredAtUtc: FixedInstant),
-            JournalLine.Create(Guid.NewGuid(), ledgerId, entryId, Guid.NewGuid(), 100m, "IRR", occurredAtUtc: FixedInstant),
+            JournalLine.Create(Guid.NewGuid(), ledgerId, entryId, 1ul, -100m, "USD", occurredAtUtc: FixedInstant),
+            JournalLine.Create(Guid.NewGuid(), ledgerId, entryId, 2ul, 100m, "IRR", occurredAtUtc: FixedInstant),
         };
 
         Assert.Throws<ArgumentException>(() => JournalEntryBalance.EnsurePostedBalance(lines));

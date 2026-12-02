@@ -1,20 +1,17 @@
 using Common.Domain.Core;
-using Janus.Domain.Models.Core.Abstractions;
+using Common.Domain.Events;
+using Janus.Domain.Models.Core.Aggregate.Ledgers;
 using Janus.Domain.Models.Core.Aggregate.Accounts.Enums;
 using Janus.Domain.Models.Core.Aggregate.Accounts.Events;
-using Common.Domain.Events;
 
 namespace Janus.Domain.Models.Core.Aggregate.Accounts;
 
 /// <summary>
 /// Chart-of-accounts node within a ledger (LED-08).
 /// </summary>
-public sealed class Account : AggregateRoot<Guid>, ILedgerScoped
+public sealed class Account : AggregateRoot<ulong>
 {
-    /// <summary>
-    /// Ledger that owns this account.
-    /// </summary>
-    public Guid LedgerId { get; private set; }
+    private Account() { }
 
     /// <summary>
     /// Optional human-readable code unique per ledger.
@@ -42,75 +39,83 @@ public sealed class Account : AggregateRoot<Guid>, ILedgerScoped
     public bool IsSystem { get; private set; }
 
     /// <summary>
+    /// Ledger that owns this account.
+    /// </summary>
+    public Ledger Ledger { get; private set; }
+    public Guid LedgerId { get; private set; }
+
+    /// <summary>
     /// Optional parent for hierarchy.
     /// </summary>
-    public Guid? ParentAccountId { get; private set; }
-
-    private Account()
-    {
-        Name = null!;
-        CurrencyCode = null!;
-    }
+    public Account? Parent { get; private set; }
+    public ulong? ParentId { get; private set; }
 
     /// <summary>
     /// Creates a ledger account.
     /// </summary>
-    public static Account Create(
-        Guid id,
-        Guid ledgerId,
-        string name,
-        AccountType type,
-        string currencyCode,
-        string? code = null,
-        bool isSystem = false,
-        Guid? parentAccountId = null,
-        ulong? createdBy = null,
-        DateTimeOffset occurredAtUtc = default)
+    public static Account Create(Guid ledgerId,
+                                 string name,
+                                 AccountType type,
+                                 string currencyCode,
+                                 string? code = null,
+                                 bool isSystem = false,
+                                 Account? parent = null,
+                                 ulong? createdBy = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentException.ThrowIfNullOrWhiteSpace(currencyCode);
 
-        var at = DomainEventTiming.Resolve(occurredAtUtc);
-
-        var account = new Account(id, createdBy)
+        var account = new Account()
         {
-            LedgerId = ledgerId,
-            Name = name.Trim(),
             Type = type,
-            CurrencyCode = currencyCode.Trim().ToUpperInvariant(),
-            Code = string.IsNullOrWhiteSpace(code) ? null : code.Trim(),
+            Parent = null,
+            ParentId = null,
+            Name = name.Trim(),
+            LedgerId = ledgerId,
             IsSystem = isSystem,
-            ParentAccountId = parentAccountId,
+            CurrencyCode = currencyCode.Trim().ToUpperInvariant(),
+            Code = string.IsNullOrWhiteSpace(code) ? null : code.Trim()
         };
 
-        account.RaiseDomainEvent(new AccountCreatedEvent(ledgerId, account.Id, at));
+        if (parent is not null)
+        {
+            account.Parent = parent;
+            account.ParentId = parent.Id;
+        }
+
+        account.StampCreated(createdBy);
+        
+        account.RaiseDomainEvent(new AccountCreatedEvent(ledgerId, account.Id, DomainEventTiming.Resolve()));
+
         return account;
     }
 
     /// <summary>
     /// Updates editable metadata (not posted journal history).
     /// </summary>
-    public void Rename(string name, string? code, ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
+    public void Update(Account incoming, ulong? modifiedBy = null)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        Name = name.Trim();
-        Code = string.IsNullOrWhiteSpace(code) ? null : code.Trim();
+        ArgumentNullException.ThrowIfNull(incoming);
+
+        Type = incoming.Type;
+        Name = incoming.Name;
+        Code = incoming.Code;
+        IsSystem = incoming.IsSystem;
+        LedgerId = incoming.LedgerId;
+        ParentId = incoming.ParentId;
+        CurrencyCode = incoming.CurrencyCode;
+
         Touch(modifiedBy);
-        RaiseDomainEvent(new AccountEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
+        
+        RaiseDomainEvent(new AccountEditedEvent(LedgerId, Id, DomainEventTiming.Resolve()));
     }
 
     /// <summary>
     /// Soft-deletes the account.
     /// </summary>
-    public void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
+    public void Delete(ulong? deletedBy = null)
     {
         MarkAsRemoved(deletedBy);
-        RaiseDomainEvent(new AccountDeletedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
-    }
-
-    private Account(Guid id, ulong? createdBy) : base(id, createdBy)
-    {
-        Name = null!;
-        CurrencyCode = null!;
+        RaiseDomainEvent(new AccountDeletedEvent(LedgerId, Id, DomainEventTiming.Resolve()));
     }
 }
