@@ -10,6 +10,8 @@ using Janus.Infrastructure.Persistence.EF.Interceptors;
 using Janus.Infrastructure.Persistence.EF.Interceptors.Observability;
 using Janus.Infrastructure.Persistence.EF.Observability;
 using Janus.Application.Contracts.Persistence;
+using Janus.Domain.Models.Core.Aggregate.Ledgers.Repository;
+using Janus.Infrastructure.Persistence.EF.DbContexts.Repositories;
 using Janus.Infrastructure.Persistence.EF.Tenancy;
 using Janus.Infrastructure.Persistence.EF.UnitOfWorks;
 using Framework;
@@ -119,7 +121,14 @@ public static class DependencyInjection
         services.TryAddSingleton<ChangeLogSaveChangesInterceptor>();
         services.TryAddSingleton<SoftDeleteSaveChangesInterceptor>();
 
-        services.TryAddScoped<ILedgerTenantContext, NullLedgerTenantContext>();
+        services.RemoveAll<ILedgerTenantContext>();
+        services.AddScoped<ScopedLedgerTenantContext>();
+        services.AddScoped<IScopedLedgerTenantContext>(sp => sp.GetRequiredService<ScopedLedgerTenantContext>());
+        services.AddScoped<ILedgerTenantContext>(sp => sp.GetRequiredService<ScopedLedgerTenantContext>());
+
+        services.AddScoped<ILedgerRepository, LedgerRepository>();
+        services.AddScoped<ILedgerMemberRepository, LedgerMemberRepository>();
+        services.AddScoped<IJanusUnitOfWork, JanusUnitOfWork>();
 
         return services;
     }

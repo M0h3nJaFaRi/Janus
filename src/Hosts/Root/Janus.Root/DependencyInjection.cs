@@ -7,7 +7,11 @@ using Common.Presentation.Api.Middlewares.ExceptionHandling;
 using Common.Presentation.Api.Middlewares.GlobalObservabilityHandling;
 using Common.Presentation.Api.Middlewares.MaintenanceHandling;
 using Common.Presentation.Api.Middlewares.RequestLoggingHandling;
+using Common.Presentation.Api.Configuration.Options;
 using Common.Framework.Contract;
+using Janus.Infrastructure.Acl.DevUser;
+using Janus.Infrastructure.Acl.Tenancy;
+using Microsoft.Extensions.Options;
 using Janus.Application;
 using Janus.Domain;
 using Janus.Infrastructure;
@@ -16,6 +20,8 @@ using Janus.Infrastructure.Persistence.EF;
 using Framework;
 using Framework.HealthChecks;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.HttpLogging;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -109,7 +115,8 @@ public static class DependencyInjection
 
     public static IServiceProvider ValidateAssembly(this IServiceProvider serviceProvider)
     {
-        AuthorizationPolicyValidator.ValidateAuthorizationPolicy(serviceProvider, typeof(Application.Contracts.AssemblyMarker).Assembly);
+        using var scope = serviceProvider.CreateScope();
+        AuthorizationPolicyValidator.ValidateAuthorizationPolicy(scope.ServiceProvider, typeof(Application.Contracts.AssemblyMarker).Assembly);
 
         return serviceProvider;
     }
@@ -151,11 +158,19 @@ public static class DependencyInjection
            // 11. API key gate
            .UseMiddleware<ApiKeyMiddleware>()
            
-           // 12. after routing, before authorization
+           // 12. development user header (when enabled)
+           .UseMiddleware<DevUserMiddleware>()
+           
+           // 13. after routing, before authorization
            .UseAuthentication()
            
-           // 13. reads endpoint metadata ([Authorize]/[AllowAnonymous])
-           .UseAuthorization();
+           // 14. reads endpoint metadata ([Authorize]/[AllowAnonymous])
+           .UseAuthorization()
+           
+           // 15. ledger route tenant for EF filters
+           .UseMiddleware<LedgerTenantMiddleware>();
+
+        app.UseApiSwagger();
 
         return app;
     }
@@ -188,6 +203,41 @@ public static class DependencyInjection
         app.MapMetrics();
         app.MapControllers();
         app.MapServiceHealth();
+        app.MapM0PlatformAliases();
+
+        return app;
+    }
+
+    private static WebApplication UseApiSwagger(this WebApplication app)
+    {
+        var swagger = app.Configuration.GetSection(SwaggerOptions.SectionName).Get<SwaggerOptions>();
+        if (swagger is not { Enabled: true })
+            return app;
+
+        app.UseSwagger();
+        app.UseSwaggerUI(options =>
+        {
+            options.SwaggerEndpoint($"/swagger/{swagger.DocumentName}/swagger.json", swagger.DocumentName);
+            options.RoutePrefix = swagger.RoutePrefix.Trim('/');
+        });
+
+        return app;
+    }
+
+    private static WebApplication MapM0PlatformAliases(this WebApplication app)
+    {
+        var identity = app.Services.GetRequiredService<ServiceIdentity>();
+
+        app.MapGet("/health", () => TypedResults.Ok(new { status = "Healthy", tag = HealthTags.Live }))
+           .AllowAnonymous()
+           .ExcludeFromDescription();
+
+        app.MapGet("/version", () => TypedResults.Ok(new
+        {
+            service = identity.Name,
+            component = identity.Component,
+            version = identity.Version,
+        })).AllowAnonymous();
 
         return app;
     }

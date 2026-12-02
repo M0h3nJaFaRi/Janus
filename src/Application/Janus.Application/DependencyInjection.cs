@@ -1,6 +1,11 @@
 using Common.Application;
+using Common.Application.Authorization;
+using Common.Application.Authorization.Abstraction;
+using Janus.Application.Authorization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using System.Reflection;
 
 namespace Janus.Application;
 
@@ -16,6 +21,25 @@ public static class DependencyInjection
     {
         services.AddCommonApplication(typeof(AssemblyMarker).Assembly);
 
+        services.RemoveAll<IAuthorizationService>();
+        services.RemoveAll<IPermissionProvider>();
+        services.AddScoped<IPermissionProvider, NullPermissionProvider>();
+        services.AddScoped<IAuthorizationService, DefaultAuthorizationService>();
+
+        RegisterAuthorizationPolicies(services, typeof(AssemblyMarker).Assembly);
+
         return services;
+    }
+
+    private static void RegisterAuthorizationPolicies(IServiceCollection services, Assembly assembly)
+    {
+        foreach (var type in assembly.GetTypes().Where(t => t is { IsClass: true, IsAbstract: false }))
+        {
+            foreach (var iface in type.GetInterfaces())
+            {
+                if (iface.IsGenericType && iface.GetGenericTypeDefinition() == typeof(IAuthorizationPolicy<>))
+                    services.TryAddScoped(iface, type);
+            }
+        }
     }
 }

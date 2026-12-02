@@ -20,5 +20,7 @@ app.Services.ValidateAssembly();
 app.UseApiPipeline()
    .MapApiEndpoints();
 
-
 app.Run();
+
+/// <summary>Expose entry point for integration tests.</summary>
+public partial class Program;

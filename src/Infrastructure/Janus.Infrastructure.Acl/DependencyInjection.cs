@@ -2,6 +2,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Janus.Infrastructure.Acl.CurrentUser;
+using Janus.Infrastructure.Acl.Configuration.Options;
+using Janus.Infrastructure.Acl.DevUser;
+using Janus.Infrastructure.Acl.Tenancy;
 using Common.Application.Authorization.Abstraction;
 
 namespace Janus.Infrastructure.Acl;
@@ -22,6 +25,13 @@ public static class DependencyInjection
         services.AddHttpContextAccessor();
         services.RemoveAll<ICurrentUserAccessor>();
         services.AddScoped<ICurrentUserAccessor, HttpCurrentUserAccessor>();
+
+        services.AddOptions<AclOptions>()
+                .Bind(configuration.GetSection(AclOptions.SectionName))
+                .ValidateOnStart();
+
+        services.AddTransient<DevUserMiddleware>();
+        services.AddTransient<LedgerTenantMiddleware>();
 
         return services;
     }

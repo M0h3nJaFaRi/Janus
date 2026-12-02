@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Application\Janus.Application\Janus.Application.csproj" />
+    <ProjectReference Include="..\..\Application\Janus.Application.Contracts\Janus.Application.Contracts.csproj" />
     <ProjectReference Include="..\..\Common\Common.Application\Common.Application.csproj" />
     <ProjectReference Include="..\..\Common\Common.Framework\Common.Framework.csproj" />
     <ProjectReference Include="..\..\Framework\Janus.Framework\Janus.Framework.csproj" />
