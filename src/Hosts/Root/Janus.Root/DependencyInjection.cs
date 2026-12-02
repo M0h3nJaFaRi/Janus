@@ -87,6 +87,7 @@ public static class DependencyInjection
                 .AddFramework(configuration, typeof(Application.AssemblyMarker).Assembly)
                 .AddApplication(configuration)
                 .AddInfrastructure(configuration)
+                .AddInfrastructureEf(configuration)
                 .AddDomain(configuration);
 
         services.AddServiceHealth(configuration)
