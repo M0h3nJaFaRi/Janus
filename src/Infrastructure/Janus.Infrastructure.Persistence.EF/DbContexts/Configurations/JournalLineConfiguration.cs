@@ -1,58 +1,123 @@
 using Janus.Domain.Models.Core.Aggregate.Accounts;
-using Janus.Domain.Models.Core.Aggregate.JournalEntries;
 using Janus.Domain.Models.Core.Aggregate.JournalEntries.Entities;
 using Janus.Domain.Models.Core.Aggregate.Ledgers;
-using Janus.Infrastructure.Persistence.EF.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Janus.Infrastructure.Persistence.EF.DbContexts.Configurations;
 
-internal sealed class JournalLineConfiguration : IEntityTypeConfiguration<JournalLine>
+internal sealed class JournalLineConfiguration : JanusConfiguration<JournalLine, Guid>
 {
-    private const string Table = "journal_line";
+    protected override string GetTableName() => "journal_line";
 
-    public void Configure(EntityTypeBuilder<JournalLine> builder)
+    protected override void ConfigurePrimaryKey(EntityTypeBuilder<JournalLine> builder, ColumnOrder order)
     {
-        builder.ToTable(Table);
+        builder.HasKey(x => x.Id)
+               .HasName("pk_journal_line");
 
-        builder.HasKey(x => x.Id).HasName(JanusDbNaming.PrimaryKey(Table));
-        builder.Property(x => x.Id).AsUuidBinary();
-        builder.Property(x => x.LedgerId).AsUuidBinary();
-        builder.Property(x => x.JournalEntryId).AsUuidBinary();
-        builder.Property(x => x.AccountId).AsUuidBinary();
+        builder.Property(x => x.Id)
+               .HasColumnName("id")
+               .HasColumnOrder(order.Next())
+               .HasComment("Primary key.")
+               .HasColumnType("binary(16)")
+               .HasConversion(g => g.ToByteArray(), b => new Guid(b));
+    }
+
+    protected override void ConfigureNormalColumns(EntityTypeBuilder<JournalLine> builder, ColumnOrder order)
+    {
         builder.Property(x => x.SignedAmount)
                .HasColumnName("amount")
-               .HasColumnType("decimal(28,8)");
-        builder.Property(x => x.CurrencyCode)
-               .HasMaxLength(JanusColumnLengths.CurrencyCode)
+               .HasColumnOrder(order.Next())
                .IsRequired()
-               .HasColumnType("char(3)");
-        builder.Property(x => x.FunctionalAmount).HasColumnType("decimal(28,8)");
-        builder.Property(x => x.ExchangeRate).HasColumnType("decimal(28,8)");
-        builder.Property(x => x.Memo).HasMaxLength(JanusColumnLengths.PersianText);
+               .HasColumnType("decimal(28,8)")
+               .HasComment("Signed amount (debit positive).");
 
-        LedgerConfiguration.ConfigureAuditableColumns(builder);
+        builder.Property(x => x.CurrencyCode)
+               .HasColumnName("currency_code")
+               .HasColumnOrder(order.Next())
+               .HasMaxLength(3)
+               .IsRequired()
+               .HasColumnType("char(3)")
+               .HasComment("ISO 4217 code for the line amount.");
 
-        builder.HasIndex(x => x.AccountId)
-               .HasDatabaseName(JanusDbNaming.Index(Table, "account_id"));
+        builder.Property(x => x.FunctionalAmount)
+               .HasColumnName("functional_amount")
+               .HasColumnOrder(order.Next())
+               .IsRequired(false)
+               .HasColumnType("decimal(28,8)")
+               .HasComment("Amount in ledger base currency when FX applies.");
 
-        builder.HasIndex(x => x.JournalEntryId)
-               .HasDatabaseName(JanusDbNaming.Index(Table, "journal_entry_id"));
+        builder.Property(x => x.ExchangeRate)
+               .HasColumnName("exchange_rate")
+               .HasColumnOrder(order.Next())
+               .IsRequired(false)
+               .HasColumnType("decimal(28,8)")
+               .HasComment("Applied exchange rate when line currency differs.");
 
-        builder.HasIndex(x => new { x.LedgerId, x.AccountId })
-               .HasDatabaseName(JanusDbNaming.Index(Table, "ledger_id", "account_id"));
+        builder.Property(x => x.Memo)
+               .HasColumnName("memo")
+               .HasColumnOrder(order.Next())
+               .HasMaxLength(500)
+               .IsRequired(false)
+               .HasColumnType("varchar(500)")
+               .HasComment("Optional line memo.");
+    }
 
+    protected override void ConfigureForeignKeys(EntityTypeBuilder<JournalLine> builder, ColumnOrder order)
+    {
+        builder.Property(x => x.LedgerId)
+               .HasColumnName("ledger_id")
+               .HasColumnOrder(order.Next())
+               .IsRequired()
+               .HasColumnType("binary(16)")
+               .HasComment("Ledger tenant key (denormalized for filters).")
+               .HasConversion(g => g.ToByteArray(), b => new Guid(b));
+
+        builder.Property(x => x.JournalEntryId)
+               .HasColumnName("journal_entry_id")
+               .HasColumnOrder(order.Next())
+               .IsRequired()
+               .HasColumnType("binary(16)")
+               .HasComment("Parent journal entry identifier.")
+               .HasConversion(g => g.ToByteArray(), b => new Guid(b));
+
+        builder.Property(x => x.AccountId)
+               .HasColumnName("account_id")
+               .HasColumnOrder(order.Next())
+               .IsRequired()
+               .HasColumnType("bigint unsigned")
+               .HasComment("Account this line posts to.");
+    }
+
+    protected override void ConfigureRelationships(EntityTypeBuilder<JournalLine> builder)
+    {
         builder.HasOne<Ledger>()
                .WithMany()
                .HasForeignKey(x => x.LedgerId)
-               .HasConstraintName(JanusDbNaming.ForeignKey(Table, "ledger_id"))
+               .HasConstraintName("fk_journal_line_ledger_id")
                .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne<Account>()
                .WithMany()
                .HasForeignKey(x => x.AccountId)
-               .HasConstraintName(JanusDbNaming.ForeignKey(Table, "account_id"))
+               .HasConstraintName("fk_journal_line_account_id")
                .OnDelete(DeleteBehavior.Restrict);
+    }
+
+    protected override void ConfigureIndexes(EntityTypeBuilder<JournalLine> builder)
+    {
+        builder.HasIndex(x => x.AccountId)
+               .HasDatabaseName("ix_journal_line_account_id");
+
+        builder.HasIndex(x => x.JournalEntryId)
+               .HasDatabaseName("ix_journal_line_journal_entry_id");
+
+        builder.HasIndex(x => new { x.LedgerId, x.AccountId })
+               .HasDatabaseName("ix_journal_line_ledger_id_account_id");
+    }
+
+    protected override void ConfigureIgnoredProperties(EntityTypeBuilder<JournalLine> builder)
+    {
+        builder.Ignore(x => x.DomainEvents);
     }
 }

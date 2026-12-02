@@ -22,7 +22,7 @@ public sealed class JournalEntryBalancePropertyTests
             {
                 entry.AddLine(
                     Guid.NewGuid(),
-                    Guid.NewGuid(),
+                    (ulong)(i + 1),
                     amounts[i],
                     "IRR",
                     occurredAtUtc: FixedInstant);
@@ -44,7 +44,7 @@ public sealed class JournalEntryBalancePropertyTests
 
             for (var i = 0; i < amounts.Length; i++)
             {
-                entry.AddLine(Guid.NewGuid(), Guid.NewGuid(), amounts[i], "IRR", occurredAtUtc: FixedInstant);
+                entry.AddLine(Guid.NewGuid(), (ulong)(i + 1), amounts[i], "IRR", occurredAtUtc: FixedInstant);
             }
 
             entry.Post(postedAtUtc: FixedInstant);

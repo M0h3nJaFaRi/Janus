@@ -24,8 +24,8 @@ public sealed class JanusDbContextQueryFilterTests
         {
             context.Ledgers.Add(Ledger.Create(ledgerA, LedgerName.Create("A")));
             context.Ledgers.Add(Ledger.Create(ledgerB, LedgerName.Create("B")));
-            context.Accounts.Add(Account.Create(Guid.NewGuid(), ledgerA, "Cash A", AccountType.Asset, "IRR"));
-            context.Accounts.Add(Account.Create(Guid.NewGuid(), ledgerB, "Cash B", AccountType.Asset, "IRR"));
+            context.Accounts.Add(Account.Create(ledgerA, "Cash A", AccountType.Asset, "IRR"));
+            context.Accounts.Add(Account.Create(ledgerB, "Cash B", AccountType.Asset, "IRR"));
             await context.SaveChangesAsync();
         }
 
@@ -40,14 +40,15 @@ public sealed class JanusDbContextQueryFilterTests
     public async Task Soft_deleted_accounts_are_excluded()
     {
         var ledgerId = Guid.NewGuid();
-        var accountId = Guid.NewGuid();
 
         await using var context = CreateContext(null);
 
         context.Ledgers.Add(Ledger.Create(ledgerId, LedgerName.Create("L")));
-        var account = Account.Create(accountId, ledgerId, "Payable", AccountType.Liability, "IRR");
+        var account = Account.Create(ledgerId, "Payable", AccountType.Liability, "IRR");
         context.Accounts.Add(account);
         await context.SaveChangesAsync();
+
+        var accountId = account.Id;
 
         account.Delete();
         await context.SaveChangesAsync();
@@ -63,14 +64,15 @@ public sealed class JanusDbContextQueryFilterTests
     public async Task Soft_delete_interceptor_converts_remove_to_mark_deleted()
     {
         var ledgerId = Guid.NewGuid();
-        var accountId = Guid.NewGuid();
 
         await using var context = CreateContext(null);
 
         context.Ledgers.Add(Ledger.Create(ledgerId, LedgerName.Create("L")));
-        var account = Account.Create(accountId, ledgerId, "Revenue", AccountType.Income, "IRR");
+        var account = Account.Create(ledgerId, "Revenue", AccountType.Income, "IRR");
         context.Accounts.Add(account);
         await context.SaveChangesAsync();
+
+        var accountId = account.Id;
 
         context.Accounts.Remove(account);
         await context.SaveChangesAsync();

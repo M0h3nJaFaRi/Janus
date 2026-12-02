@@ -9,7 +9,6 @@ using Janus.Domain.Models.Core.Aggregate.Ledgers;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Entities;
 using Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities;
 using Janus.Domain.Models.Core.Aggregate.Users;
-using Janus.Infrastructure.Persistence.EF.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Common.Infrastructure.Persistence.EF.DbContexts;
 
@@ -54,13 +53,21 @@ public sealed class JanusDbContext : BaseDbContext
 
     /// <inheritdoc />
     protected override bool SkipSoftDeleteGlobalFilter(Type clrType) =>
-        typeof(ILedgerScoped).IsAssignableFrom(clrType);
+        typeof(ILedgerScoped).IsAssignableFrom(clrType) || clrType == typeof(Account);
 
     protected sealed override void OnModelCreatingInternal(ModelBuilder modelBuilder)
     {
         base.OnModelCreatingInternal(modelBuilder);
-        modelBuilder.ApplyJanusRelationalNaming();
         ConfigureJanusQueryFilters(modelBuilder);
+        ConfigureAccountQueryFilter(modelBuilder);
+    }
+
+    private void ConfigureAccountQueryFilter(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Account>()
+            .HasQueryFilter(a =>
+                (CurrentLedgerId == null || a.LedgerId == CurrentLedgerId)
+                && Microsoft.EntityFrameworkCore.EF.Property<DateTimeOffset?>(a, "DeletedAt") == null);
     }
 
     private void ConfigureJanusQueryFilters(ModelBuilder modelBuilder)

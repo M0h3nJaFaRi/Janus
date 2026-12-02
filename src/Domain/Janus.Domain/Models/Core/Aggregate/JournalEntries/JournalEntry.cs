@@ -85,7 +85,7 @@ public sealed class JournalEntry : AggregateRoot<Guid>, ILedgerScoped
     /// </summary>
     public JournalLine AddLine(
         Guid lineId,
-        Guid accountId,
+        ulong accountId,
         decimal signedAmount,
         string currencyCode,
         decimal? functionalAmount = null,

@@ -1,5 +1,7 @@
+using System.Reflection;
 using Common.Domain.Core;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Janus.Infrastructure.Persistence.EF.Interceptors;
@@ -33,11 +35,37 @@ internal sealed class SoftDeleteSaveChangesInterceptor : SaveChangesInterceptor
             if (entry.State != EntityState.Deleted)
                 continue;
 
-            if (entry.Entity is not Entity<Guid> entity)
+            if (!TryGetMarkAsRemoved(entry, out var markAsRemoved))
                 continue;
 
             entry.State = EntityState.Modified;
-            entity.MarkAsRemoved();
+            markAsRemoved.Invoke(entry.Entity, [null]);
         }
+    }
+
+    private static bool TryGetMarkAsRemoved(EntityEntry entry, out MethodInfo markAsRemoved)
+    {
+        markAsRemoved = null!;
+
+        for (var type = entry.Entity.GetType(); type is not null && type != typeof(object); type = type.BaseType)
+        {
+            if (!type.IsGenericType || type.GetGenericTypeDefinition() != typeof(Entity<>))
+                continue;
+
+            var method = type.GetMethod(
+                nameof(Entity<int>.MarkAsRemoved),
+                BindingFlags.Public | BindingFlags.Instance,
+                binder: null,
+                types: [typeof(ulong?)],
+                modifiers: null);
+
+            if (method is null)
+                return false;
+
+            markAsRemoved = method;
+            return true;
+        }
+
+        return false;
     }
 }

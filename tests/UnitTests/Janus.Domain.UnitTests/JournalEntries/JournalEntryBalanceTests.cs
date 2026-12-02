@@ -14,8 +14,8 @@ public sealed class JournalEntryBalanceTests
         var entryId = Guid.NewGuid();
         var lines = new[]
         {
-            JournalLine.Create(Guid.NewGuid(), ledgerId, entryId, Guid.NewGuid(), 100m, "IRR", occurredAtUtc: FixedInstant),
-            JournalLine.Create(Guid.NewGuid(), ledgerId, entryId, Guid.NewGuid(), -100m, "IRR", occurredAtUtc: FixedInstant),
+            JournalLine.Create(Guid.NewGuid(), ledgerId, entryId, 1ul, 100m, "IRR", occurredAtUtc: FixedInstant),
+            JournalLine.Create(Guid.NewGuid(), ledgerId, entryId, 2ul, -100m, "IRR", occurredAtUtc: FixedInstant),
         };
 
         JournalEntryBalance.EnsurePostedBalance(lines);
@@ -28,7 +28,7 @@ public sealed class JournalEntryBalanceTests
         var entryId = Guid.NewGuid();
         var lines = new[]
         {
-            JournalLine.Create(Guid.NewGuid(), ledgerId, entryId, Guid.NewGuid(), 50m, "IRR", occurredAtUtc: FixedInstant),
+            JournalLine.Create(Guid.NewGuid(), ledgerId, entryId, 1ul, 50m, "IRR", occurredAtUtc: FixedInstant),
         };
 
         Assert.Throws<ArgumentException>(() => JournalEntryBalance.EnsurePostedBalance(lines));
@@ -41,8 +41,8 @@ public sealed class JournalEntryBalanceTests
         var entryId = Guid.NewGuid();
         var lines = new[]
         {
-            JournalLine.Create(Guid.NewGuid(), ledgerId, entryId, Guid.NewGuid(), 100m, "IRR", occurredAtUtc: FixedInstant),
-            JournalLine.Create(Guid.NewGuid(), ledgerId, entryId, Guid.NewGuid(), -90m, "IRR", occurredAtUtc: FixedInstant),
+            JournalLine.Create(Guid.NewGuid(), ledgerId, entryId, 1ul, 100m, "IRR", occurredAtUtc: FixedInstant),
+            JournalLine.Create(Guid.NewGuid(), ledgerId, entryId, 2ul, -90m, "IRR", occurredAtUtc: FixedInstant),
         };
 
         Assert.Throws<ArgumentException>(() => JournalEntryBalance.EnsurePostedBalance(lines));

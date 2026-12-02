@@ -1,47 +1,67 @@
-using Common.Domain.Core;
 using Janus.Domain.Models.Core.Aggregate.Ledgers;
-using Janus.Infrastructure.Persistence.EF.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Janus.Infrastructure.Persistence.EF.DbContexts.Configurations;
 
-internal sealed class LedgerConfiguration : IEntityTypeConfiguration<Ledger>
+internal sealed class LedgerConfiguration : JanusConfiguration<Ledger, Guid>
 {
-    private const string Table = "ledger";
+    protected override string GetTableName() => nameof(Ledger).ToLowerInvariant();
 
-    public void Configure(EntityTypeBuilder<Ledger> builder)
+    protected override void ConfigurePrimaryKey(EntityTypeBuilder<Ledger> builder, ColumnOrder order)
     {
-        builder.ToTable(Table);
+        builder.HasKey(x => x.Id)
+               .HasName($"pk_{nameof(Ledger).ToLowerInvariant()}");
 
-        builder.HasKey(x => x.Id).HasName(JanusDbNaming.PrimaryKey(Table));
-        builder.Property(x => x.Id).AsUuidBinary();
-
-        builder.Property(x => x.Name).HasMaxLength(JanusColumnLengths.LedgerName).IsRequired();
-        builder.Property(x => x.BaseCurrencyCode)
-               .HasMaxLength(JanusColumnLengths.CurrencyCode)
-               .IsRequired()
-               .HasColumnType("char(3)");
-        builder.Property(x => x.EncryptionMode).AsUnsignedEnumColumn();
-
-        ConfigureAuditableColumns(builder);
-
-        builder.Ignore(x => x.Members);
-        builder.Ignore(x => x.DomainEvents);
+        builder.Property(x => x.Id)
+               .HasColumnName(nameof(Ledger.Id).ToLowerInvariant())
+               .HasColumnOrder(order.Next())
+               .HasComment("Primary key.")
+               .HasColumnType("binary(16)")
+               .HasConversion(g => g.ToByteArray(), b => new Guid(b));
     }
 
-    internal static void ConfigureAuditableColumns<T>(EntityTypeBuilder<T> builder)
-        where T : Entity<Guid>
+    protected override void ConfigureNormalColumns(EntityTypeBuilder<Ledger> builder, ColumnOrder order)
     {
-        builder.Property(x => x.CreatedAt).AsUtcDateTime();
-        builder.Property(x => x.ModifiedAt).HasColumnName("updated_at").AsUtcDateTimeNullable();
-        builder.Property(x => x.DeletedAt).AsUtcDateTimeNullable();
-        builder.Property(x => x.CreatedBy).HasColumnType("bigint unsigned");
-        builder.Property(x => x.ModifiedBy).HasColumnType("bigint unsigned");
-        builder.Property(x => x.DeletedBy).HasColumnType("bigint unsigned");
-        builder.Property(x => x.Version)
-               .HasColumnName("row_version")
-               .HasColumnType("bigint unsigned")
-               .IsConcurrencyToken();
+        builder.Property(x => x.Name)
+               .HasColumnName(nameof(Ledger.Name).ToLowerInvariant())
+               .HasColumnOrder(order.Next())
+               .HasMaxLength(500)
+               .IsRequired()
+               .HasColumnType("varchar(500)")
+               .HasComment("Ledger display name.");
+
+        builder.Property(x => x.BaseCurrencyCode)
+               .HasColumnName("base_currency_code")
+               .HasColumnOrder(order.Next())
+               .HasMaxLength(3)
+               .IsRequired()
+               .HasColumnType("char(3)")
+               .HasComment("ISO 4217 functional currency.");
+
+        builder.Property(x => x.EncryptionMode)
+               .HasColumnName("encryption_mode")
+               .HasColumnOrder(order.Next())
+               .IsRequired()
+               .HasColumnType("tinyint unsigned")
+               .HasComment("Reserved encryption policy (EncryptionMode).");
+    }
+
+    protected override void ConfigureForeignKeys(EntityTypeBuilder<Ledger> builder, ColumnOrder order)
+    {
+    }
+
+    protected override void ConfigureRelationships(EntityTypeBuilder<Ledger> builder)
+    {
+    }
+
+    protected override void ConfigureIndexes(EntityTypeBuilder<Ledger> builder)
+    {
+    }
+
+    protected override void ConfigureIgnoredProperties(EntityTypeBuilder<Ledger> builder)
+    {
+        builder.Ignore(x => x.Members);
+        builder.Ignore(x => x.DomainEvents);
     }
 }

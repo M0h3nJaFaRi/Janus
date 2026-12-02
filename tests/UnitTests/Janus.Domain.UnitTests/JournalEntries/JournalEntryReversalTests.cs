@@ -13,8 +13,8 @@ public sealed class JournalEntryReversalTests
     {
         var ledgerId = Guid.NewGuid();
         var entryId = Guid.NewGuid();
-        var accountA = Guid.NewGuid();
-        var accountB = Guid.NewGuid();
+        const ulong accountA = 1;
+        const ulong accountB = 2;
 
         var entry = JournalEntry.CreateDraft(entryId, ledgerId, FixedDate, occurredAtUtc: FixedInstant);
         entry.AddLine(Guid.NewGuid(), accountA, 250m, "IRR", occurredAtUtc: FixedInstant);
@@ -43,11 +43,11 @@ public sealed class JournalEntryReversalTests
     public void Posted_entry_cannot_add_lines()
     {
         var entry = JournalEntry.CreateDraft(Guid.NewGuid(), Guid.NewGuid(), FixedDate, occurredAtUtc: FixedInstant);
-        entry.AddLine(Guid.NewGuid(), Guid.NewGuid(), 10m, "IRR", occurredAtUtc: FixedInstant);
-        entry.AddLine(Guid.NewGuid(), Guid.NewGuid(), -10m, "IRR", occurredAtUtc: FixedInstant);
+        entry.AddLine(Guid.NewGuid(), 1ul, 10m, "IRR", occurredAtUtc: FixedInstant);
+        entry.AddLine(Guid.NewGuid(), 2ul, -10m, "IRR", occurredAtUtc: FixedInstant);
         entry.Post(postedAtUtc: FixedInstant);
 
         Assert.Throws<InvalidOperationException>(() =>
-            entry.AddLine(Guid.NewGuid(), Guid.NewGuid(), 5m, "IRR", occurredAtUtc: FixedInstant));
+            entry.AddLine(Guid.NewGuid(), 3ul, 5m, "IRR", occurredAtUtc: FixedInstant));
     }
 }
