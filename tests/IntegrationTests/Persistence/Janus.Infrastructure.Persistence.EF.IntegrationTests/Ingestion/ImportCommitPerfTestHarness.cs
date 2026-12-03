@@ -3,6 +3,7 @@ using Janus.Application.Contracts.Ingestion.CommitImport;
 using Janus.Application.Contracts.Ingestion.Enums;
 using Janus.Application.Ingestion;
 using Janus.Application.Ingestion.Commands;
+using Janus.Application.LedgerTransactions;
 using Janus.Domain.Models.Core.Aggregate.Accounts;
 using Janus.Domain.Models.Core.Aggregate.Accounts.Enums;
 using Janus.Domain.Models.Core.Aggregate.Ledgers;
@@ -45,8 +46,13 @@ internal static class ImportCommitPerfTestHarness
         var parser = new LedgerImportRowParser(new SpreadsheetTabularReader());
         var unitOfWork = new JanusUnitOfWork(new EfUnitOfWork<JanusDbContext>(context));
 
+        var monthLock = new MonthLockPostingGuard(
+            new BudgetPeriodRepository(context),
+            new BudgetMonthLockRepository(context));
+
         return new CommitLedgerImportCommandHandler(
             parser,
+            monthLock,
             new LedgerRepository(context),
             new AccountRepository(context),
             new JournalEntryRepository(context),

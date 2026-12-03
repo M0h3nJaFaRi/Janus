@@ -44,6 +44,11 @@ public sealed class Account : AggregateRoot<ulong>
     public LiquidAccountKind? LiquidKind { get; private set; }
 
     /// <summary>
+    /// LED-12 classification when <see cref="Type"/> is <see cref="AccountType.Liability"/> and the account is user-facing.
+    /// </summary>
+    public LiabilityAccountKind? LiabilityKind { get; private set; }
+
+    /// <summary>
     /// Ledger that owns this account.
     /// </summary>
     public Ledger Ledger { get; private set; }
@@ -65,6 +70,7 @@ public sealed class Account : AggregateRoot<ulong>
                                  string? code = null,
                                  bool isSystem = false,
                                  LiquidAccountKind? liquidKind = null,
+                                 LiabilityAccountKind? liabilityKind = null,
                                  Account? parent = null,
                                  ulong? createdBy = null)
     {
@@ -73,6 +79,9 @@ public sealed class Account : AggregateRoot<ulong>
 
         if (liquidKind is not null && type != AccountType.Asset)
             throw new ArgumentException("Liquid kind applies only to asset accounts.", nameof(liquidKind));
+
+        if (liabilityKind is not null && type != AccountType.Liability)
+            throw new ArgumentException("Liability kind applies only to liability accounts.", nameof(liabilityKind));
 
         var account = new Account()
         {
@@ -83,6 +92,7 @@ public sealed class Account : AggregateRoot<ulong>
             LedgerId = ledgerId,
             IsSystem = isSystem,
             LiquidKind = liquidKind,
+            LiabilityKind = liabilityKind,
             CurrencyCode = currencyCode.Trim().ToUpperInvariant(),
             Code = string.IsNullOrWhiteSpace(code) ? null : code.Trim()
         };
@@ -112,6 +122,7 @@ public sealed class Account : AggregateRoot<ulong>
         Code = incoming.Code;
         IsSystem = incoming.IsSystem;
         LiquidKind = incoming.LiquidKind;
+        LiabilityKind = incoming.LiabilityKind;
         LedgerId = incoming.LedgerId;
         ParentId = incoming.ParentId;
         CurrencyCode = incoming.CurrencyCode;

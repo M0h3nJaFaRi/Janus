@@ -6,5 +6,6 @@ public sealed record CreateAccountRequest(
   string Name,
   AccountTypeApi Type,
   LiquidAccountKindApi? LiquidKind,
+  LiabilityAccountKindApi? LiabilityKind,
   string CurrencyCode,
   string? Code);

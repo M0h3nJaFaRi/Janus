@@ -61,5 +61,15 @@ public sealed class BudgetEnvelopeFunding : AggregateRoot<Guid>, ILedgerScoped
         Touch(modifiedBy);
     }
 
+    /// <summary>Increases assigned amount (payment reserve on credit purchase).</summary>
+    public void IncreaseAssignedAmount(decimal delta, ulong? modifiedBy = null)
+    {
+        if (delta < 0m)
+            throw new ArgumentOutOfRangeException(nameof(delta), "Delta cannot be negative.");
+
+        AssignedAmount += delta;
+        Touch(modifiedBy);
+    }
+
     private BudgetEnvelopeFunding(Guid id, ulong? createdBy) : base(id, createdBy) { }
 }

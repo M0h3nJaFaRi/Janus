@@ -40,6 +40,7 @@ internal sealed class CreateAccountCommandHandler(
       : throw new Common.Domain.Exceptions.Adapters.NotFoundException("Ledger", request.LedgerId);
 
     LiquidAccountKind? liquid = request.LiquidKind is null ? null : request.LiquidKind.Value.ToDomain();
+    var liability = request.LiabilityKind.ToDomain();
     var account = Account.Create(
       request.LedgerId,
       request.Name,
@@ -47,6 +48,7 @@ internal sealed class CreateAccountCommandHandler(
       request.CurrencyCode,
       request.Code,
       liquidKind: liquid,
+      liabilityKind: liability,
       createdBy: null);
 
     await accounts.AddAsync(account, cancellationToken).ConfigureAwait(false);

@@ -3,6 +3,7 @@ using Common.Application.Authorization;
 using Common.Application.Authorization.Abstraction;
 using Janus.Application.Authorization;
 using Janus.Application.Ingestion;
+using Janus.Application.LedgerTransactions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -23,6 +24,7 @@ public static class DependencyInjection
         services.AddCommonApplication(typeof(AssemblyMarker).Assembly);
 
         services.AddScoped<LedgerImportRowParser>();
+        services.AddScoped<MonthLockPostingGuard>();
         services.AddScoped<Reporting.LedgerFullExportComposer>();
 
         services.RemoveAll<IAuthorizationService>();

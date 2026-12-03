@@ -29,6 +29,7 @@ internal sealed class RecordIncomeAuthorizationPolicy(
 }
 
 internal sealed class RecordIncomeTransactionCommandHandler(
+  MonthLockPostingGuard monthLock,
   ILedgerRepository ledgers,
   IAccountRepository accounts,
   IJournalEntryRepository journalEntries,
@@ -37,6 +38,8 @@ internal sealed class RecordIncomeTransactionCommandHandler(
 {
   public async Task<LedgerTransactionDto> HandleAsync(RecordIncomeTransactionCommand request, CancellationToken cancellationToken)
   {
+    await monthLock.EnsureAllowsPostingAsync(request.LedgerId, request.OccurredOn, cancellationToken).ConfigureAwait(false);
+
     var ledger = await ledgers.GetByIdAsync(request.LedgerId, cancellationToken).ConfigureAwait(false)
       ?? throw new NotFoundException("Ledger", request.LedgerId);
 
@@ -93,6 +96,7 @@ internal sealed class RecordExpenseAuthorizationPolicy(
 }
 
 internal sealed class RecordExpenseTransactionCommandHandler(
+  MonthLockPostingGuard monthLock,
   ILedgerRepository ledgers,
   IAccountRepository accounts,
   IJournalEntryRepository journalEntries,
@@ -101,6 +105,8 @@ internal sealed class RecordExpenseTransactionCommandHandler(
 {
   public async Task<LedgerTransactionDto> HandleAsync(RecordExpenseTransactionCommand request, CancellationToken cancellationToken)
   {
+    await monthLock.EnsureAllowsPostingAsync(request.LedgerId, request.OccurredOn, cancellationToken).ConfigureAwait(false);
+
     _ = await ledgers.GetByIdAsync(request.LedgerId, cancellationToken).ConfigureAwait(false)
       ?? throw new NotFoundException("Ledger", request.LedgerId);
 
@@ -156,6 +162,7 @@ internal sealed class RecordTransferAuthorizationPolicy(
 }
 
 internal sealed class RecordTransferTransactionCommandHandler(
+  MonthLockPostingGuard monthLock,
   ILedgerRepository ledgers,
   IAccountRepository accounts,
   IJournalEntryRepository journalEntries,
@@ -164,6 +171,8 @@ internal sealed class RecordTransferTransactionCommandHandler(
 {
   public async Task<LedgerTransactionDto> HandleAsync(RecordTransferTransactionCommand request, CancellationToken cancellationToken)
   {
+    await monthLock.EnsureAllowsPostingAsync(request.LedgerId, request.OccurredOn, cancellationToken).ConfigureAwait(false);
+
     var ledger = await ledgers.GetByIdAsync(request.LedgerId, cancellationToken).ConfigureAwait(false)
       ?? throw new NotFoundException("Ledger", request.LedgerId);
 

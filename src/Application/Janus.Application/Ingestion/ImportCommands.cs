@@ -69,6 +69,7 @@ internal sealed class CommitImportAuthorizationPolicy(
 
 internal sealed class CommitLedgerImportCommandHandler(
   LedgerImportRowParser parser,
+  MonthLockPostingGuard monthLock,
   ILedgerRepository ledgers,
   IAccountRepository accounts,
   IJournalEntryRepository journalEntries,
@@ -124,6 +125,8 @@ internal sealed class CommitLedgerImportCommandHandler(
       var amount = row.Amount!.Value;
       var occurred = row.OccurredOn!.Value;
       var currency = row.CurrencyCode ?? request.DefaultCurrencyCode;
+
+      await monthLock.EnsureAllowsPostingAsync(request.LedgerId, occurred, cancellationToken).ConfigureAwait(false);
 
       var journalId = Guid.CreateVersion7();
       var txnId = Guid.CreateVersion7();

@@ -11,6 +11,8 @@ using Janus.Domain.Models.Core.Aggregate.LedgerTransactions.Repository;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Repository;
 using Janus.Domain.Models.Core.Services;
 
+using Janus.Application.LedgerTransactions;
+
 namespace Janus.Application.LedgerRecurring;
 
 internal static class RecurringOccurrencePoster
@@ -18,6 +20,7 @@ internal static class RecurringOccurrencePoster
     public static async Task<Guid> PostAsync(
         LedgerRecurringRule rule,
         LedgerRecurringOccurrence occurrence,
+        MonthLockPostingGuard monthLock,
         ILedgerRepository ledgers,
         IAccountRepository accounts,
         IJournalEntryRepository journalEntries,
@@ -35,6 +38,8 @@ internal static class RecurringOccurrencePoster
 
         var amount = occurrence.ResolveAmount(rule.Amount);
         var occurredOn = occurrence.ResolveOccurredOn();
+
+        await monthLock.EnsureAllowsPostingAsync(rule.LedgerId, occurredOn, cancellationToken).ConfigureAwait(false);
         var memo = occurrence.ResolveMemo(rule.Memo);
         var at = DateTimeOffset.UtcNow;
 

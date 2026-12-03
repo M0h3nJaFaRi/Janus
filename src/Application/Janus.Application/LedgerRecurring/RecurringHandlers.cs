@@ -6,6 +6,7 @@ using Common.Domain.Exceptions.Adapters;
 using Janus.Application.Contracts.LedgerRecurring;
 using Janus.Application.Contracts.Persistence;
 using Janus.Application.Ledgers;
+using Janus.Application.LedgerTransactions;
 using Janus.Domain.Models.Core.Aggregate.Accounts.Repository;
 using Janus.Domain.Models.Core.Aggregate.Categories.Repository;
 using Janus.Domain.Models.Core.Aggregate.JournalEntries.Repository;
@@ -231,6 +232,7 @@ internal sealed class EditLedgerRecurringOccurrenceCommandHandler(
 internal sealed class MaterializeDueRecurringTransactionsCommandHandler(
     ILedgerRecurringRuleRepository rules,
     ILedgerRecurringOccurrenceRepository occurrences,
+    MonthLockPostingGuard monthLock,
     ILedgerRepository ledgers,
     IAccountRepository accounts,
     IJournalEntryRepository journalEntries,
@@ -284,6 +286,7 @@ internal sealed class MaterializeDueRecurringTransactionsCommandHandler(
             await RecurringOccurrencePoster.PostAsync(
                 rule,
                 tracked,
+                monthLock,
                 ledgers,
                 accounts,
                 journalEntries,

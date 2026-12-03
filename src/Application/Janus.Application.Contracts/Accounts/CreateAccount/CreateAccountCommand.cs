@@ -9,6 +9,7 @@ public sealed record CreateAccountCommand(
   string Name,
   AccountTypeApi Type,
   LiquidAccountKindApi? LiquidKind,
+  LiabilityAccountKindApi? LiabilityKind,
   string CurrencyCode,
   string? Code,
   Guid IdempotencyId) : IIdempotentCommand<AccountDto>;

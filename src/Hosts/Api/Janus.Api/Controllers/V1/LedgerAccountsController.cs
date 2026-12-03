@@ -49,6 +49,7 @@ public sealed class LedgerAccountsController(ICommandBus commands, IQueryBus que
         body.Name,
         body.Type,
         body.LiquidKind,
+        body.LiabilityKind,
         body.CurrencyCode,
         body.Code,
         idempotencyId),
