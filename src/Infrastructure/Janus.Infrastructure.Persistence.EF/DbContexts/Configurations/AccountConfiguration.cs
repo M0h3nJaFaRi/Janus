@@ -61,6 +61,13 @@ internal sealed class AccountConfiguration : JanusConfiguration<Account, ulong>
                .IsRequired()
                .HasColumnType("bit(1)")
                .HasComment("System-managed account when true.");
+
+        builder.Property(x => x.LiquidKind)
+               .HasColumnName("liquid_kind")
+               .HasColumnOrder(order.Next())
+               .IsRequired(false)
+               .HasColumnType("tinyint unsigned")
+               .HasComment("LED-01 classification when asset account is user liquid.");
     }
 
     protected override void ConfigureForeignKeys(EntityTypeBuilder<Account> builder, ColumnOrder order)

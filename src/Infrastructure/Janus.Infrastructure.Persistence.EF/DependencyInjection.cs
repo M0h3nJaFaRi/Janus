@@ -11,6 +11,9 @@ using Janus.Infrastructure.Persistence.EF.Interceptors.Observability;
 using Janus.Infrastructure.Persistence.EF.Observability;
 using Janus.Application.Contracts.Persistence;
 using Janus.Application.Ledgers.Ports;
+using Janus.Domain.Models.Core.Aggregate.Accounts.Repository;
+using Janus.Domain.Models.Core.Aggregate.JournalEntries.Repository;
+using Janus.Domain.Models.Core.Aggregate.LedgerTransactions.Repository;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Repository;
 using Janus.Infrastructure.Persistence.EF.DbContexts.Repositories;
 using Janus.Infrastructure.Persistence.EF.Read.Ledger;
@@ -130,6 +133,9 @@ public static class DependencyInjection
 
         services.AddScoped<ILedgerRepository, LedgerRepository>();
         services.AddScoped<ILedgerMemberRepository, LedgerMemberRepository>();
+        services.AddScoped<IAccountRepository, AccountRepository>();
+        services.AddScoped<IJournalEntryRepository, JournalEntryRepository>();
+        services.AddScoped<ILedgerTransactionRepository, LedgerTransactionRepository>();
         services.AddScoped<IJanusUnitOfWork, JanusUnitOfWork>();
         services.TryAddScoped<IPostedJournalEntryReader, PostedJournalEntryReader>();
 
