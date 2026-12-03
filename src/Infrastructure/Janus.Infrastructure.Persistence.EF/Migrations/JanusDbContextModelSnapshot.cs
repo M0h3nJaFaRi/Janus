@@ -43,13 +43,13 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("created_at")
-                        .HasColumnOrder(9)
+                        .HasColumnOrder(10)
                         .HasComment("Record creation date and time in UTC.");
 
                     b.Property<ulong?>("CreatedBy")
                         .HasColumnType("bigint unsigned")
                         .HasColumnName("created_by")
-                        .HasColumnOrder(10)
+                        .HasColumnOrder(11)
                         .HasComment("Identifier of the user who created the record.");
 
                     b.Property<string>("CurrencyCode")
@@ -63,13 +63,13 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("deleted_at")
-                        .HasColumnOrder(13)
+                        .HasColumnOrder(14)
                         .HasComment("Record soft deletion date and time in UTC.");
 
                     b.Property<ulong?>("DeletedBy")
                         .HasColumnType("bigint unsigned")
                         .HasColumnName("deleted_by")
-                        .HasColumnOrder(14)
+                        .HasColumnOrder(15)
                         .HasComment("Identifier of the user who deleted the record.");
 
                     b.Property<ulong>("IsSystem")
@@ -82,19 +82,25 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .IsRequired()
                         .HasColumnType("BINARY(16)")
                         .HasColumnName("ledger_id")
-                        .HasColumnOrder(7)
+                        .HasColumnOrder(8)
                         .HasComment("Foreign Key Ledger Table");
+
+                    b.Property<byte?>("LiquidKind")
+                        .HasColumnType("tinyint unsigned")
+                        .HasColumnName("liquid_kind")
+                        .HasColumnOrder(7)
+                        .HasComment("LED-01 classification when asset account is user liquid.");
 
                     b.Property<DateTimeOffset?>("ModifiedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("updated_at")
-                        .HasColumnOrder(11)
+                        .HasColumnOrder(12)
                         .HasComment("Last record modification date and time in UTC.");
 
                     b.Property<ulong?>("ModifiedBy")
                         .HasColumnType("bigint unsigned")
                         .HasColumnName("modified_by")
-                        .HasColumnOrder(12)
+                        .HasColumnOrder(13)
                         .HasComment("Identifier of the user who last modified the record.");
 
                     b.Property<string>("Name")
@@ -108,7 +114,7 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.Property<ulong?>("ParentId")
                         .HasColumnType("BIGINT UNSIGNED")
                         .HasColumnName("parent_id")
-                        .HasColumnOrder(8)
+                        .HasColumnOrder(9)
                         .HasComment("Foreign Key Parent Account");
 
                     b.Property<byte>("Type")
@@ -121,7 +127,7 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("bigint unsigned")
                         .HasColumnName("row_version")
-                        .HasColumnOrder(15)
+                        .HasColumnOrder(16)
                         .HasComment("Record version used for optimistic concurrency control.");
 
                     b.HasKey("Id")
@@ -357,6 +363,129 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .HasDatabaseName("ix_journal_entry_reverses_entry_id");
 
                     b.ToTable("journal_entry", (string)null);
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.LedgerTransactions.LedgerTransaction", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(28,8)")
+                        .HasColumnName("amount")
+                        .HasColumnOrder(5)
+                        .HasComment("Positive user amount.");
+
+                    b.Property<ulong>("CounterAccountId")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("counter_account_id")
+                        .HasColumnOrder(8);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(11)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(12)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency_code")
+                        .HasColumnOrder(6)
+                        .HasComment("ISO 4217 for amount.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(15)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(16)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<byte[]>("JournalEntryId")
+                        .IsRequired()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("journal_entry_id")
+                        .HasColumnOrder(3)
+                        .HasComment("Underlying posted journal entry.");
+
+                    b.Property<byte>("Kind")
+                        .HasColumnType("tinyint unsigned")
+                        .HasColumnName("kind")
+                        .HasColumnOrder(2)
+                        .HasComment("Income, expense, or transfer.");
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(10)
+                        .HasComment("Ledger tenant.");
+
+                    b.Property<string>("Memo")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("memo")
+                        .HasColumnOrder(9);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(13)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(14)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<DateOnly>("OccurredOn")
+                        .HasColumnType("date")
+                        .HasColumnName("occurred_on")
+                        .HasColumnOrder(4)
+                        .HasComment("Business date.");
+
+                    b.Property<ulong>("PrimaryAccountId")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("primary_account_id")
+                        .HasColumnOrder(7);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(17)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ledger_transaction");
+
+                    b.HasIndex("JournalEntryId")
+                        .HasDatabaseName("ix_ledger_transaction_journal_entry_id");
+
+                    b.HasIndex("LedgerId")
+                        .HasDatabaseName("ix_ledger_transaction_ledger_id");
+
+                    b.HasIndex("LedgerId", "OccurredOn")
+                        .HasDatabaseName("ix_ledger_transaction_ledger_id_occurred_on");
+
+                    b.ToTable("ledger_transaction", (string)null);
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Ledgers.Entities.LedgerMember", b =>
@@ -838,6 +967,23 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .HasForeignKey("ReversesEntryId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_journal_entry_reverses_entry_id");
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.LedgerTransactions.LedgerTransaction", b =>
+                {
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.JournalEntries.JournalEntry", null)
+                        .WithMany()
+                        .HasForeignKey("JournalEntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ledger_transaction_journal_entry_id");
+
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Ledgers.Ledger", null)
+                        .WithMany()
+                        .HasForeignKey("LedgerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ledger_transaction_ledger_id");
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Ledgers.Entities.LedgerMember", b =>

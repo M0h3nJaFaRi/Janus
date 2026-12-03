@@ -5,6 +5,7 @@ using Janus.Domain.Models.Core.Abstractions;
 using Janus.Domain.Models.Core.Aggregate.Accounts;
 using Janus.Domain.Models.Core.Aggregate.JournalEntries;
 using Janus.Domain.Models.Core.Aggregate.JournalEntries.Entities;
+using Janus.Domain.Models.Core.Aggregate.LedgerTransactions;
 using Janus.Domain.Models.Core.Aggregate.Ledgers;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Entities;
 using Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities;
@@ -47,6 +48,8 @@ public sealed class JanusDbContext : BaseDbContext
     public DbSet<JournalEntry> JournalEntries => Set<JournalEntry>();
 
     public DbSet<JournalLine> JournalLines => Set<JournalLine>();
+
+    public DbSet<LedgerTransaction> LedgerTransactions => Set<LedgerTransaction>();
 
     /// <inheritdoc />
     protected override Assembly ConfigurationsAssembly => typeof(JanusDbContext).Assembly;

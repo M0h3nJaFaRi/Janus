@@ -1,0 +1,13 @@
+using Janus.Application.Contracts.Accounts.Enums;
+
+namespace Janus.Application.Contracts.Accounts;
+
+public sealed record AccountDto(
+  ulong Id,
+  Guid LedgerId,
+  string Name,
+  string? Code,
+  AccountTypeApi Type,
+  LiquidAccountKindApi? LiquidKind,
+  string CurrencyCode,
+  bool IsSystem);

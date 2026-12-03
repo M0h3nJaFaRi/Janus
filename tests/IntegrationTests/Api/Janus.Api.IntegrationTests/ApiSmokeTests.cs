@@ -41,5 +41,7 @@ public sealed class ApiSmokeTests : IClassFixture<JanusApiWebApplicationFactory>
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadAsStringAsync();
         Assert.Contains("/api/v1/ledgers", body, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("/api/v1/ledgers/{ledgerId}/accounts", body, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("/api/v1/ledgers/{ledgerId}/transactions", body, StringComparison.OrdinalIgnoreCase);
     }
 }

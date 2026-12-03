@@ -39,6 +39,11 @@ public sealed class Account : AggregateRoot<ulong>
     public bool IsSystem { get; private set; }
 
     /// <summary>
+    /// LED-01 classification when <see cref="Type"/> is <see cref="AccountType.Asset"/> and the account is user-facing.
+    /// </summary>
+    public LiquidAccountKind? LiquidKind { get; private set; }
+
+    /// <summary>
     /// Ledger that owns this account.
     /// </summary>
     public Ledger Ledger { get; private set; }
@@ -59,11 +64,15 @@ public sealed class Account : AggregateRoot<ulong>
                                  string currencyCode,
                                  string? code = null,
                                  bool isSystem = false,
+                                 LiquidAccountKind? liquidKind = null,
                                  Account? parent = null,
                                  ulong? createdBy = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentException.ThrowIfNullOrWhiteSpace(currencyCode);
+
+        if (liquidKind is not null && type != AccountType.Asset)
+            throw new ArgumentException("Liquid kind applies only to asset accounts.", nameof(liquidKind));
 
         var account = new Account()
         {
@@ -73,6 +82,7 @@ public sealed class Account : AggregateRoot<ulong>
             Name = name.Trim(),
             LedgerId = ledgerId,
             IsSystem = isSystem,
+            LiquidKind = liquidKind,
             CurrencyCode = currencyCode.Trim().ToUpperInvariant(),
             Code = string.IsNullOrWhiteSpace(code) ? null : code.Trim()
         };
@@ -101,6 +111,7 @@ public sealed class Account : AggregateRoot<ulong>
         Name = incoming.Name;
         Code = incoming.Code;
         IsSystem = incoming.IsSystem;
+        LiquidKind = incoming.LiquidKind;
         LedgerId = incoming.LedgerId;
         ParentId = incoming.ParentId;
         CurrencyCode = incoming.CurrencyCode;
