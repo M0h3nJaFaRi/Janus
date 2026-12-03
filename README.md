@@ -131,11 +131,25 @@ Endpoints without Host/Name are not registered in readiness.
 ## Prerequisites
 
 - **.NET 10** SDK
-- **MySQL 8.0** (mapped server version: `8.0.36`)
-- **Redis** at `127.0.0.1:6379` for Development
-- Schema scripts in `solutionItem/scripts/MySql/`
+- **Docker** (recommended) or locally installed **MySQL 8.0** (`8.0.36`) and **Redis** at `127.0.0.1:6379`
+- Schema scripts in `solutionItem/scripts/MySql/` (legacy SQL); prefer EF migrations for the product schema
 
 Do not commit real passwords. Use `launchSettings.json`, user secrets, or environment ConfigMaps.
+
+### Local dependencies (Docker)
+
+[`docker-compose.yml`](./docker-compose.yml) starts **MySQL 8.0.36** and **Redis 7** with defaults that match `appsettings.Development.json` on the API host (`root` / `changeme`, database `janus`, ports `3306` and `6379`):
+
+```bash
+docker compose up -d
+docker compose ps   # wait until mysql and redis are healthy
+```
+
+To stop and remove containers:
+
+```bash
+docker compose down
+```
 
 ---
 
@@ -223,7 +237,8 @@ dotnet test Janus.slnx
 ```
 
 - Unit: Domain, Application, Common, Framework, Infrastructure, ACL, EF, and each host.
-- Integration: one project per Api / Worker / Consumer / Scheduler.
+- Architecture: `Janus.ArchitectureTests` (NetArchTest; layer dependency rules).
+- Integration: Api and Scheduler hosts; **persistence** (`Janus.Infrastructure.Persistence.EF.IntegrationTests`) uses Testcontainers with `mysql:8.0.36` (requires Docker).
 
 ### Continuous integration
 
