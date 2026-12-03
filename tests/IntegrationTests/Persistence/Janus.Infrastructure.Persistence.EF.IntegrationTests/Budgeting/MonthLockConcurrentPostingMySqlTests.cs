@@ -177,6 +177,10 @@ public sealed class MonthLockConcurrentPostingMySqlTests(MySqlContainerFixture f
             {
                 return false;
             }
+            catch (DbUpdateConcurrencyException)
+            {
+                return false;
+            }
         }
 
         var outcomes = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => TryLockOnceAsync()));

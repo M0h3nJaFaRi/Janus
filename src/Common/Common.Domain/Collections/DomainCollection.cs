@@ -5,7 +5,7 @@ namespace Common.Domain.Collections;
 /// <summary>
 /// Encapsulated mutable collection exposed to callers as <see cref="IReadOnlyList{T}"/>.
 /// </summary>
-public sealed class DomainCollection<T> : IReadOnlyList<T>
+public sealed class DomainCollection<T> : IReadOnlyList<T>, ICollection<T>
 {
     private readonly List<T> _items = [];
 
@@ -34,4 +34,15 @@ public sealed class DomainCollection<T> : IReadOnlyList<T>
     /// Clears all items.
     /// </summary>
     public void Clear() => _items.Clear();
+
+    /// <inheritdoc />
+    public bool Contains(T item) => _items.Contains(item);
+
+    /// <inheritdoc />
+    public void CopyTo(T[] array, int arrayIndex) => _items.CopyTo(array, arrayIndex);
+
+    /// <inheritdoc />
+    public bool IsReadOnly => false;
+
+    bool ICollection<T>.Remove(T item) => Remove(item);
 }
