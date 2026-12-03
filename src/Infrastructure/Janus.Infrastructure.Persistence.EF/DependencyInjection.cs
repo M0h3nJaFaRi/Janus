@@ -159,6 +159,7 @@ public static class DependencyInjection
         services.AddScoped<IJanusUnitOfWork, JanusUnitOfWork>();
         services.TryAddScoped<IPostedJournalEntryReader, PostedJournalEntryReader>();
         services.AddScoped<ILedgerReportReadModel, LedgerReportReadModel>();
+        services.AddScoped<IBudgetPeriodComparisonReadModel, BudgetPeriodComparisonReadModel>();
         services.AddScoped<ILedgerIdEnumerator, LedgerIdEnumerator>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IBudgetLedgerSettingsRepository, BudgetLedgerSettingsRepository>();

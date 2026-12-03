@@ -4,6 +4,7 @@ using Common.Presentation.Api.VersionController.V1;
 using Janus.Application.Contracts.Reporting.Export;
 using Janus.Application.Contracts.Reporting.Export.Enums;
 using Janus.Application.Contracts.Reporting.IncomeVsExpense;
+using Janus.Application.Contracts.Reporting.PeriodComparison;
 using Janus.Application.Contracts.Reporting.SpendingByCategory;
 using Microsoft.AspNetCore.Mvc;
 
@@ -22,6 +23,19 @@ public sealed class LedgerReportsController(IQueryBus queries) : ControllerV1
     {
         var result = await queries.SendAsync(
             new GetSpendingByCategoryReportQuery(ledgerId, from, to, currencyCode),
+            cancellationToken).ConfigureAwait(false);
+        return OkResponse(result);
+    }
+
+    [HttpGet("period-comparison")]
+    public async Task<IActionResult> PeriodComparisonAsync(
+        [FromRoute] Guid ledgerId,
+        [FromQuery] Guid[] periodIds,
+        [FromQuery] string? currencyCode,
+        CancellationToken cancellationToken)
+    {
+        var result = await queries.SendAsync(
+            new GetBudgetPeriodComparisonReportQuery(ledgerId, periodIds, currencyCode),
             cancellationToken).ConfigureAwait(false);
         return OkResponse(result);
     }

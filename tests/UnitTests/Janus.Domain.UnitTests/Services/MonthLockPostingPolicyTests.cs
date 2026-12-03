@@ -32,4 +32,30 @@ public sealed class MonthLockPostingPolicyTests
 
     Assert.Null(ex);
   }
+
+  [Fact]
+  public void EnsureAllowsPosting_when_locked_rejects_under_parallel_checks()
+  {
+    var periodId = Guid.CreateVersion7();
+    var ledgerId = Guid.CreateVersion7();
+    var period = BudgetPeriod.CreateJalaliMonth(periodId, ledgerId, 1403, 2);
+    var monthLock = BudgetMonthLock.CreateOpen(Guid.CreateVersion7(), ledgerId, periodId);
+    monthLock.Lock();
+
+    var outcomes = new int[64];
+    Parallel.For(0, outcomes.Length, i =>
+    {
+      try
+      {
+        MonthLockPostingPolicy.EnsureAllowsPosting(period, monthLock, period.StartOn);
+        outcomes[i] = 0;
+      }
+      catch (InvalidOperationException)
+      {
+        outcomes[i] = 1;
+      }
+    });
+
+    Assert.All(outcomes, o => Assert.Equal(1, o));
+  }
 }
