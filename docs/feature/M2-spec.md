@@ -1,6 +1,6 @@
 # M2 — Budgeting & planning (specification)
 
-> **Status:** In progress (batch **B2**: M2-T3 part 1; **B1** merged PR #30).  
+> **Status:** In progress (batch **B3**: M2-T3 part 2; **B2** merged PR #31).  
 > **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M2-budgeting.md`](../../prompts/M2-budgeting.md), [ADR 0009](../adr/0009-budget-allocation-and-rollover.md).
 
 ## 1. Purpose
@@ -11,7 +11,7 @@ M2 adds periodic budgets, envelopes, goals, recurring materialization, credit-ca
 |-------|-------|----------------------|-------------|
 | **B1** (this PR) | M2-T1, M2-T2 | BUD-01 (foundation), BUD-07 (rollover rules doc) | ADR 0009; Jalali `BudgetPeriod`; base allocation model + API slice |
 | **B2** (this PR) | M2-T3 (part 1) | BUD-02, BUD-01, BUD-03 (data) | Envelope CRUD + period funding; category progress query |
-| B3 | M2-T3 (part 2) | BUD-04..09 | Goals, sinking, round-up, templates |
+| **B3** (this PR) | M2-T3 (part 2) | BUD-04..09 | Goals, emergency fund, round-up, sinking, templates, priority allocation |
 | B4 | M2-T4 | LED-10 | Recurring + scheduler job |
 | B5 | M2-T5, M2-T6 | LED-12, PLT-03 | Credit/BNPL, month lock |
 | B6 | M2-T7, M2-T8 | RPT-03 | Period comparison; concurrent posting tests |
@@ -57,9 +57,15 @@ Budgeting does not write journal entries; activity remains on `ledger_transactio
   - GET period by id,
   - PUT category allocation for a period (planned amount + rollover policy).
 
+### B3 scope (goals, sinking, round-up)
+
+- Domain: `BudgetSavingsGoal`, `BudgetGoalTemplate`, `BudgetGoalPeriodContribution`, `BudgetRoundUpRule`, `BudgetGoalPriorityAllocator`, `SinkingFundContributionCalculator`, `BudgetRoundUpCalculator`, `BudgetPeriodRolloverCopy`.
+- EF: `budget_savings_goal`, `budget_goal_template`, `budget_goal_period_contribution`, `budget_round_up_rule`; emergency fund columns on `budget_ledger_settings`; migration `M2_GoalsSinkingRoundUp`.
+- APIs under `/api/v1/ledgers/{ledgerId}/budget/...`: goals CRUD, goal templates, round-up rule, emergency fund, simulate/apply goal pool allocation, copy period with category rollover (BUD-07).
+
 ### Out of scope (later batches)
 
-Goals, sinking, round-up, recurring engine, month lock, period comparison UI.
+Recurring engine, month lock, period comparison UI.
 
 ### B2 scope (envelope + progress)
 

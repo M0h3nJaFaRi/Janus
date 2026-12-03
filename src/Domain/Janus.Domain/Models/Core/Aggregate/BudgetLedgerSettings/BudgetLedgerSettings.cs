@@ -19,6 +19,15 @@ public sealed class BudgetLedgerSettings : AggregateRoot<Guid>, ILedgerScoped
     /// </summary>
     public BudgetPeriodCalendarKind CalendarKind { get; private set; }
 
+    /// <summary>Monthly expense baseline for emergency fund target (BUD-05).</summary>
+    public decimal EmergencyFundMonthlyBaseline { get; private set; }
+
+    /// <summary>Months of expenses to reserve (BUD-05).</summary>
+    public int EmergencyFundTargetMonths { get; private set; }
+
+    /// <summary>Linked emergency-fund savings goal when configured.</summary>
+    public Guid? EmergencyFundGoalId { get; private set; }
+
     /// <summary>
     /// Creates settings for a ledger (default Jalali).
     /// </summary>
@@ -35,6 +44,7 @@ public sealed class BudgetLedgerSettings : AggregateRoot<Guid>, ILedgerScoped
         {
             LedgerId = ledgerId,
             CalendarKind = calendarKind,
+            EmergencyFundTargetMonths = 6,
         };
     }
 
@@ -44,6 +54,25 @@ public sealed class BudgetLedgerSettings : AggregateRoot<Guid>, ILedgerScoped
     public void SetCalendarKind(BudgetPeriodCalendarKind calendarKind, ulong? modifiedBy = null)
     {
         CalendarKind = calendarKind;
+        Touch(modifiedBy);
+    }
+
+    /// <summary>Configures emergency fund sizing inputs (BUD-05).</summary>
+    public void ConfigureEmergencyFund(
+        decimal monthlyBaseline,
+        int targetMonths,
+        Guid? emergencyFundGoalId,
+        ulong? modifiedBy = null)
+    {
+        if (monthlyBaseline < 0m)
+            throw new ArgumentOutOfRangeException(nameof(monthlyBaseline));
+
+        if (targetMonths <= 0)
+            throw new ArgumentOutOfRangeException(nameof(targetMonths));
+
+        EmergencyFundMonthlyBaseline = monthlyBaseline;
+        EmergencyFundTargetMonths = targetMonths;
+        EmergencyFundGoalId = emergencyFundGoalId;
         Touch(modifiedBy);
     }
 
