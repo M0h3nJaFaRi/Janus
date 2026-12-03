@@ -1,8 +1,11 @@
 using Janus.Application.Contracts.Budgeting;
 using Janus.Domain.Models.Core.Aggregate.BudgetEnvelopes;
+using Janus.Domain.Models.Core.Aggregate.BudgetGoals;
+using Janus.Domain.Models.Core.Aggregate.BudgetGoals.Enums;
 using Janus.Domain.Models.Core.Aggregate.BudgetLedgerSettings;
 using Janus.Domain.Models.Core.Aggregate.BudgetPeriods;
 using Janus.Domain.Models.Core.Aggregate.BudgetPeriods.Enums;
+using Janus.Domain.Models.Core.Services;
 
 namespace Janus.Application.Budgeting;
 
@@ -68,4 +71,40 @@ internal static class BudgetMapping
 
     public static BudgetEnvelopeFundingDto ToDto(this BudgetEnvelopeFunding funding) =>
         new(funding.Id, funding.BudgetEnvelopeId, funding.BudgetPeriodId, funding.AssignedAmount, funding.CurrencyCode);
+
+    public static BudgetSavingsGoalDto ToDto(this BudgetSavingsGoal goal, DateOnly? today = null)
+    {
+        decimal? suggested = null;
+        if (goal.Kind == BudgetSavingsGoalKind.SinkingFund && goal.TargetDate is DateOnly targetDate && today is DateOnly todayDate)
+        {
+            suggested = SinkingFundContributionCalculator.SuggestMonthlyContribution(
+                goal.TargetAmount, goal.SavedAmount, todayDate, targetDate);
+        }
+
+        return new BudgetSavingsGoalDto(
+            goal.Id,
+            goal.LedgerId,
+            goal.Kind.ToApi(),
+            goal.Name,
+            goal.TargetAmount,
+            goal.SavedAmount,
+            goal.RemainingToTarget,
+            goal.CurrencyCode,
+            goal.TargetDate,
+            goal.Priority,
+            goal.SortOrder,
+            goal.MonthlyContributionCap,
+            goal.GoalTemplateId,
+            suggested);
+    }
+
+    public static BudgetGoalTemplateDto ToDto(this BudgetGoalTemplate template) =>
+        new(template.Id, template.LedgerId, template.Name, template.Kind.ToApi(), template.DefaultTargetAmount, template.DefaultPriority, template.SortOrder);
+
+    public static BudgetRoundUpRuleDto ToDto(this BudgetRoundUpRule rule) =>
+        new(rule.LedgerId, rule.IsEnabled, rule.RoundUpIncrement, rule.DestinationGoalId);
+
+    public static BudgetSavingsGoalKindApi ToApi(this BudgetSavingsGoalKind kind) => (BudgetSavingsGoalKindApi)kind;
+
+    public static BudgetSavingsGoalKind ToDomain(this BudgetSavingsGoalKindApi kind) => (BudgetSavingsGoalKind)kind;
 }

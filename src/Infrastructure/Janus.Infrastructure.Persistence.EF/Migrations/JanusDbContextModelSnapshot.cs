@@ -339,6 +339,406 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.ToTable("budget_envelope_funding", (string)null);
                 });
 
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.BudgetGoals.BudgetGoalPeriodContribution", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1);
+
+                    b.Property<decimal>("AssignedAmount")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("assigned_amount")
+                        .HasColumnOrder(2);
+
+                    b.Property<byte[]>("BudgetPeriodId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("budget_period_id")
+                        .HasColumnOrder(5);
+
+                    b.Property<byte[]>("BudgetSavingsGoalId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("budget_savings_goal_id")
+                        .HasColumnOrder(6);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(7)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(8)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency_code")
+                        .HasColumnOrder(3);
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(11)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(12)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(4);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(9)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(10)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(13)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_budget_goal_period_contribution");
+
+                    b.HasIndex("BudgetPeriodId");
+
+                    b.HasIndex("BudgetSavingsGoalId");
+
+                    b.HasIndex("LedgerId", "BudgetPeriodId", "BudgetSavingsGoalId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_budget_goal_period_contribution_period_goal");
+
+                    b.ToTable("budget_goal_period_contribution", (string)null);
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.BudgetGoals.BudgetGoalTemplate", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(8)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(9)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<int>("DefaultPriority")
+                        .HasColumnType("INT")
+                        .HasColumnName("default_priority")
+                        .HasColumnOrder(5);
+
+                    b.Property<decimal>("DefaultTargetAmount")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("default_target_amount")
+                        .HasColumnOrder(4);
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(12)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(13)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<byte>("Kind")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("kind")
+                        .HasColumnOrder(3);
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(7);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(10)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(11)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)")
+                        .HasColumnName("name")
+                        .HasColumnOrder(2);
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INT")
+                        .HasColumnName("sort_order")
+                        .HasColumnOrder(6);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(14)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_budget_goal_template");
+
+                    b.HasIndex("LedgerId")
+                        .HasDatabaseName("ix_budget_goal_template_ledger_id");
+
+                    b.HasIndex("LedgerId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ux_budget_goal_template_ledger_name");
+
+                    b.ToTable("budget_goal_template", (string)null);
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.BudgetGoals.BudgetRoundUpRule", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(6)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(7)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(10)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(11)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<byte[]>("DestinationGoalId")
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("destination_goal_id")
+                        .HasColumnOrder(5);
+
+                    b.Property<ulong>("IsEnabled")
+                        .HasColumnType("BIT(1)")
+                        .HasColumnName("is_enabled")
+                        .HasColumnOrder(2);
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(4);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(8)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(9)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<decimal>("RoundUpIncrement")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("round_up_increment")
+                        .HasColumnOrder(3);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(12)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_budget_round_up_rule");
+
+                    b.HasIndex("LedgerId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_budget_round_up_rule_ledger_id");
+
+                    b.ToTable("budget_round_up_rule", (string)null);
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.BudgetGoals.BudgetSavingsGoal", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(13)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(14)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency_code")
+                        .HasColumnOrder(6);
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(17)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(18)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<byte[]>("GoalTemplateId")
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("goal_template_id")
+                        .HasColumnOrder(12);
+
+                    b.Property<byte>("Kind")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("kind")
+                        .HasColumnOrder(2)
+                        .HasComment("Goal kind (ref: BudgetSavingsGoalKind).");
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(11);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(15)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(16)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<decimal?>("MonthlyContributionCap")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("monthly_contribution_cap")
+                        .HasColumnOrder(10);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)")
+                        .HasColumnName("name")
+                        .HasColumnOrder(3);
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("INT")
+                        .HasColumnName("priority")
+                        .HasColumnOrder(8);
+
+                    b.Property<decimal>("SavedAmount")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("saved_amount")
+                        .HasColumnOrder(5);
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INT")
+                        .HasColumnName("sort_order")
+                        .HasColumnOrder(9);
+
+                    b.Property<decimal>("TargetAmount")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("target_amount")
+                        .HasColumnOrder(4);
+
+                    b.Property<DateOnly?>("TargetDate")
+                        .HasColumnType("DATE")
+                        .HasColumnName("target_date")
+                        .HasColumnOrder(7);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(19)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_budget_savings_goal");
+
+                    b.HasIndex("LedgerId")
+                        .HasDatabaseName("ix_budget_savings_goal_ledger_id");
+
+                    b.HasIndex("LedgerId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ux_budget_savings_goal_ledger_name");
+
+                    b.ToTable("budget_savings_goal", (string)null);
+                });
+
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.BudgetLedgerSettings.BudgetLedgerSettings", b =>
                 {
                     b.Property<byte[]>("Id")
@@ -357,51 +757,69 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("created_at")
-                        .HasColumnOrder(4)
+                        .HasColumnOrder(7)
                         .HasComment("Record creation date and time in UTC.");
 
                     b.Property<ulong?>("CreatedBy")
                         .HasColumnType("bigint unsigned")
                         .HasColumnName("created_by")
-                        .HasColumnOrder(5)
+                        .HasColumnOrder(8)
                         .HasComment("Identifier of the user who created the record.");
 
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("deleted_at")
-                        .HasColumnOrder(8)
+                        .HasColumnOrder(11)
                         .HasComment("Record soft deletion date and time in UTC.");
 
                     b.Property<ulong?>("DeletedBy")
                         .HasColumnType("bigint unsigned")
                         .HasColumnName("deleted_by")
-                        .HasColumnOrder(9)
+                        .HasColumnOrder(12)
                         .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<byte[]>("EmergencyFundGoalId")
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("emergency_fund_goal_id")
+                        .HasColumnOrder(5)
+                        .HasComment("Linked emergency savings goal.");
+
+                    b.Property<decimal>("EmergencyFundMonthlyBaseline")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("emergency_fund_monthly_baseline")
+                        .HasColumnOrder(3)
+                        .HasComment("Monthly expense baseline for emergency fund.");
+
+                    b.Property<uint>("EmergencyFundTargetMonths")
+                        .HasColumnType("INT UNSIGNED")
+                        .HasColumnName("emergency_fund_target_months")
+                        .HasColumnOrder(4)
+                        .HasComment("Months of expenses to target.");
 
                     b.Property<byte[]>("LedgerId")
                         .IsRequired()
                         .HasColumnType("BINARY(16)")
                         .HasColumnName("ledger_id")
-                        .HasColumnOrder(3)
+                        .HasColumnOrder(6)
                         .HasComment("Owning ledger.");
 
                     b.Property<DateTimeOffset?>("ModifiedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("updated_at")
-                        .HasColumnOrder(6)
+                        .HasColumnOrder(9)
                         .HasComment("Last record modification date and time in UTC.");
 
                     b.Property<ulong?>("ModifiedBy")
                         .HasColumnType("bigint unsigned")
                         .HasColumnName("modified_by")
-                        .HasColumnOrder(7)
+                        .HasColumnOrder(10)
                         .HasComment("Identifier of the user who last modified the record.");
 
                     b.Property<ulong>("Version")
                         .IsConcurrencyToken()
                         .HasColumnType("bigint unsigned")
                         .HasColumnName("row_version")
-                        .HasColumnOrder(10)
+                        .HasColumnOrder(13)
                         .HasComment("Record version used for optimistic concurrency control.");
 
                     b.HasKey("Id")
@@ -1962,6 +2380,23 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_budget_envelope_funding_budget_period_id");
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.BudgetGoals.BudgetGoalPeriodContribution", b =>
+                {
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.BudgetPeriods.BudgetPeriod", null)
+                        .WithMany()
+                        .HasForeignKey("BudgetPeriodId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_budget_goal_period_contribution_budget_period_id");
+
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.BudgetGoals.BudgetSavingsGoal", null)
+                        .WithMany()
+                        .HasForeignKey("BudgetSavingsGoalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_budget_goal_period_contribution_goal_id");
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.BudgetPeriods.BudgetCategoryAllocation", b =>

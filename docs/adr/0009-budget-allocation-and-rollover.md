@@ -67,6 +67,18 @@ Prior remaining **−20,000** IRR (overspent):
 
 Next period effective plan ceiling for cap warnings (client-side) = `planned_amount + rollover_carry` until activity is applied.
 
+## Worked examples (goal pool, BUD-09)
+
+Pool **1,000,000** IRR; goals sorted by `priority`, then `sort_order`, then `goal_id`:
+
+| Goal | Priority | Remaining | Assigned |
+|------|----------|-----------|----------|
+| A | 1 | 600,000 | 600,000 |
+| B | 2 | 500,000 | 400,000 |
+| C | 3 | 100,000 | 0 |
+
+Unassigned pool = 0. Golden tests in `BudgetGoalPriorityAllocatorTests` lock this behavior.
+
 ## Consequences
 
 - New tables `budget_ledger_settings`, `budget_period`, `budget_category_allocation`; migrations additive.
