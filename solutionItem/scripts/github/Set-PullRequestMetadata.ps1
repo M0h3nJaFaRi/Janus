@@ -152,7 +152,9 @@ query {
 }
 "@
     $data = Invoke-GhGraphQl -Query $q
-    if ($data.errors) { throw ($data.errors | ConvertTo-Json -Depth 5) }
+    if ($null -ne $data.PSObject.Properties['errors'] -and $null -ne $data.errors -and @($data.errors).Count -gt 0) {
+        throw ($data.errors | ConvertTo-Json -Depth 5)
+    }
     $project = $data.data.user.projectV2
     $item = $project.items.nodes | Where-Object { $_.content.url -eq $ContentUrl } | Select-Object -First 1
     return @{ Project = $project; Item = $item }

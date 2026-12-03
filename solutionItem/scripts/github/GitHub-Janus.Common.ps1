@@ -84,7 +84,7 @@ function Invoke-GhRest {
             $args += "$($kv.Key)=$($kv.Value)"
         }
     }
-    $raw = & $gh @args 2>&1
+    $raw = & $gh @args
     if ($LASTEXITCODE -ne 0) {
         throw "gh api failed ($Method $Endpoint): $raw"
     }
@@ -100,7 +100,7 @@ function Invoke-GhGraphQl {
     $bodyPath = Join-Path $env:TEMP "janus-graphql-$(New-Guid).json"
     try {
         @{ query = $Query } | ConvertTo-Json -Compress | Set-Content -Path $bodyPath -Encoding utf8NoBOM
-        $raw = & $gh api graphql --input $bodyPath 2>&1
+        $raw = & $gh api graphql --input $bodyPath
         if ($LASTEXITCODE -ne 0) {
             throw "gh api graphql failed: $raw"
         }
