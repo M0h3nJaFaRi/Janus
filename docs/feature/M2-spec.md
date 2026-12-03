@@ -1,6 +1,6 @@
 # M2 — Budgeting & planning (specification)
 
-> **Status:** In progress (batch **B1**: M2-T1, M2-T2).  
+> **Status:** In progress (batch **B2**: M2-T3 part 1; **B1** merged PR #30).  
 > **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M2-budgeting.md`](../../prompts/M2-budgeting.md), [ADR 0009](../adr/0009-budget-allocation-and-rollover.md).
 
 ## 1. Purpose
@@ -10,7 +10,7 @@ M2 adds periodic budgets, envelopes, goals, recurring materialization, credit-ca
 | Batch | Tasks | Feature IDs (primary) | Deliverable |
 |-------|-------|----------------------|-------------|
 | **B1** (this PR) | M2-T1, M2-T2 | BUD-01 (foundation), BUD-07 (rollover rules doc) | ADR 0009; Jalali `BudgetPeriod`; base allocation model + API slice |
-| B2 | M2-T3 (part 1) | BUD-02, BUD-01 | Envelope + monthly category budget API |
+| **B2** (this PR) | M2-T3 (part 1) | BUD-02, BUD-01, BUD-03 (data) | Envelope CRUD + period funding; category progress query |
 | B3 | M2-T3 (part 2) | BUD-04..09 | Goals, sinking, round-up, templates |
 | B4 | M2-T4 | LED-10 | Recurring + scheduler job |
 | B5 | M2-T5, M2-T6 | LED-12, PLT-03 | Credit/BNPL, month lock |
@@ -59,7 +59,17 @@ Budgeting does not write journal entries; activity remains on `ledger_transactio
 
 ### Out of scope (later batches)
 
-Envelopes, goals, spending aggregation, cap-warning percentages, recurring engine, month lock, period comparison UI.
+Goals, sinking, round-up, recurring engine, month lock, period comparison UI.
+
+### B2 scope (envelope + progress)
+
+- Domain: `BudgetEnvelope`, `BudgetEnvelopeFunding`, `BudgetCategoryProgressCalculator`.
+- EF: `budget_envelope`, `budget_envelope_funding`; migration `M2_EnvelopeCategoryProgress`.
+- APIs under `/api/v1/ledgers/{ledgerId}/budget/...`:
+  - Envelope CRUD + list
+  - PUT envelope funding per period
+  - GET period progress (category + envelope rows, cap warning threshold percents for client BUD-03)
+- Activity from posted expense category splits only (no journal mutation).
 
 ## 5. API sketch (B1)
 

@@ -143,6 +143,202 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.ToTable("account", (string)null);
                 });
 
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.BudgetEnvelopes.BudgetEnvelope", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<byte[]>("CategoryId")
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("category_id")
+                        .HasColumnOrder(5)
+                        .HasComment("Optional linked category.");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(6)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(7)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(10)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(11)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(4)
+                        .HasComment("Owning ledger.");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(8)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(9)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)")
+                        .HasColumnName("name")
+                        .HasColumnOrder(2)
+                        .HasComment("Envelope display name.");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INT")
+                        .HasColumnName("sort_order")
+                        .HasColumnOrder(3)
+                        .HasComment("Sort order in UI.");
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(12)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_budget_envelope");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("LedgerId")
+                        .HasDatabaseName("ix_budget_envelope_ledger_id");
+
+                    b.HasIndex("LedgerId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ux_budget_envelope_ledger_name");
+
+                    b.ToTable("budget_envelope", (string)null);
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.BudgetEnvelopes.BudgetEnvelopeFunding", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<decimal>("AssignedAmount")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("assigned_amount")
+                        .HasColumnOrder(2)
+                        .HasComment("Cash assigned to envelope for the period.");
+
+                    b.Property<byte[]>("BudgetEnvelopeId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("budget_envelope_id")
+                        .HasColumnOrder(6)
+                        .HasComment("Envelope.");
+
+                    b.Property<byte[]>("BudgetPeriodId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("budget_period_id")
+                        .HasColumnOrder(5)
+                        .HasComment("Budget period.");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(7)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(8)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency_code")
+                        .HasColumnOrder(3)
+                        .HasComment("ISO 4217 for assigned amount.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(11)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(12)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(4)
+                        .HasComment("Owning ledger.");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(9)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(10)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(13)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_budget_envelope_funding");
+
+                    b.HasIndex("BudgetEnvelopeId");
+
+                    b.HasIndex("BudgetPeriodId")
+                        .HasDatabaseName("ix_budget_envelope_funding_budget_period_id");
+
+                    b.HasIndex("LedgerId", "BudgetPeriodId", "BudgetEnvelopeId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_budget_envelope_funding_period_envelope");
+
+                    b.ToTable("budget_envelope_funding", (string)null);
+                });
+
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.BudgetLedgerSettings.BudgetLedgerSettings", b =>
                 {
                     b.Property<byte[]>("Id")
@@ -1740,6 +1936,32 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.Navigation("Ledger");
 
                     b.Navigation("Parent");
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.BudgetEnvelopes.BudgetEnvelope", b =>
+                {
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Categories.TransactionCategory", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_budget_envelope_category_id");
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.BudgetEnvelopes.BudgetEnvelopeFunding", b =>
+                {
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.BudgetEnvelopes.BudgetEnvelope", null)
+                        .WithMany()
+                        .HasForeignKey("BudgetEnvelopeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_budget_envelope_funding_budget_envelope_id");
+
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.BudgetPeriods.BudgetPeriod", null)
+                        .WithMany()
+                        .HasForeignKey("BudgetPeriodId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_budget_envelope_funding_budget_period_id");
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.BudgetPeriods.BudgetCategoryAllocation", b =>

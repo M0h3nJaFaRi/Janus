@@ -10,6 +10,12 @@ using Janus.Application.Contracts.Budgeting.GetSettings;
 using Janus.Application.Contracts.Budgeting.ListPeriods;
 using Janus.Application.Contracts.Budgeting.UpdateSettings;
 using Janus.Application.Contracts.Budgeting.UpsertAllocation;
+using Janus.Application.Contracts.Budgeting.CreateEnvelope;
+using Janus.Application.Contracts.Budgeting.DeleteEnvelope;
+using Janus.Application.Contracts.Budgeting.GetProgress;
+using Janus.Application.Contracts.Budgeting.ListEnvelopes;
+using Janus.Application.Contracts.Budgeting.UpdateEnvelope;
+using Janus.Application.Contracts.Budgeting.UpsertEnvelopeFunding;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Janus.Api.Controllers.V1;
@@ -67,6 +73,78 @@ public sealed class LedgerBudgetController(ICommandBus commands, IQueryBus queri
         return OkResponse(result);
     }
 
+    [HttpGet("envelopes")]
+    public async Task<IActionResult> ListEnvelopesAsync([FromRoute] Guid ledgerId, CancellationToken cancellationToken)
+    {
+        var result = await queries.SendAsync(new ListBudgetEnvelopesQuery(ledgerId), cancellationToken).ConfigureAwait(false);
+        return OkResponse(result);
+    }
+
+    [HttpPost("envelopes")]
+    public async Task<IActionResult> CreateEnvelopeAsync(
+        [FromRoute] Guid ledgerId,
+        [FromBody] CreateEnvelopeRequest body,
+        CancellationToken cancellationToken)
+    {
+        var idempotencyId = HttpContext.RequireIdempotencyId();
+        var result = await commands.SendAsync(
+            new CreateBudgetEnvelopeCommand(ledgerId, body.Name, body.CategoryId, body.SortOrder, idempotencyId),
+            cancellationToken).ConfigureAwait(false);
+        return CreatedResponse(result);
+    }
+
+    [HttpPatch("envelopes/{envelopeId:guid}")]
+    public async Task<IActionResult> UpdateEnvelopeAsync(
+        [FromRoute] Guid ledgerId,
+        [FromRoute] Guid envelopeId,
+        [FromBody] UpdateEnvelopeRequest body,
+        CancellationToken cancellationToken)
+    {
+        var idempotencyId = HttpContext.RequireIdempotencyId();
+        var result = await commands.SendAsync(
+            new UpdateBudgetEnvelopeCommand(ledgerId, envelopeId, body.Name, body.CategoryId, body.SortOrder, idempotencyId),
+            cancellationToken).ConfigureAwait(false);
+        return OkResponse(result);
+    }
+
+    [HttpDelete("envelopes/{envelopeId:guid}")]
+    public async Task<IActionResult> DeleteEnvelopeAsync(
+        [FromRoute] Guid ledgerId,
+        [FromRoute] Guid envelopeId,
+        CancellationToken cancellationToken)
+    {
+        var idempotencyId = HttpContext.RequireIdempotencyId();
+        await commands.SendAsync(new DeleteBudgetEnvelopeCommand(ledgerId, envelopeId, idempotencyId), cancellationToken)
+            .ConfigureAwait(false);
+        return NoContentResponse();
+    }
+
+    [HttpPut("periods/{periodId:guid}/envelopes/{envelopeId:guid}/funding")]
+    public async Task<IActionResult> UpsertEnvelopeFundingAsync(
+        [FromRoute] Guid ledgerId,
+        [FromRoute] Guid periodId,
+        [FromRoute] Guid envelopeId,
+        [FromBody] UpsertEnvelopeFundingRequest body,
+        CancellationToken cancellationToken)
+    {
+        var idempotencyId = HttpContext.RequireIdempotencyId();
+        var result = await commands.SendAsync(
+            new UpsertBudgetEnvelopeFundingCommand(ledgerId, periodId, envelopeId, body.AssignedAmount, idempotencyId),
+            cancellationToken).ConfigureAwait(false);
+        return OkResponse(result);
+    }
+
+    [HttpGet("periods/{periodId:guid}/progress")]
+    public async Task<IActionResult> GetPeriodProgressAsync(
+        [FromRoute] Guid ledgerId,
+        [FromRoute] Guid periodId,
+        CancellationToken cancellationToken)
+    {
+        var result = await queries.SendAsync(new GetBudgetPeriodProgressQuery(ledgerId, periodId), cancellationToken)
+            .ConfigureAwait(false);
+        return OkResponse(result);
+    }
+
     [HttpPut("periods/{periodId:guid}/categories/{categoryId:guid}")]
     public async Task<IActionResult> UpsertAllocationAsync(
         [FromRoute] Guid ledgerId,
@@ -97,4 +175,10 @@ public sealed class LedgerBudgetController(ICommandBus commands, IQueryBus queri
         decimal PlannedAmount,
         BudgetRolloverPolicyApi RolloverPolicy,
         decimal RolloverCarryIn);
+
+    public sealed record CreateEnvelopeRequest(string Name, Guid? CategoryId, int SortOrder);
+
+    public sealed record UpdateEnvelopeRequest(string Name, Guid? CategoryId, int SortOrder);
+
+    public sealed record UpsertEnvelopeFundingRequest(decimal AssignedAmount);
 }
