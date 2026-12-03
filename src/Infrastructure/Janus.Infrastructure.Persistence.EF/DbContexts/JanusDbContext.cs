@@ -2,6 +2,8 @@ using System.Reflection;
 using Common.Domain.Core;
 using Janus.Application.Contracts.Persistence;
 using Janus.Domain.Models.Core.Abstractions;
+using Janus.Domain.Models.Core.Aggregate.BudgetLedgerSettings;
+using Janus.Domain.Models.Core.Aggregate.BudgetPeriods;
 using Janus.Domain.Models.Core.Aggregate.Accounts;
 using Janus.Domain.Models.Core.Aggregate.JournalEntries;
 using Janus.Domain.Models.Core.Aggregate.JournalEntries.Entities;
@@ -65,6 +67,12 @@ public sealed class JanusDbContext : BaseDbContext
     public DbSet<ImportProfile> ImportProfiles => Set<ImportProfile>();
 
     public DbSet<ImportRowFingerprint> ImportRowFingerprints => Set<ImportRowFingerprint>();
+
+    public DbSet<BudgetLedgerSettings> BudgetLedgerSettings => Set<BudgetLedgerSettings>();
+
+    public DbSet<BudgetPeriod> BudgetPeriods => Set<BudgetPeriod>();
+
+    public DbSet<BudgetCategoryAllocation> BudgetCategoryAllocations => Set<BudgetCategoryAllocation>();
 
     /// <inheritdoc />
     protected override Assembly ConfigurationsAssembly => typeof(JanusDbContext).Assembly;
