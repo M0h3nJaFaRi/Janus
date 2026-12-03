@@ -15,10 +15,14 @@ internal static class AccountMapping
       account.Code,
       (AccountTypeApi)account.Type,
       account.LiquidKind is null ? null : (LiquidAccountKindApi)account.LiquidKind,
+      account.LiabilityKind is null ? null : (LiabilityAccountKindApi)account.LiabilityKind,
       account.CurrencyCode,
       account.IsSystem);
 
   public static AccountType ToDomain(this AccountTypeApi type) => (AccountType)type;
 
   public static LiquidAccountKind ToDomain(this LiquidAccountKindApi kind) => (LiquidAccountKind)kind;
+
+  public static LiabilityAccountKind? ToDomain(this LiabilityAccountKindApi? kind) =>
+    kind is null ? null : (LiabilityAccountKind)kind;
 }

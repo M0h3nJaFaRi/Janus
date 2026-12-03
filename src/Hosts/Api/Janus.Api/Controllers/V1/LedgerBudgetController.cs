@@ -22,6 +22,7 @@ using Janus.Application.Contracts.Budgeting.RoundUp;
 using Janus.Application.Contracts.Budgeting.EmergencyFund;
 using Janus.Application.Contracts.Budgeting.GoalAllocation;
 using Janus.Application.Contracts.Budgeting.CopyPeriod;
+using Janus.Application.Contracts.Budgeting.MonthLock;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Janus.Api.Controllers.V1;
@@ -330,6 +331,53 @@ public sealed class LedgerBudgetController(ICommandBus commands, IQueryBus queri
         return OkResponse(result);
     }
 
+    [HttpGet("periods/{periodId:guid}/lock")]
+    public async Task<IActionResult> GetMonthLockAsync(
+        [FromRoute] Guid ledgerId,
+        [FromRoute] Guid periodId,
+        CancellationToken cancellationToken)
+    {
+        var result = await queries.SendAsync(new GetBudgetMonthLockQuery(ledgerId, periodId), cancellationToken).ConfigureAwait(false);
+        return OkResponse(result);
+    }
+
+    [HttpPost("periods/{periodId:guid}/lock")]
+    public async Task<IActionResult> LockMonthAsync(
+        [FromRoute] Guid ledgerId,
+        [FromRoute] Guid periodId,
+        CancellationToken cancellationToken)
+    {
+        var idempotencyId = HttpContext.RequireIdempotencyId();
+        var result = await commands.SendAsync(new LockBudgetMonthCommand(ledgerId, periodId, idempotencyId), cancellationToken)
+            .ConfigureAwait(false);
+        return OkResponse(result);
+    }
+
+    [HttpPost("periods/{periodId:guid}/unlock")]
+    public async Task<IActionResult> UnlockMonthAsync(
+        [FromRoute] Guid ledgerId,
+        [FromRoute] Guid periodId,
+        [FromBody] UnlockBudgetMonthRequest body,
+        CancellationToken cancellationToken)
+    {
+        var idempotencyId = HttpContext.RequireIdempotencyId();
+        var result = await commands.SendAsync(
+            new UnlockBudgetMonthCommand(ledgerId, periodId, body.Reason, idempotencyId),
+            cancellationToken).ConfigureAwait(false);
+        return OkResponse(result);
+    }
+
+    [HttpGet("periods/{periodId:guid}/unlock-audits")]
+    public async Task<IActionResult> ListUnlockAuditsAsync(
+        [FromRoute] Guid ledgerId,
+        [FromRoute] Guid periodId,
+        CancellationToken cancellationToken)
+    {
+        var result = await queries.SendAsync(new ListBudgetMonthUnlockAuditsQuery(ledgerId, periodId), cancellationToken)
+            .ConfigureAwait(false);
+        return OkResponse(result);
+    }
+
     [HttpPut("periods/{periodId:guid}/categories/{categoryId:guid}")]
     public async Task<IActionResult> UpsertAllocationAsync(
         [FromRoute] Guid ledgerId,
@@ -405,4 +453,6 @@ public sealed class LedgerBudgetController(ICommandBus commands, IQueryBus queri
     public sealed record ConfigureEmergencyFundRequest(decimal MonthlyBaseline, int TargetMonths, bool CreateGoalIfMissing);
 
     public sealed record ApplyGoalPoolRequest(decimal PoolAmount);
+
+    public sealed record UnlockBudgetMonthRequest(string Reason);
 }

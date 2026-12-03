@@ -31,7 +31,7 @@ param(
     [ValidateSet(
         'M0-S0', 'M0-S1', 'M0-S2', 'M0-S3', 'M0-S4', 'M0-S5', 'M0-S6', 'M0-S7',
         'M1-B1', 'M1-B2', 'M1-B3', 'M1-B4', 'M1-B5',
-        'M2-B1', 'M2-B2', 'M2-B3', 'M2-B4'
+        'M2-B1', 'M2-B2', 'M2-B3', 'M2-B4', 'M2-B5'
     )]
     [string]$Preset,
 
@@ -121,6 +121,12 @@ $Presets = @{
     'M2-B4' = @{
         Milestone     = 'M4 — Budgeting & Planning'
         Labels        = @('type:feat', 'area:ledger', 'area:budgeting', 'area: database', 'area: domain', 'area: application', 'area: api', 'host: api', 'host: scheduler', 'type:test', 'priority:p1-high', 'status:in-review')
+        ProjectArea   = 'Budgeting'
+        ProjectStatus = 'In Review'
+    }
+    'M2-B5' = @{
+        Milestone     = 'M4 — Budgeting & Planning'
+        Labels        = @('type:feat', 'area:ledger', 'area:budgeting', 'area:platform', 'area: database', 'area: domain', 'area: application', 'area: api', 'host: api', 'type:test', 'priority:p1-high', 'status:in-review')
         ProjectArea   = 'Budgeting'
         ProjectStatus = 'In Review'
     }

@@ -20,6 +20,12 @@ internal sealed class BudgetPeriodRepository(JanusDbContext dbContext) : IBudget
                 p => p.LedgerId == ledgerId && p.JalaliYear == jalaliYear && p.JalaliMonth == jalaliMonth,
                 cancellationToken);
 
+    public Task<BudgetPeriod?> GetContainingDateAsync(Guid ledgerId, DateOnly occurredOn, CancellationToken cancellationToken = default) =>
+        dbContext.BudgetPeriods.AsNoTracking()
+            .FirstOrDefaultAsync(
+                p => p.LedgerId == ledgerId && p.StartOn <= occurredOn && p.EndOn >= occurredOn,
+                cancellationToken);
+
     public async Task<IReadOnlyList<BudgetPeriod>> ListForLedgerAsync(Guid ledgerId, CancellationToken cancellationToken = default) =>
         await dbContext.BudgetPeriods.AsNoTracking()
             .Where(p => p.LedgerId == ledgerId)

@@ -9,5 +9,6 @@ public sealed record AccountDto(
   string? Code,
   AccountTypeApi Type,
   LiquidAccountKindApi? LiquidKind,
+  LiabilityAccountKindApi? LiabilityKind,
   string CurrencyCode,
   bool IsSystem);

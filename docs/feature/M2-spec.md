@@ -1,6 +1,6 @@
 # M2 — Budgeting & planning (specification)
 
-> **Status:** In progress (batch **B4**: M2-T4 LED-10 recurring; **B3** merged).  
+> **Status:** In progress (batch **B5**: M2-T5/T6 LED-12 credit/BNPL + PLT-03 month lock; **B4** merged).  
 > **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M2-budgeting.md`](../../prompts/M2-budgeting.md), [ADR 0009](../adr/0009-budget-allocation-and-rollover.md).
 
 ## 1. Purpose
@@ -12,8 +12,8 @@ M2 adds periodic budgets, envelopes, goals, recurring materialization, credit-ca
 | **B1** (this PR) | M2-T1, M2-T2 | BUD-01 (foundation), BUD-07 (rollover rules doc) | ADR 0009; Jalali `BudgetPeriod`; base allocation model + API slice |
 | **B2** (this PR) | M2-T3 (part 1) | BUD-02, BUD-01, BUD-03 (data) | Envelope CRUD + period funding; category progress query |
 | **B3** (this PR) | M2-T3 (part 2) | BUD-04..09 | Goals, emergency fund, round-up, sinking, templates, priority allocation |
-| **B4** (this PR) | M2-T4 | LED-10 | Recurring + scheduler job |
-| B5 | M2-T5, M2-T6 | LED-12, PLT-03 | Credit/BNPL, month lock |
+| **B4** (merged) | M2-T4 | LED-10 | Recurring + scheduler job |
+| **B5** (this PR) | M2-T5, M2-T6 | LED-12, PLT-03 | Credit/BNPL, month lock |
 | B6 | M2-T7, M2-T8 | RPT-03 | Period comparison; concurrent posting tests |
 
 **GitHub milestone:** M4 — Budgeting & Planning. **Epic:** Part of #6.
@@ -70,9 +70,16 @@ Budgeting does not write journal entries; activity remains on `ledger_transactio
 - APIs under `/api/v1/ledgers/{ledgerId}/recurring/...`: rules CRUD, pause/resume/end, occurrence list/skip/edit.
 - Scheduler: `RecurringMaterializationJob` with Redis distributed lock; `MaterializeDueRecurringTransactionsCommand`.
 
+### B5 scope (credit/BNPL + month lock)
+
+- Domain: `LiabilityAccountKind`, `LedgerLiabilityProfile`, `CreditLedgerPosting`, `CreditPaymentReserveAllocator`, `BudgetMonthLock`, `BudgetMonthUnlockAudit`, `MonthLockPostingPolicy`.
+- EF: `ledger_liability_profile`, `budget_month_lock`, `budget_month_unlock_audit`; `account.liability_kind`; migration `M2_CreditBnplMonthLock`.
+- APIs: `/api/v1/ledgers/{ledgerId}/credit/...` (profiles, purchases, fees, payments); `/api/v1/ledgers/{ledgerId}/budget/periods/{periodId}/lock|unlock`.
+- Month lock enforced on income/expense/transfer, import commit, recurring materialization, and credit posting handlers.
+
 ### Out of scope (later batches)
 
-Month lock, period comparison UI.
+Period comparison UI (RPT-03).
 
 ### B2 scope (envelope + progress)
 

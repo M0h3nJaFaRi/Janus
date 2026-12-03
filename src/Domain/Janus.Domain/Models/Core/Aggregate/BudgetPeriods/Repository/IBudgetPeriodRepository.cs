@@ -12,6 +12,8 @@ public interface IBudgetPeriodRepository
 
     Task<BudgetPeriod?> GetJalaliMonthAsync(Guid ledgerId, int jalaliYear, int jalaliMonth, CancellationToken cancellationToken = default);
 
+    Task<BudgetPeriod?> GetContainingDateAsync(Guid ledgerId, DateOnly occurredOn, CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<BudgetPeriod>> ListForLedgerAsync(Guid ledgerId, CancellationToken cancellationToken = default);
 
     Task AddAsync(BudgetPeriod period, CancellationToken cancellationToken = default);
