@@ -13,8 +13,11 @@ using Janus.Application.Contracts.Persistence;
 using Janus.Application.Ledgers.Ports;
 using Janus.Domain.Models.Core.Aggregate.Accounts.Repository;
 using Janus.Domain.Models.Core.Aggregate.JournalEntries.Repository;
+using Janus.Domain.Models.Core.Aggregate.Categories.Repository;
+using Janus.Domain.Models.Core.Aggregate.Ingestion.Repository;
 using Janus.Domain.Models.Core.Aggregate.LedgerTransactions.Repository;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Repository;
+using Janus.Domain.Models.Core.Aggregate.Tags.Repository;
 using Janus.Infrastructure.Persistence.EF.DbContexts.Repositories;
 using Janus.Infrastructure.Persistence.EF.Read.Ledger;
 using Janus.Infrastructure.Persistence.EF.Tenancy;
@@ -136,6 +139,11 @@ public static class DependencyInjection
         services.AddScoped<IAccountRepository, AccountRepository>();
         services.AddScoped<IJournalEntryRepository, JournalEntryRepository>();
         services.AddScoped<ILedgerTransactionRepository, LedgerTransactionRepository>();
+        services.AddScoped<ITransactionCategoryRepository, TransactionCategoryRepository>();
+        services.AddScoped<ITransactionTagRepository, TransactionTagRepository>();
+        services.AddScoped<ILedgerTransactionClassificationRepository, LedgerTransactionClassificationRepository>();
+        services.AddScoped<IImportProfileRepository, ImportProfileRepository>();
+        services.AddScoped<IImportRowFingerprintRepository, ImportRowFingerprintRepository>();
         services.AddScoped<IJanusUnitOfWork, JanusUnitOfWork>();
         services.TryAddScoped<IPostedJournalEntryReader, PostedJournalEntryReader>();
 

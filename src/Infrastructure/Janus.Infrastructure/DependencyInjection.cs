@@ -1,4 +1,6 @@
 using Common.Framework.HealthChecks;
+using Janus.Application.Ingestion.Ports;
+using Janus.Infrastructure.Ingestion;
 using Janus.Infrastructure.Redis;
 using Janus.Infrastructure.Redis.Configuration.Options;
 using Janus.Infrastructure.Redis.Core;
@@ -20,6 +22,8 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddJanusRedis(configuration);
+
+        services.AddSingleton<ISpreadsheetTabularReader, SpreadsheetTabularReader>();
 
         return services;
     }
