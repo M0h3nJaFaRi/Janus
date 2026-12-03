@@ -1524,6 +1524,288 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.ToTable("journal_entry", (string)null);
                 });
 
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.LedgerRecurringRules.LedgerRecurringOccurrence", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<decimal?>("AmountOverride")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("amount_override")
+                        .HasColumnOrder(5);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(10)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(11)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(14)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(15)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(8);
+
+                    b.Property<byte[]>("LedgerTransactionId")
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_transaction_id")
+                        .HasColumnOrder(4);
+
+                    b.Property<string>("MemoOverride")
+                        .HasMaxLength(512)
+                        .HasColumnType("varchar(512)")
+                        .HasColumnName("memo_override")
+                        .HasColumnOrder(7);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(12)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(13)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<DateOnly?>("OccurredOnOverride")
+                        .HasColumnType("DATE")
+                        .HasColumnName("occurred_on_override")
+                        .HasColumnOrder(6);
+
+                    b.Property<byte[]>("RuleId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("rule_id")
+                        .HasColumnOrder(9);
+
+                    b.Property<DateOnly>("ScheduledOn")
+                        .HasColumnType("DATE")
+                        .HasColumnName("scheduled_on")
+                        .HasColumnOrder(2);
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("status")
+                        .HasColumnOrder(3)
+                        .HasComment("Occurrence status (ref: LedgerRecurringOccurrenceStatus).");
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(16)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ledger_recurring_occurrence");
+
+                    b.HasIndex("LedgerId")
+                        .HasDatabaseName("ix_ledger_recurring_occurrence_ledger_id");
+
+                    b.HasIndex("LedgerId", "RuleId")
+                        .HasDatabaseName("ix_ledger_recurring_occurrence_rule");
+
+                    b.HasIndex("Status", "ScheduledOn")
+                        .HasDatabaseName("ix_ledger_recurring_occurrence_status_date");
+
+                    b.HasIndex("LedgerId", "RuleId", "ScheduledOn")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ledger_recurring_occurrence_rule_date");
+
+                    b.ToTable("ledger_recurring_occurrence", (string)null);
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.LedgerRecurringRules.LedgerRecurringRule", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("amount")
+                        .HasColumnOrder(5);
+
+                    b.Property<byte[]>("CategoryId")
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("category_id")
+                        .HasColumnOrder(10);
+
+                    b.Property<ulong>("CounterAccountId")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("counter_account_id")
+                        .HasColumnOrder(8);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(20)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(21)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency_code")
+                        .HasColumnOrder(6);
+
+                    b.Property<byte?>("DayOfMonth")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("day_of_month")
+                        .HasColumnOrder(17);
+
+                    b.Property<byte?>("DayOfWeek")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("day_of_week")
+                        .HasColumnOrder(16);
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(24)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(25)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<decimal?>("ExchangeRate")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("exchange_rate")
+                        .HasColumnOrder(11);
+
+                    b.Property<byte>("Frequency")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("frequency")
+                        .HasColumnOrder(14)
+                        .HasComment("Recurrence frequency (ref: LedgerRecurringFrequency).");
+
+                    b.Property<ushort>("Interval")
+                        .HasColumnType("SMALLINT UNSIGNED")
+                        .HasColumnName("interval_units")
+                        .HasColumnOrder(15);
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(19);
+
+                    b.Property<string>("Memo")
+                        .HasMaxLength(512)
+                        .HasColumnType("varchar(512)")
+                        .HasColumnName("memo")
+                        .HasColumnOrder(9);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(22)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(23)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<byte?>("MonthOfYear")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("month_of_year")
+                        .HasColumnOrder(18);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)")
+                        .HasColumnName("name")
+                        .HasColumnOrder(2);
+
+                    b.Property<ulong>("PrimaryAccountId")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("primary_account_id")
+                        .HasColumnOrder(7);
+
+                    b.Property<DateOnly?>("ScheduleEndOn")
+                        .HasColumnType("DATE")
+                        .HasColumnName("schedule_end_on")
+                        .HasColumnOrder(13);
+
+                    b.Property<DateOnly>("ScheduleStartOn")
+                        .HasColumnType("DATE")
+                        .HasColumnName("schedule_start_on")
+                        .HasColumnOrder(12);
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("status")
+                        .HasColumnOrder(3)
+                        .HasComment("Rule status (ref: LedgerRecurringRuleStatus).");
+
+                    b.Property<byte>("TransactionKind")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("transaction_kind")
+                        .HasColumnOrder(4)
+                        .HasComment("Posted transaction kind (ref: LedgerTransactionKind).");
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(26)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ledger_recurring_rule");
+
+                    b.HasIndex("LedgerId")
+                        .HasDatabaseName("ix_ledger_recurring_rule_ledger_id");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("ix_ledger_recurring_rule_status");
+
+                    b.HasIndex("LedgerId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ledger_recurring_rule_ledger_name");
+
+                    b.ToTable("ledger_recurring_rule", (string)null);
+                });
+
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.LedgerTransactions.LedgerTransaction", b =>
                 {
                     b.Property<byte[]>("Id")
