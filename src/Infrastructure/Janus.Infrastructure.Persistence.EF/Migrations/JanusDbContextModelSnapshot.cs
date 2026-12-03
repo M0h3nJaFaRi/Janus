@@ -1356,16 +1356,24 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .HasColumnOrder(1)
                         .HasComment("Primary key.");
 
+                    b.Property<byte>("AppLockMode")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint unsigned")
+                        .HasDefaultValue((byte)0)
+                        .HasColumnName("app_lock_mode")
+                        .HasColumnOrder(6)
+                        .HasComment("CLT-01 app lock mode preference (no secrets).");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("created_at")
-                        .HasColumnOrder(6)
+                        .HasColumnOrder(8)
                         .HasComment("Record creation date and time in UTC.");
 
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("deleted_at")
-                        .HasColumnOrder(8)
+                        .HasColumnOrder(10)
                         .HasComment("Record soft deletion date and time in UTC.");
 
                     b.Property<string>("DisplayName")
@@ -1383,10 +1391,18 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .HasColumnOrder(2)
                         .HasComment("Unique email when the user signs in with email.");
 
+                    b.Property<ulong>("HideAmountsEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit(1)")
+                        .HasDefaultValue(0ul)
+                        .HasColumnName("hide_amounts_enabled")
+                        .HasColumnOrder(7)
+                        .HasComment("CLT-02 hide amounts in client UI.");
+
                     b.Property<DateTimeOffset?>("ModifiedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("updated_at")
-                        .HasColumnOrder(7)
+                        .HasColumnOrder(9)
                         .HasComment("Last record modification date and time in UTC.");
 
                     b.Property<string>("Phone")

@@ -43,5 +43,7 @@ public sealed class ApiSmokeTests : IClassFixture<JanusApiWebApplicationFactory>
         Assert.Contains("/api/v1/ledgers", body, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("/api/v1/ledgers/{ledgerId}/accounts", body, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("/api/v1/ledgers/{ledgerId}/transactions", body, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("/api/v1/platform/currencies", body, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("/api/v1/client/settings/schema", body, StringComparison.OrdinalIgnoreCase);
     }
 }

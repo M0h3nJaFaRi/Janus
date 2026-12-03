@@ -19,6 +19,7 @@ using Janus.Infrastructure.Acl;
 using Janus.Infrastructure.Persistence.EF;
 using Framework;
 using Framework.HealthChecks;
+using Framework.Localization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -131,6 +132,9 @@ public static class DependencyInjection
            
            // 2. every later log/problem response gets the id
            .UseMiddleware<CorrelationIdMiddleware>()
+           
+           // 2b. PLT-10 Accept-Language before handlers and problem localization
+           .UseMiddleware<AcceptLanguageMiddleware>()
            
            // 3. outside ExceptionHandling: sees final status + exception
            .UseMiddleware<GlobalObservabilityMiddleware>()

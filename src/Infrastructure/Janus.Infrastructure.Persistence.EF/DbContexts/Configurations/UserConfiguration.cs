@@ -1,4 +1,5 @@
 using Janus.Domain.Models.Core.Aggregate.Users;
+using Janus.Domain.Models.Core.Aggregate.Users.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -54,6 +55,20 @@ internal sealed class UserConfiguration : JanusConfiguration<User, Guid>
                .IsRequired()
                .HasColumnType("char(5)")
                .HasComment("BCP 47 locale (e.g. fa-IR).");
+
+        builder.Property(x => x.AppLockMode)
+               .HasColumnName("app_lock_mode")
+               .HasColumnOrder(order.Next())
+               .HasColumnType("tinyint unsigned")
+               .HasDefaultValue(AppLockMode.None)
+               .HasComment("CLT-01 app lock mode preference (no secrets).");
+
+        builder.Property(x => x.HideAmountsEnabled)
+               .HasColumnName("hide_amounts_enabled")
+               .HasColumnOrder(order.Next())
+               .HasColumnType("bit(1)")
+               .HasDefaultValue(false)
+               .HasComment("CLT-02 hide amounts in client UI.");
     }
 
     protected override void ConfigureForeignKeys(EntityTypeBuilder<User> builder, ColumnOrder order)
