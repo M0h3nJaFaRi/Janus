@@ -12,7 +12,10 @@ using Janus.Infrastructure.Persistence.EF.Observability;
 using Janus.Application.Contracts.Persistence;
 using Janus.Application.Ledgers.Ports;
 using Janus.Domain.Models.Core.Aggregate.BudgetLedgerSettings.Repository;
+using Janus.Domain.Models.Core.Aggregate.BudgetEnvelopes.Repository;
 using Janus.Domain.Models.Core.Aggregate.BudgetPeriods.Repository;
+using Janus.Application.Budgeting.Ports;
+using Janus.Infrastructure.Persistence.EF.Read.Budgeting;
 using Janus.Domain.Models.Core.Aggregate.Accounts.Repository;
 using Janus.Domain.Models.Core.Aggregate.JournalEntries.Repository;
 using Janus.Domain.Models.Core.Aggregate.Categories.Repository;
@@ -157,6 +160,9 @@ public static class DependencyInjection
         services.AddScoped<IBudgetLedgerSettingsRepository, BudgetLedgerSettingsRepository>();
         services.AddScoped<IBudgetPeriodRepository, BudgetPeriodRepository>();
         services.AddScoped<IBudgetCategoryAllocationRepository, BudgetCategoryAllocationRepository>();
+        services.AddScoped<IBudgetEnvelopeRepository, BudgetEnvelopeRepository>();
+        services.AddScoped<IBudgetEnvelopeFundingRepository, BudgetEnvelopeFundingRepository>();
+        services.AddScoped<IBudgetActivityReadModel, BudgetActivityReadModel>();
 
         return services;
     }

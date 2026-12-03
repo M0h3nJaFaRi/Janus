@@ -3,6 +3,7 @@ using Common.Domain.Core;
 using Janus.Application.Contracts.Persistence;
 using Janus.Domain.Models.Core.Abstractions;
 using Janus.Domain.Models.Core.Aggregate.BudgetLedgerSettings;
+using Janus.Domain.Models.Core.Aggregate.BudgetEnvelopes;
 using Janus.Domain.Models.Core.Aggregate.BudgetPeriods;
 using Janus.Domain.Models.Core.Aggregate.Accounts;
 using Janus.Domain.Models.Core.Aggregate.JournalEntries;
@@ -73,6 +74,10 @@ public sealed class JanusDbContext : BaseDbContext
     public DbSet<BudgetPeriod> BudgetPeriods => Set<BudgetPeriod>();
 
     public DbSet<BudgetCategoryAllocation> BudgetCategoryAllocations => Set<BudgetCategoryAllocation>();
+
+    public DbSet<BudgetEnvelope> BudgetEnvelopes => Set<BudgetEnvelope>();
+
+    public DbSet<BudgetEnvelopeFunding> BudgetEnvelopeFundings => Set<BudgetEnvelopeFunding>();
 
     /// <inheritdoc />
     protected override Assembly ConfigurationsAssembly => typeof(JanusDbContext).Assembly;

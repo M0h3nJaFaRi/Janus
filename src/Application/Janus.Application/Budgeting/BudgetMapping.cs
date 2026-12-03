@@ -1,4 +1,5 @@
 using Janus.Application.Contracts.Budgeting;
+using Janus.Domain.Models.Core.Aggregate.BudgetEnvelopes;
 using Janus.Domain.Models.Core.Aggregate.BudgetLedgerSettings;
 using Janus.Domain.Models.Core.Aggregate.BudgetPeriods;
 using Janus.Domain.Models.Core.Aggregate.BudgetPeriods.Enums;
@@ -61,4 +62,10 @@ internal static class BudgetMapping
 
     public static BudgetRolloverPolicy ToDomain(this BudgetRolloverPolicyApi policy) =>
         (BudgetRolloverPolicy)policy;
+
+    public static BudgetEnvelopeDto ToDto(this BudgetEnvelope envelope) =>
+        new(envelope.Id, envelope.LedgerId, envelope.Name, envelope.CategoryId, envelope.SortOrder);
+
+    public static BudgetEnvelopeFundingDto ToDto(this BudgetEnvelopeFunding funding) =>
+        new(funding.Id, funding.BudgetEnvelopeId, funding.BudgetPeriodId, funding.AssignedAmount, funding.CurrencyCode);
 }
