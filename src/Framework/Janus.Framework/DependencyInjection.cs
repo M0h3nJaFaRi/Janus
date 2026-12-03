@@ -1,6 +1,8 @@
 using Common.Framework.HealthChecks;
 using Common.Framework.Contract;
+using Common.Presentation.Api.Localization;
 using FluentValidation;
+using Framework.Localization;
 using Framework.Infrastructure.Time;
 using Framework.Observability.Configuration.Options;
 using Framework.Observability.Configuration.Validators;
@@ -36,6 +38,7 @@ public static class DependencyInjection
         services.RegisterInfrastructure(configuration)
                 .RegisterObservability(configuration)
                 .RegisterWebObservability(configuration)
+                .RegisterLocalization(configuration)
                 .RegisterLogging(configuration)
                 .RegisterSecurity(configuration)
                 .RegisterSerialization(configuration)
@@ -101,6 +104,13 @@ public static class DependencyInjection
 
         services.AddOptions<FrameworkMetricsOptions>().Bind(configuration.GetSection(FrameworkMetricsOptions.SectionName));
 
+        return services;
+    }
+    private static IServiceCollection RegisterLocalization(this IServiceCollection services, IConfiguration configuration)
+    {
+        _ = configuration;
+        services.TryAddSingleton<IApiProblemLocalizer, JanusApiProblemLocalizer>();
+        services.AddTransient<AcceptLanguageMiddleware>();
         return services;
     }
     private static IServiceCollection RegisterLogging(this IServiceCollection services, IConfiguration configuration)

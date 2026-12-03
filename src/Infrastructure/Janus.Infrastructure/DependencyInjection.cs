@@ -1,7 +1,9 @@
 using Common.Framework.HealthChecks;
 using Janus.Application.Ingestion.Ports;
+using Janus.Application.Platform.Ports;
 using Janus.Application.Reporting.Ports;
 using Janus.Infrastructure.Ingestion;
+using Janus.Infrastructure.Platform;
 using Janus.Infrastructure.Reporting;
 using Janus.Infrastructure.Reporting.Configuration;
 using Janus.Infrastructure.Redis;
@@ -27,6 +29,8 @@ public static class DependencyInjection
         services.AddJanusRedis(configuration);
 
         services.AddSingleton<ISpreadsheetTabularReader, SpreadsheetTabularReader>();
+        services.AddSingleton<IPlatformCurrencyCatalog, PlatformCurrencyCatalog>();
+        services.AddSingleton<IPlatformMoneyFormatter, PlatformMoneyFormatter>();
 
         services.AddOptions<LedgerBackupOptions>()
             .Bind(configuration.GetSection(LedgerBackupOptions.SectionName));

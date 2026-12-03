@@ -1,4 +1,5 @@
 using Common.Domain.Core;
+using Janus.Domain.Models.Core.Aggregate.Users.Enums;
 using Janus.Domain.Models.Core.Aggregate.Users.Events;
 using Common.Domain.Events;
 
@@ -28,6 +29,16 @@ public sealed class User : AggregateRoot<Guid>
     /// BCP 47 locale for localized responses (e.g. fa-IR, en-US).
     /// </summary>
     public string PreferredLocale { get; private set; }
+
+    /// <summary>
+    /// CLT-01 client app lock mode (metadata for sync; secrets stay on device).
+    /// </summary>
+    public AppLockMode AppLockMode { get; private set; }
+
+    /// <summary>
+    /// CLT-02 hide monetary amounts in client UI when enabled.
+    /// </summary>
+    public bool HideAmountsEnabled { get; private set; }
 
     /// <summary>
     /// EF Core materialization only.
@@ -66,6 +77,8 @@ public sealed class User : AggregateRoot<Guid>
             Email = NormalizeOptional(email),
             Phone = NormalizeOptional(phone),
             PreferredLocale = locale,
+            AppLockMode = AppLockMode.None,
+            HideAmountsEnabled = false,
         };
 
         user.RaiseDomainEvent(new UserCreatedEvent(user.Id, at));
@@ -97,6 +110,21 @@ public sealed class User : AggregateRoot<Guid>
         PreferredLocale = string.IsNullOrWhiteSpace(preferredLocale) ? "fa-IR" : preferredLocale.Trim();
         Touch(modifiedBy);
 
+        RaiseDomainEvent(new UserEditedEvent(Id, DomainEventTiming.Resolve(occurredAtUtc)));
+    }
+
+    /// <summary>
+    /// Updates CLT-01/02 client preferences synced from devices (no lock secrets).
+    /// </summary>
+    public void UpdateClientSettings(
+        AppLockMode appLockMode,
+        bool hideAmountsEnabled,
+        ulong? modifiedBy = null,
+        DateTimeOffset occurredAtUtc = default)
+    {
+        AppLockMode = appLockMode;
+        HideAmountsEnabled = hideAmountsEnabled;
+        Touch(modifiedBy);
         RaiseDomainEvent(new UserEditedEvent(Id, DomainEventTiming.Resolve(occurredAtUtc)));
     }
 

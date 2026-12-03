@@ -3,9 +3,13 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Diagnostics;
 using Common.Presentation.Api.Extensions;
+using Common.Presentation.Api.Localization;
 
 namespace Common.Presentation.Api.Middlewares.ExceptionHandling;
-public sealed class GlobalExceptionHandlingMiddleware(IHostEnvironment environment, ILogger<GlobalExceptionHandlingMiddleware> logger) : IMiddleware
+public sealed class GlobalExceptionHandlingMiddleware(
+    IHostEnvironment environment,
+    ILogger<GlobalExceptionHandlingMiddleware> logger,
+    IApiProblemLocalizer? problemLocalizer) : IMiddleware
 {
     public async Task InvokeAsync(HttpContext context, RequestDelegate next)
     {
@@ -48,6 +52,8 @@ public sealed class GlobalExceptionHandlingMiddleware(IHostEnvironment environme
         context.Features.Set<IExceptionHandlerFeature>(new ExceptionHandlerFeature { Error = ex, Path = path });
 
         var problem = ApiProblemFactory.Create(ex, path, environment.IsDevelopment());
+        if (problemLocalizer is not null)
+            problem = problemLocalizer.Localize(context, problem);
 
         if (problem.Status >= 500)
             logger.LogError("""
