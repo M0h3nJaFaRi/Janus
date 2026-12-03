@@ -1,6 +1,6 @@
 using Common.Application.Cqrs.Abstractions.Queries;
 using Common.Application.Cqrs.Abstractions.Queries.Bus;
-using Janus.Application.Contracts.Ledger.Integrity;
+using Janus.Application.Contracts.Ledgers.Integrity;
 using Janus.Scheduler.Jobs;
 using Microsoft.Extensions.Logging.Abstractions;
 using Quartz;

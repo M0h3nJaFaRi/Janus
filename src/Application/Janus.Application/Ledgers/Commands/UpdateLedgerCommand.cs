@@ -3,7 +3,7 @@ using Common.Application.Authorization.Contracts;
 using Common.Application.Cqrs.Abstractions.Commands.Handler;
 using Common.Domain.Exceptions.Adapters;
 using Janus.Application.Contracts.Ledgers;
-using Janus.Application.Contracts.Ledgers.Commands;
+using Janus.Application.Contracts.Ledgers.UpdateLedger;
 using Janus.Application.Contracts.Persistence;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Enums;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Repository;

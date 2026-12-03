@@ -1,5 +1,5 @@
 using Common.Application.Cqrs.Abstractions.Queries.Bus;
-using Janus.Application.Contracts.Ledger.Integrity;
+using Janus.Application.Contracts.Ledgers.Integrity;
 using Quartz;
 
 namespace Janus.Scheduler.Jobs;

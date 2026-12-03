@@ -38,7 +38,7 @@ public static class DependencyInjection
         ArgumentNullException.ThrowIfNull(configuration);
 
         services.AddServiceIdentity(configuration, assembly, "Janus", "Api")
-                .AddFramework(configuration, typeof(Application.AssemblyMarker).Assembly)
+                .AddFramework(configuration, typeof(Application.AssemblyMarker).Assembly, typeof(Application.Contracts.AssemblyMarker).Assembly)
                 .AddApplication(configuration)
                 .AddInfrastructure(configuration)
                 .AddInfrastructureEf(configuration)
@@ -67,7 +67,7 @@ public static class DependencyInjection
         ArgumentNullException.ThrowIfNull(configuration);
 
         services.AddServiceIdentity(configuration, assembly, "Janus", "Consumer")
-                .AddFramework(configuration, typeof(Application.AssemblyMarker).Assembly)
+                .AddFramework(configuration, typeof(Application.AssemblyMarker).Assembly, typeof(Application.Contracts.AssemblyMarker).Assembly)
                 .AddApplication(configuration)
                 .AddInfrastructure(configuration)
                 .AddDomain(configuration);
@@ -84,7 +84,7 @@ public static class DependencyInjection
         ArgumentNullException.ThrowIfNull(configuration);
 
         services.AddServiceIdentity(configuration, assembly, "Janus", "Scheduler")
-                .AddFramework(configuration, typeof(Application.AssemblyMarker).Assembly)
+                .AddFramework(configuration, typeof(Application.AssemblyMarker).Assembly, typeof(Application.Contracts.AssemblyMarker).Assembly)
                 .AddApplication(configuration)
                 .AddInfrastructure(configuration)
                 .AddInfrastructureEf(configuration)
@@ -102,7 +102,7 @@ public static class DependencyInjection
         ArgumentNullException.ThrowIfNull(configuration);
 
         services.AddServiceIdentity(configuration, assembly, "Janus", "Worker")
-                .AddFramework(configuration, typeof(Application.AssemblyMarker).Assembly)
+                .AddFramework(configuration, typeof(Application.AssemblyMarker).Assembly, typeof(Application.Contracts.AssemblyMarker).Assembly)
                 .AddApplication(configuration)
                 .AddInfrastructure(configuration)
                 .AddDomain(configuration);

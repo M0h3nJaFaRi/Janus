@@ -1,4 +1,4 @@
-using Janus.Application.Contracts.Ledger.Integrity;
+using Janus.Application.Contracts.Ledgers.Integrity;
 using Janus.Application.Ledgers.Integrity;
 using Janus.Application.Ledgers.Ports;
 using Janus.Domain.Models.Core.Aggregate.JournalEntries.Entities;
