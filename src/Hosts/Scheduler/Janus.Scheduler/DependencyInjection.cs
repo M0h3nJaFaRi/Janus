@@ -21,6 +21,8 @@ public static class DependencyInjection
             ?? new LedgerIntegrityJobOptions();
         var backupOptions = configuration.GetSection(LedgerEncryptedBackupJobOptions.SectionName).Get<LedgerEncryptedBackupJobOptions>()
             ?? new LedgerEncryptedBackupJobOptions();
+        var recurringOptions = configuration.GetSection(RecurringMaterializationJobOptions.SectionName).Get<RecurringMaterializationJobOptions>()
+            ?? new RecurringMaterializationJobOptions();
 
         var quartzOptions = configuration.GetSection(QuartzSchedulerOptions.SectionName).Get<QuartzSchedulerOptions>()
             ?? new QuartzSchedulerOptions();
@@ -29,6 +31,8 @@ public static class DependencyInjection
             .Bind(configuration.GetSection(LedgerIntegrityJobOptions.SectionName));
         services.AddOptions<LedgerEncryptedBackupJobOptions>()
             .Bind(configuration.GetSection(LedgerEncryptedBackupJobOptions.SectionName));
+        services.AddOptions<RecurringMaterializationJobOptions>()
+            .Bind(configuration.GetSection(RecurringMaterializationJobOptions.SectionName));
 
         services.AddQuartz(q =>
         {
@@ -76,6 +80,19 @@ public static class DependencyInjection
                     .ForJob(LedgerEncryptedBackupJob.JobIdentity)
                     .WithIdentity(LedgerEncryptedBackupJob.TriggerIdentity)
                     .WithCronSchedule(backupOptions.CronUtc, x => x.InTimeZone(TimeZoneInfo.Utc)));
+            }
+
+            if (recurringOptions.Enabled)
+            {
+                q.AddJob<RecurringMaterializationJob>(opts => opts
+                    .WithIdentity(RecurringMaterializationJob.JobIdentity)
+                    .UsingJobData("lockSeconds", recurringOptions.LockSeconds)
+                    .StoreDurably());
+
+                q.AddTrigger(opts => opts
+                    .ForJob(RecurringMaterializationJob.JobIdentity)
+                    .WithIdentity(RecurringMaterializationJob.TriggerIdentity)
+                    .WithCronSchedule(recurringOptions.CronUtc, x => x.InTimeZone(TimeZoneInfo.Utc)));
             }
         });
 

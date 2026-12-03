@@ -21,6 +21,7 @@ using Janus.Domain.Models.Core.Aggregate.Accounts.Repository;
 using Janus.Domain.Models.Core.Aggregate.JournalEntries.Repository;
 using Janus.Domain.Models.Core.Aggregate.Categories.Repository;
 using Janus.Domain.Models.Core.Aggregate.Ingestion.Repository;
+using Janus.Domain.Models.Core.Aggregate.LedgerRecurringRules.Repository;
 using Janus.Domain.Models.Core.Aggregate.LedgerTransactions.Repository;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Repository;
 using Janus.Domain.Models.Core.Aggregate.Tags.Repository;
@@ -167,6 +168,8 @@ public static class DependencyInjection
         services.AddScoped<IBudgetGoalTemplateRepository, BudgetGoalTemplateRepository>();
         services.AddScoped<IBudgetGoalPeriodContributionRepository, BudgetGoalPeriodContributionRepository>();
         services.AddScoped<IBudgetRoundUpRuleRepository, BudgetRoundUpRuleRepository>();
+        services.AddScoped<ILedgerRecurringRuleRepository, LedgerRecurringRuleRepository>();
+        services.AddScoped<ILedgerRecurringOccurrenceRepository, LedgerRecurringOccurrenceRepository>();
         services.AddScoped<IBudgetActivityReadModel, BudgetActivityReadModel>();
 
         return services;

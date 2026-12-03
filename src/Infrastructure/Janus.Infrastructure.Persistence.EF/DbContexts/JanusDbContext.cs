@@ -11,6 +11,7 @@ using Janus.Domain.Models.Core.Aggregate.JournalEntries;
 using Janus.Domain.Models.Core.Aggregate.JournalEntries.Entities;
 using Janus.Domain.Models.Core.Aggregate.Categories;
 using Janus.Domain.Models.Core.Aggregate.Ingestion;
+using Janus.Domain.Models.Core.Aggregate.LedgerRecurringRules;
 using Janus.Domain.Models.Core.Aggregate.LedgerTransactions;
 using Janus.Domain.Models.Core.Aggregate.Ledgers;
 using Janus.Domain.Models.Core.Aggregate.Tags;
@@ -87,6 +88,10 @@ public sealed class JanusDbContext : BaseDbContext
     public DbSet<BudgetGoalPeriodContribution> BudgetGoalPeriodContributions => Set<BudgetGoalPeriodContribution>();
 
     public DbSet<BudgetRoundUpRule> BudgetRoundUpRules => Set<BudgetRoundUpRule>();
+
+    public DbSet<LedgerRecurringRule> LedgerRecurringRules => Set<LedgerRecurringRule>();
+
+    public DbSet<LedgerRecurringOccurrence> LedgerRecurringOccurrences => Set<LedgerRecurringOccurrence>();
 
     /// <inheritdoc />
     protected override Assembly ConfigurationsAssembly => typeof(JanusDbContext).Assembly;
