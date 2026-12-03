@@ -1,6 +1,6 @@
 # M1 — Simple ledger (B1 slice specification)
 
-> **Status:** In progress (batch B2: M1-T3 + M1-T4; B1 merged).  
+> **Status:** In progress (batch B3: M1-T5 + M1-T6; B2 merged).  
 > **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M1-simple-ledger.md`](../../prompts/M1-simple-ledger.md).
 
 ## 1. Purpose
@@ -10,7 +10,8 @@ M1 delivers the first product slice: record daily money movement (income, expens
 | Batch | Tasks | Feature IDs | Deliverable |
 |-------|-------|-------------|-------------|
 | **B1** (done) | M1-T1, M1-T2 | LED-01..03 | Accounts/transactions API |
-| **B2** (this PR) | M1-T3, M1-T4 | LED-04..06, ING-01 | Categories, tags, splits, CSV/Xlsx import |
+| **B2** (done) | M1-T3, M1-T4 | LED-04..06, ING-01 | Categories, tags, splits, CSV/Xlsx import |
+| **B3** (this PR) | M1-T5, M1-T6 | RPT-01, RPT-02, RPT-08, PLT-04 | Reports, export, encrypted backup |
 
 ## 2. Scope (B2)
 
@@ -29,9 +30,16 @@ M1 delivers the first product slice: record daily money movement (income, expens
 - **LED-06** Category splits on `ledger_transaction` (amounts must sum to transaction total).
 - **ING-01** CSV/Xlsx import: dry-run preview, commit with row-hash idempotency, Persian digits / Jalali dates / toman multiplier.
 
-### Out of scope (later B3+)
+### In scope (B3)
 
-Reports, export, i18n API, client sync contracts; import profiles persisted separately from inline form mapping (schema ready via `import_profile`).
+- **RPT-01** Spending by category and Jalali month.
+- **RPT-02** Income vs expense by Jalali month.
+- **RPT-08** Report export Excel/PDF.
+- **PLT-04** Full ledger export (JSON/Excel) and encrypted backup (API + scheduler job).
+
+### Out of scope (later B4+)
+
+i18n API, client sync contracts; import profiles persisted separately from inline form mapping (schema ready via `import_profile`).
 
 ## 3. Architecture
 
@@ -52,11 +60,17 @@ Reports, export, i18n API, client sync contracts; import profiles persisted sepa
 | GET/PUT | `ledgers/{ledgerId}/transactions/{id}/classification` | B2 LED-05/06 |
 | POST | `ledgers/{ledgerId}/imports/preview` | B2 ING-01 multipart |
 | POST | `ledgers/{ledgerId}/imports/commit` | B2 ING-01 multipart |
+| GET | `ledgers/{ledgerId}/reports/spending-by-category` | B3 RPT-01 |
+| GET | `ledgers/{ledgerId}/reports/income-vs-expense` | B3 RPT-02 |
+| GET | `ledgers/{ledgerId}/reports/.../export` | B3 RPT-08 |
+| GET | `ledgers/{ledgerId}/exports/full` | B3 PLT-04 |
+| POST | `ledgers/{ledgerId}/exports/encrypted-backup` | B3 PLT-04 |
 
 ## 5. Data model delta (B2 migration)
 
 - B1: `account.liquid_kind`, `ledger_transaction`.
 - B2: `transaction_category`, `transaction_tag`, `ledger_transaction_category_split`, `ledger_transaction_tag_link`, `import_profile`, `import_row_fingerprint`.
+- B3: report indexes on `ledger_transaction (ledger_id, kind, occurred_on)` and `ledger_transaction_category_split (ledger_id, category_id)`.
 
 ## 6. Acceptance (B2)
 

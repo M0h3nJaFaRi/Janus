@@ -19,12 +19,16 @@ public static class DependencyInjection
     {
         var integrityOptions = configuration.GetSection(LedgerIntegrityJobOptions.SectionName).Get<LedgerIntegrityJobOptions>()
             ?? new LedgerIntegrityJobOptions();
+        var backupOptions = configuration.GetSection(LedgerEncryptedBackupJobOptions.SectionName).Get<LedgerEncryptedBackupJobOptions>()
+            ?? new LedgerEncryptedBackupJobOptions();
 
         var quartzOptions = configuration.GetSection(QuartzSchedulerOptions.SectionName).Get<QuartzSchedulerOptions>()
             ?? new QuartzSchedulerOptions();
 
         services.AddOptions<LedgerIntegrityJobOptions>()
             .Bind(configuration.GetSection(LedgerIntegrityJobOptions.SectionName));
+        services.AddOptions<LedgerEncryptedBackupJobOptions>()
+            .Bind(configuration.GetSection(LedgerEncryptedBackupJobOptions.SectionName));
 
         services.AddQuartz(q =>
         {
@@ -60,6 +64,18 @@ public static class DependencyInjection
                     .ForJob(LedgerIntegrityVerificationJob.JobIdentity)
                     .WithIdentity(LedgerIntegrityVerificationJob.TriggerIdentity)
                     .WithCronSchedule(integrityOptions.CronUtc, x => x.InTimeZone(TimeZoneInfo.Utc)));
+            }
+
+            if (backupOptions.Enabled)
+            {
+                q.AddJob<LedgerEncryptedBackupJob>(opts => opts
+                    .WithIdentity(LedgerEncryptedBackupJob.JobIdentity)
+                    .StoreDurably());
+
+                q.AddTrigger(opts => opts
+                    .ForJob(LedgerEncryptedBackupJob.JobIdentity)
+                    .WithIdentity(LedgerEncryptedBackupJob.TriggerIdentity)
+                    .WithCronSchedule(backupOptions.CronUtc, x => x.InTimeZone(TimeZoneInfo.Utc)));
             }
         });
 

@@ -81,6 +81,12 @@ $Presets = @{
         ProjectArea   = 'Ledger'
         ProjectStatus = 'In Review'
     }
+    'M1-B3' = @{
+        Milestone     = 'M2 — Core Ledger'
+        Labels        = @('type:feat', 'area:ledger', 'area:reporting', 'area: database', 'area: application', 'area: api', 'host: api', 'host: scheduler', 'priority:p1-high', 'status:in-review')
+        ProjectArea   = 'Reporting'
+        ProjectStatus = 'In Review'
+    }
 }
 
 if ($PSCmdlet.ParameterSetName -eq 'Preset') {
@@ -146,7 +152,9 @@ query {
 }
 "@
     $data = Invoke-GhGraphQl -Query $q
-    if ($data.errors) { throw ($data.errors | ConvertTo-Json -Depth 5) }
+    if ($null -ne $data.PSObject.Properties['errors'] -and $null -ne $data.errors -and @($data.errors).Count -gt 0) {
+        throw ($data.errors | ConvertTo-Json -Depth 5)
+    }
     $project = $data.data.user.projectV2
     $item = $project.items.nodes | Where-Object { $_.content.url -eq $ContentUrl } | Select-Object -First 1
     return @{ Project = $project; Item = $item }

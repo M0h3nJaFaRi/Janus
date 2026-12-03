@@ -111,6 +111,7 @@ internal sealed class LedgerTransactionConfiguration : JanusConfiguration<Ledger
     builder.HasIndex(x => x.LedgerId).HasDatabaseName("ix_ledger_transaction_ledger_id");
     builder.HasIndex(x => x.JournalEntryId).HasDatabaseName("ix_ledger_transaction_journal_entry_id");
     builder.HasIndex(x => new { x.LedgerId, x.OccurredOn }).HasDatabaseName("ix_ledger_transaction_ledger_id_occurred_on");
+    builder.HasIndex(x => new { x.LedgerId, x.Kind, x.OccurredOn }).HasDatabaseName("ix_ledger_transaction_ledger_id_kind_occurred_on");
   }
 
   protected override void ConfigureIgnoredProperties(EntityTypeBuilder<LedgerTransaction> builder)

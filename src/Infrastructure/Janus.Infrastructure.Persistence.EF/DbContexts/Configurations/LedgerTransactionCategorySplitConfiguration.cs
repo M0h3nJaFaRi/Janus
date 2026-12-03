@@ -74,6 +74,8 @@ internal sealed class LedgerTransactionCategorySplitConfiguration : JanusConfigu
     {
         builder.HasIndex(x => x.LedgerTransactionId)
             .HasDatabaseName("ix_ledger_transaction_category_split_transaction_id");
+        builder.HasIndex(x => new { x.LedgerId, x.CategoryId })
+            .HasDatabaseName("ix_ledger_transaction_category_split_ledger_id_category_id");
     }
 
     protected override void ConfigureIgnoredProperties(EntityTypeBuilder<LedgerTransactionCategorySplit> builder) { }
