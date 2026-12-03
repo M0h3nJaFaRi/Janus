@@ -14,4 +14,6 @@ public interface IAccountRepository
   Task AddAsync(Account account, CancellationToken cancellationToken = default);
 
   Task<Account?> GetByIdForUpdateAsync(Guid ledgerId, ulong accountId, CancellationToken cancellationToken = default);
+
+  Task<Account?> GetByCodeAsync(Guid ledgerId, string code, CancellationToken cancellationToken = default);
 }

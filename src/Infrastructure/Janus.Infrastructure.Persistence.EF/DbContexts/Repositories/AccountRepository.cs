@@ -24,4 +24,8 @@ internal sealed class AccountRepository(JanusDbContext dbContext) : IAccountRepo
 
   public Task<Account?> GetByIdForUpdateAsync(Guid ledgerId, ulong accountId, CancellationToken cancellationToken = default) =>
     dbContext.Accounts.FirstOrDefaultAsync(a => a.LedgerId == ledgerId && a.Id == accountId, cancellationToken);
+
+  public Task<Account?> GetByCodeAsync(Guid ledgerId, string code, CancellationToken cancellationToken = default) =>
+    dbContext.Accounts.AsNoTracking()
+      .FirstOrDefaultAsync(a => a.LedgerId == ledgerId && a.Code == code.Trim(), cancellationToken);
 }

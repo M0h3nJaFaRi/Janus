@@ -2,6 +2,7 @@ using Common.Application;
 using Common.Application.Authorization;
 using Common.Application.Authorization.Abstraction;
 using Janus.Application.Authorization;
+using Janus.Application.Ingestion;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -20,6 +21,8 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddCommonApplication(typeof(AssemblyMarker).Assembly);
+
+        services.AddScoped<LedgerImportRowParser>();
 
         services.RemoveAll<IAuthorizationService>();
         services.RemoveAll<IPermissionProvider>();

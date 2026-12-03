@@ -5,8 +5,11 @@ using Janus.Domain.Models.Core.Abstractions;
 using Janus.Domain.Models.Core.Aggregate.Accounts;
 using Janus.Domain.Models.Core.Aggregate.JournalEntries;
 using Janus.Domain.Models.Core.Aggregate.JournalEntries.Entities;
+using Janus.Domain.Models.Core.Aggregate.Categories;
+using Janus.Domain.Models.Core.Aggregate.Ingestion;
 using Janus.Domain.Models.Core.Aggregate.LedgerTransactions;
 using Janus.Domain.Models.Core.Aggregate.Ledgers;
+using Janus.Domain.Models.Core.Aggregate.Tags;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Entities;
 using Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities;
 using Janus.Domain.Models.Core.Aggregate.Users;
@@ -50,6 +53,18 @@ public sealed class JanusDbContext : BaseDbContext
     public DbSet<JournalLine> JournalLines => Set<JournalLine>();
 
     public DbSet<LedgerTransaction> LedgerTransactions => Set<LedgerTransaction>();
+
+    public DbSet<TransactionCategory> TransactionCategories => Set<TransactionCategory>();
+
+    public DbSet<TransactionTag> TransactionTags => Set<TransactionTag>();
+
+    public DbSet<LedgerTransactionCategorySplit> LedgerTransactionCategorySplits => Set<LedgerTransactionCategorySplit>();
+
+    public DbSet<LedgerTransactionTagLink> LedgerTransactionTagLinks => Set<LedgerTransactionTagLink>();
+
+    public DbSet<ImportProfile> ImportProfiles => Set<ImportProfile>();
+
+    public DbSet<ImportRowFingerprint> ImportRowFingerprints => Set<ImportRowFingerprint>();
 
     /// <inheritdoc />
     protected override Assembly ConfigurationsAssembly => typeof(JanusDbContext).Assembly;

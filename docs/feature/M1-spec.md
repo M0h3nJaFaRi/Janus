@@ -1,20 +1,18 @@
 # M1 — Simple ledger (B1 slice specification)
 
-> **Status:** In progress (batch B1: M1-T1 + M1-T2).  
+> **Status:** In progress (batch B2: M1-T3 + M1-T4; B1 merged).  
 > **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M1-simple-ledger.md`](../../prompts/M1-simple-ledger.md).
 
 ## 1. Purpose
 
 M1 delivers the first product slice: record daily money movement (income, expense, transfer) across liquid accounts, then extend with categories, import, and reports in later batches.
 
-**Batch B1 (this PR)** covers:
+| Batch | Tasks | Feature IDs | Deliverable |
+|-------|-------|-------------|-------------|
+| **B1** (done) | M1-T1, M1-T2 | LED-01..03 | Accounts/transactions API |
+| **B2** (this PR) | M1-T3, M1-T4 | LED-04..06, ING-01 | Categories, tags, splits, CSV/Xlsx import |
 
-| Task | Feature IDs | Deliverable |
-|------|-------------|-------------|
-| M1-T1 | Spec + fixtures | This document + [`M1-sample-fixtures.md`](./M1-sample-fixtures.md) |
-| M1-T2 | LED-01..03 | Accounts API, transaction facade over journal, EF migration |
-
-## 2. Scope (B1)
+## 2. Scope (B2)
 
 ### In scope
 
@@ -24,9 +22,16 @@ M1 delivers the first product slice: record daily money movement (income, expens
 - REST API under `/api/v1/ledgers/{ledgerId}/accounts` and `/transactions`.
 - Application contracts per [`application-contracts-standards.md`](../../docs/application-contracts-standards.md) (project store).
 
-### Out of scope (later B2+)
+### In scope (B2)
 
-Categories/tags/splits (LED-04..06), import (ING-01), reports, export, i18n API, client sync contracts.
+- **LED-04** Hierarchical transaction categories (`transaction_category`).
+- **LED-05** Tags and transaction–tag links.
+- **LED-06** Category splits on `ledger_transaction` (amounts must sum to transaction total).
+- **ING-01** CSV/Xlsx import: dry-run preview, commit with row-hash idempotency, Persian digits / Jalali dates / toman multiplier.
+
+### Out of scope (later B3+)
+
+Reports, export, i18n API, client sync contracts; import profiles persisted separately from inline form mapping (schema ready via `import_profile`).
 
 ## 3. Architecture
 
@@ -36,25 +41,29 @@ Categories/tags/splits (LED-04..06), import (ING-01), reports, export, i18n API,
 4. **Dates:** `occurred_on` is civil `DATE` (UTC storage for audit timestamps). Jalali presentation is client/API helper (LED-09); see sample fixtures.
 5. **Tenant:** All routes include `ledgerId`; `LedgerTenantMiddleware` scopes EF filters.
 
-## 4. API surface (B1)
+## 4. API surface (B1 + B2)
 
 | Method | Route | Notes |
 |--------|-------|-------|
-| GET | `ledgers/{ledgerId}/accounts` | List accounts |
-| GET | `ledgers/{ledgerId}/accounts/{accountId}` | `accountId` is numeric (ulong stored) |
-| POST | `ledgers/{ledgerId}/accounts` | Requires `Idempotency-Key` |
-| GET | `ledgers/{ledgerId}/transactions` | Facade list |
-| GET | `ledgers/{ledgerId}/transactions/{transactionId}` | |
-| POST | `ledgers/{ledgerId}/transactions/income` | |
-| POST | `ledgers/{ledgerId}/transactions/expense` | |
-| POST | `ledgers/{ledgerId}/transactions/transfer` | Optional `exchangeRate` |
+| GET/POST | `ledgers/{ledgerId}/accounts` | B1 |
+| GET/POST | `ledgers/{ledgerId}/transactions/...` | B1 income/expense/transfer |
+| GET/POST/PUT | `ledgers/{ledgerId}/categories` | B2 LED-04 |
+| GET/POST | `ledgers/{ledgerId}/tags` | B2 LED-05 |
+| GET/PUT | `ledgers/{ledgerId}/transactions/{id}/classification` | B2 LED-05/06 |
+| POST | `ledgers/{ledgerId}/imports/preview` | B2 ING-01 multipart |
+| POST | `ledgers/{ledgerId}/imports/commit` | B2 ING-01 multipart |
 
-## 5. Data model delta (B1 migration)
+## 5. Data model delta (B2 migration)
 
-- `account.liquid_kind` — `TINYINT UNSIGNED NULL` (LED-01).
-- `ledger_transaction` — facade table linked to `journal_entry.id`.
+- B1: `account.liquid_kind`, `ledger_transaction`.
+- B2: `transaction_category`, `transaction_tag`, `ledger_transaction_category_split`, `ledger_transaction_tag_link`, `import_profile`, `import_row_fingerprint`.
 
-## 6. Acceptance (B1)
+## 6. Acceptance (B2)
+
+- Category reparenting rejects cycles.
+- Split lines sum to transaction amount.
+- Re-importing identical rows skips duplicates (`import_row_fingerprint`).
+- Import preview flags invalid Jalali/Persian amount rows.
 
 - Posted journal lines for each transaction sum to zero (same currency or functional basis).
 - Liquid account CRUD respects ledger membership (editor+ for writes).
