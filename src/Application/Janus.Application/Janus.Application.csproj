@@ -21,4 +21,8 @@
     <ProjectReference Include="..\..\Common\Common.Application\Common.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Janus.Infrastructure.Persistence.EF.IntegrationTests" />
+  </ItemGroup>
+
 </Project>
