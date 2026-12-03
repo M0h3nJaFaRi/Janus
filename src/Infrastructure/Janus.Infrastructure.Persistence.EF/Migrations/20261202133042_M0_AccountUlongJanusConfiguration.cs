@@ -24,6 +24,10 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                 name: "parent_account_id",
                 table: "account");
 
+            migrationBuilder.DropForeignKey(
+                name: "fk_journal_line_account_id",
+                table: "journal_line");
+
             migrationBuilder.RenameIndex(
                 name: "ix_change_log_audit_log_id",
                 table: "change_log",
@@ -1149,11 +1153,23 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                 principalTable: "account",
                 principalColumn: "id",
                 onDelete: ReferentialAction.Restrict);
+
+            migrationBuilder.AddForeignKey(
+                name: "fk_journal_line_account_id",
+                table: "journal_line",
+                column: "account_id",
+                principalTable: "account",
+                principalColumn: "id",
+                onDelete: ReferentialAction.Restrict);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropForeignKey(
+                name: "fk_journal_line_account_id",
+                table: "journal_line");
+
             migrationBuilder.DropForeignKey(
                 name: "fk_account_parent_id",
                 table: "account");

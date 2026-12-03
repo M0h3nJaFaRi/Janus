@@ -104,6 +104,7 @@
   <Folder Name="/tests/" />
   <Folder Name="/tests/IntegrationTests/">
     <Project Path="tests/IntegrationTests/Api/Janus.Api.IntegrationTests/Janus.Api.IntegrationTests.csproj" />
+    <Project Path="tests/IntegrationTests/Persistence/Janus.Infrastructure.Persistence.EF.IntegrationTests/Janus.Infrastructure.Persistence.EF.IntegrationTests.csproj" />
     <Project Path="tests/IntegrationTests/Scheduler/Janus.Scheduler.IntegrationTests/Janus.Scheduler.IntegrationTests.csproj" />
   </Folder>
   <Folder Name="/tests/ArchitectureTests/">
