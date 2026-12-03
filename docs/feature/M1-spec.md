@@ -1,6 +1,6 @@
 # M1 — Simple ledger (B1 slice specification)
 
-> **Status:** In progress (batch B4: M1-T7 + M1-T8; B3 merged).  
+> **Status:** In progress (batch B5: M1-T9; B4 merged).  
 > **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M1-simple-ledger.md`](../../prompts/M1-simple-ledger.md).
 
 ## 1. Purpose
@@ -12,7 +12,8 @@ M1 delivers the first product slice: record daily money movement (income, expens
 | **B1** (done) | M1-T1, M1-T2 | LED-01..03 | Accounts/transactions API |
 | **B2** (done) | M1-T3, M1-T4 | LED-04..06, ING-01 | Categories, tags, splits, CSV/Xlsx import |
 | **B3** (done) | M1-T5, M1-T6 | RPT-01, RPT-02, RPT-08, PLT-04 | Reports, export, encrypted backup |
-| **B4** (this PR) | M1-T7, M1-T8 | PLT-10, CLT-01, CLT-02 | API i18n, client settings contract |
+| **B4** (done) | M1-T7, M1-T8 | PLT-10, CLT-01, CLT-02 | API i18n, client settings contract |
+| **B5** (this PR) | M1-T9 | ING-01 | 50k-row import performance test |
 
 ## 2. Scope (B2)
 
@@ -43,7 +44,7 @@ M1 delivers the first product slice: record daily money movement (income, expens
 - **PLT-10** `Accept-Language` (fa/en), localized ProblemDetails for stable codes, platform helpers (currencies, Jalali convert, money display, enum labels).
 - **CLT-01/02** API contract + server-synced user prefs (`app_lock_mode`, `hide_amounts_enabled`); no PIN/biometric secrets on server.
 
-### Out of scope (later B5+)
+### Out of scope (post-M1)
 
 Import profiles persisted separately from inline form mapping (schema ready via `import_profile`).
 
@@ -100,3 +101,26 @@ Import profiles persisted separately from inline form mapping (schema ready via 
 - M0 journal invariants: [`M0-spec.md`](./M0-spec.md) §4.3–§5.
 - Multi-currency: ADR 0003.
 - EF conventions: [`docs/ef-configuration-conventions.md`](../ef-configuration-conventions.md).
+
+## 8. Performance — M1-T9 (B5)
+
+| Item | Value |
+|------|--------|
+| Feature | ING-01 commit path (`CommitLedgerImportCommandHandler`) |
+| Dataset | 50,000 CSV expense rows (Jalali date, toman amounts, unique memo per row) |
+| Infrastructure | Testcontainers `mysql:8.0.36`, same stack as `Janus.Infrastructure.Persistence.EF.IntegrationTests` |
+| Test | `M1_T9_ING01_commit_50k_rows_completes_within_10_minute_budget` |
+| **Documented time budget** | **10 minutes** wall-clock (handler + single `SaveChanges`) |
+| xUnit traits | `Category=Performance`, `Area=Ingestion`, `Milestone=M1-T9` |
+
+**CI default:** skipped on GitHub Actions unless `JANUS_RUN_IMPORT_PERF=1` (multi-minute MySQL workload; keeps PR CI within typical latency). Reason is encoded on the skip message in `RequiresImportPerfFactAttribute`.
+
+**Local / opt-in CI:** requires Docker. Run:
+
+```bash
+dotnet test tests/IntegrationTests/Persistence/Janus.Infrastructure.Persistence.EF.IntegrationTests/Janus.Infrastructure.Persistence.EF.IntegrationTests.csproj --filter "Milestone=M1-T9"
+```
+
+To include the test in CI, set repository or workflow env `JANUS_RUN_IMPORT_PERF=1`.
+
+Record measured duration from the test failure message or local run when tightening the budget in a follow-up PR.
