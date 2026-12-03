@@ -1,0 +1,75 @@
+# M2 — Budgeting & planning (specification)
+
+> **Status:** In progress (batch **B1**: M2-T1, M2-T2).  
+> **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M2-budgeting.md`](../../prompts/M2-budgeting.md), [ADR 0009](../adr/0009-budget-allocation-and-rollover.md).
+
+## 1. Purpose
+
+M2 adds periodic budgets, envelopes, goals, recurring materialization, credit-card semantics, month lock, and period comparison on top of M1 ledger data.
+
+| Batch | Tasks | Feature IDs (primary) | Deliverable |
+|-------|-------|----------------------|-------------|
+| **B1** (this PR) | M2-T1, M2-T2 | BUD-01 (foundation), BUD-07 (rollover rules doc) | ADR 0009; Jalali `BudgetPeriod`; base allocation model + API slice |
+| B2 | M2-T3 (part 1) | BUD-02, BUD-01 | Envelope + monthly category budget API |
+| B3 | M2-T3 (part 2) | BUD-04..09 | Goals, sinking, round-up, templates |
+| B4 | M2-T4 | LED-10 | Recurring + scheduler job |
+| B5 | M2-T5, M2-T6 | LED-12, PLT-03 | Credit/BNPL, month lock |
+| B6 | M2-T7, M2-T8 | RPT-03 | Period comparison; concurrent posting tests |
+
+**GitHub milestone:** M4 — Budgeting & Planning. **Epic:** Part of #6.
+
+## 2. Period model (B1)
+
+### Calendar
+
+- Default **Jalali civil month** per ledger (`BudgetLedgerSettings.CalendarKind = Jalali`).
+- Each `BudgetPeriod` stores:
+  - `jalali_year`, `jalali_month` (when kind is Jalali),
+  - inclusive `start_on`, `end_on` as `DATE` (Gregorian), computed by `JalaliBudgetPeriodBoundaries`.
+- Unique per ledger: `(ledger_id, calendar_kind, jalali_year, jalali_month)` for Jalali periods.
+
+### Boundaries (summary)
+
+| Jalali month | Typical length |
+|--------------|----------------|
+| 1–6 (Farvardin–Shahrivar) | 31 days |
+| 7–11 (Mehr–Bahman) | 30 days |
+| 12 (Esfand) | 29 or 30 (leap year) |
+
+Golden tests in `JalaliBudgetPeriodBoundariesTests` lock boundary dates including Esfand leap/normal years.
+
+## 3. Rollover rules (summary)
+
+See ADR 0009. Per **category allocation**, `BudgetRolloverPolicy` controls how signed **remaining** at period end becomes `rollover_carry` on the next period. Default on create: **CarryPositive**.
+
+Budgeting does not write journal entries; activity remains on `ledger_transaction` / category splits.
+
+## 4. Scope in this PR (B1)
+
+### In scope
+
+- ADR 0009 allocation + rollover semantics.
+- Domain: `BudgetLedgerSettings`, `BudgetPeriod`, `BudgetCategoryAllocation`, `JalaliBudgetPeriodBoundaries`, `BudgetRolloverCalculator`.
+- EF configurations + migration `M2_BudgetPeriodFoundation`.
+- Application.Contracts + handlers + `/api/v1/ledgers/{ledgerId}/budget/...` endpoints:
+  - GET/PATCH ledger budget settings (calendar kind),
+  - POST/GET budget periods (create by Jalali year/month, list),
+  - GET period by id,
+  - PUT category allocation for a period (planned amount + rollover policy).
+
+### Out of scope (later batches)
+
+Envelopes, goals, spending aggregation, cap-warning percentages, recurring engine, month lock, period comparison UI.
+
+## 5. API sketch (B1)
+
+| Method | Route | Use case |
+|--------|-------|----------|
+| GET | `.../budget/settings` | Read calendar kind |
+| PATCH | `.../budget/settings` | Update calendar kind (Jalali only supported) |
+| GET | `.../budget/periods` | List periods |
+| POST | `.../budget/periods` | Create Jalali month period (idempotent) |
+| GET | `.../budget/periods/{periodId}` | Period + allocations |
+| PUT | `.../budget/periods/{periodId}/categories/{categoryId}` | Upsert allocation |
+
+All mutating calls require `Idempotency-Key`.
