@@ -131,7 +131,48 @@ Map issue **Status** labels (`status:*`) to the project **Status** field when tr
 - [Labels](https://github.com/M0h3nJaFaRi/Janus/labels) and [Milestones](https://github.com/M0h3nJaFaRi/Janus/milestones)
 - User projects: **Janus Roadmap** linked to repo
 
+## Per-PR metadata
+
+After opening a pull request, apply **milestone**, **labels**, and **Janus Roadmap** project fields in one step (PowerShell 7, repo root):
+
+```powershell
+$env:GH_CONFIG_DIR = "$env:APPDATA\GitHub CLI"
+
+./solutionItem/scripts/github/Set-PullRequestMetadata.ps1 `
+  -PullNumber <N> `
+  -Milestone 'M2 — Core Ledger' `
+  -Labels @(
+    'type:feat',
+    'area:ledger',
+    'area:ingestion',
+    'priority:p1-high',
+    'status:in-review'
+  ) `
+  -ProjectStatus 'In Review' `
+  -ProjectArea 'Ledger'
+```
+
+| Parameter | Role |
+|-----------|------|
+| `-PullNumber` | PR number (required) |
+| `-Milestone` | Exact milestone title (see list above) |
+| `-Labels` | Labels added with `gh issue edit --add-label` (safe if already present) |
+| `-ProjectStatus` | Single-select **Status** on Janus Roadmap (`Todo`, `In Progress`, `In Review`, `Done`, `Blocked`) |
+| `-ProjectArea` | Single-select **Area** (`Ledger`, `Ingestion`, … — see `profiles/Janus.ps1`) |
+| `-WhatIf` | Print planned changes without calling GitHub |
+
+**M1 batch B2 (category import)** — typical values:
+
+- Milestone: `M2 — Core Ledger`
+- Labels: `type:feat`, `area:ledger`, `area:ingestion`, `priority:p1-high`, `status:in-review`
+- Project: Status `In Review`, Area `Ledger`
+
+If the live project **Status** field lacks `In Review` / `Blocked`, the script maps `In Review` → `In Progress` and logs a warning; re-run `Apply-Project.ps1` to align options with `profiles/Janus.ps1`.
+
+Run from **PowerShell 7** (`pwsh`), not Windows PowerShell 5.1. Label/milestone conventions: Project store `docs/github-pr-metadata.md` (Cursor Context).
+
 ## Related
 
+- `solutionItem/scripts/github/Set-PullRequestMetadata.ps1` — per-PR milestone, labels, project fields
 - `solutionItem/scripts/github/Apply-BranchProtection.ps1` — legacy development/stage protection
 - Deployment paths: `solutionItem/deployment/{development,stage,production}/`
