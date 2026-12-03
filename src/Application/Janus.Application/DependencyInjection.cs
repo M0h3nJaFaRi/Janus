@@ -23,6 +23,7 @@ public static class DependencyInjection
         services.AddCommonApplication(typeof(AssemblyMarker).Assembly);
 
         services.AddScoped<LedgerImportRowParser>();
+        services.AddScoped<Reporting.LedgerFullExportComposer>();
 
         services.RemoveAll<IAuthorizationService>();
         services.RemoveAll<IPermissionProvider>();

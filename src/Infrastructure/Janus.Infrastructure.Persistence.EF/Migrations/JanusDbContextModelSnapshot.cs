@@ -744,6 +744,9 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.HasIndex("LedgerId", "OccurredOn")
                         .HasDatabaseName("ix_ledger_transaction_ledger_id_occurred_on");
 
+                    b.HasIndex("LedgerId", "Kind", "OccurredOn")
+                        .HasDatabaseName("ix_ledger_transaction_ledger_id_kind_occurred_on");
+
                     b.ToTable("ledger_transaction", (string)null);
                 });
 
@@ -830,6 +833,9 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
 
                     b.HasIndex("LedgerTransactionId")
                         .HasDatabaseName("ix_ledger_transaction_category_split_transaction_id");
+
+                    b.HasIndex("LedgerId", "CategoryId")
+                        .HasDatabaseName("ix_ledger_transaction_category_split_ledger_id_category_id");
 
                     b.ToTable("ledger_transaction_category_split", (string)null);
                 });

@@ -81,6 +81,12 @@ $Presets = @{
         ProjectArea   = 'Ledger'
         ProjectStatus = 'In Review'
     }
+    'M1-B3' = @{
+        Milestone     = 'M2 — Core Ledger'
+        Labels        = @('type:feat', 'area:ledger', 'area:reporting', 'area: database', 'area: application', 'area: api', 'host: api', 'host: scheduler', 'priority:p1-high', 'status:in-review')
+        ProjectArea   = 'Reporting'
+        ProjectStatus = 'In Review'
+    }
 }
 
 if ($PSCmdlet.ParameterSetName -eq 'Preset') {
