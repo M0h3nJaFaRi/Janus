@@ -1,6 +1,6 @@
 # M2 — Budgeting & planning (specification)
 
-> **Status:** In progress (batch **B5**: M2-T5/T6 LED-12 credit/BNPL + PLT-03 month lock; **B4** merged).  
+> **Status:** In progress (batch **B6**: M2-T7/T8 RPT-03 period comparison + concurrent posting under month lock; **B5** merged).  
 > **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M2-budgeting.md`](../../prompts/M2-budgeting.md), [ADR 0009](../adr/0009-budget-allocation-and-rollover.md).
 
 ## 1. Purpose
@@ -13,8 +13,8 @@ M2 adds periodic budgets, envelopes, goals, recurring materialization, credit-ca
 | **B2** (this PR) | M2-T3 (part 1) | BUD-02, BUD-01, BUD-03 (data) | Envelope CRUD + period funding; category progress query |
 | **B3** (this PR) | M2-T3 (part 2) | BUD-04..09 | Goals, emergency fund, round-up, sinking, templates, priority allocation |
 | **B4** (merged) | M2-T4 | LED-10 | Recurring + scheduler job |
-| **B5** (this PR) | M2-T5, M2-T6 | LED-12, PLT-03 | Credit/BNPL, month lock |
-| B6 | M2-T7, M2-T8 | RPT-03 | Period comparison; concurrent posting tests |
+| **B5** (merged) | M2-T5, M2-T6 | LED-12, PLT-03 | Credit/BNPL, month lock |
+| **B6** (this PR) | M2-T7, M2-T8 | RPT-03 | Period comparison; concurrent posting tests |
 
 **GitHub milestone:** M4 — Budgeting & Planning. **Epic:** Part of #6.
 
@@ -77,9 +77,11 @@ Budgeting does not write journal entries; activity remains on `ledger_transactio
 - APIs: `/api/v1/ledgers/{ledgerId}/credit/...` (profiles, purchases, fees, payments); `/api/v1/ledgers/{ledgerId}/budget/periods/{periodId}/lock|unlock`.
 - Month lock enforced on income/expense/transfer, import commit, recurring materialization, and credit posting handlers.
 
-### Out of scope (later batches)
+### B6 scope (period comparison + concurrency)
 
-Period comparison UI (RPT-03).
+- RPT-03: `GET /api/v1/ledgers/{ledgerId}/reports/period-comparison?periodIds=...` compares income, expense, net, and effective planned budget across 2–24 budget periods; first period id is the baseline; deltas returned for other periods.
+- Read model: `IBudgetPeriodComparisonReadModel` (EF) aggregates category allocations per period.
+- M2-T8: MySQL integration tests for concurrent month-lock posting checks, parallel unlocked postings, and concurrent lock transitions (single locked row).
 
 ### B2 scope (envelope + progress)
 
