@@ -3,7 +3,9 @@ using Common.Application.Authorization.Contracts;
 using Common.Application.Cqrs.Abstractions.Queries.Handler;
 using Common.Domain.Exceptions.Adapters;
 using Janus.Application.Contracts.Ledgers;
-using Janus.Application.Contracts.Ledgers.Queries;
+using Janus.Application.Contracts.Ledgers.GetLedger;
+using Janus.Application.Contracts.Ledgers.ListLedgerMembers;
+using Janus.Application.Contracts.Ledgers.ListLedgers;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Repository;
 
 namespace Janus.Application.Ledgers.Queries;

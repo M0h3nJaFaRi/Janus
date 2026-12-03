@@ -2,7 +2,7 @@ using Common.Application.Authorization.Abstraction;
 using Common.Application.Authorization.Contracts;
 using Common.Application.Cqrs.Abstractions.Commands.Handler;
 using Janus.Application.Contracts.Ledgers;
-using Janus.Application.Contracts.Ledgers.Commands;
+using Janus.Application.Contracts.Ledgers.CreateLedger;
 using Janus.Application.Contracts.Persistence;
 using Janus.Domain.Models.Core.Aggregate.Ledgers;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Enums;

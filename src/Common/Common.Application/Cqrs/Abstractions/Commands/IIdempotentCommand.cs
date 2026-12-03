@@ -6,7 +6,7 @@ namespace Common.Application.Cqrs.Abstractions.Commands;
 public interface IIdempotentCommand<TResponse> : ICommand<TResponse>
 {
     /// <summary>
-    /// Client-supplied key uniquely identifying this command attempt.
+    /// Client-supplied identifier uniquely identifying this command attempt.
     /// </summary>
-    string IdempotencyKey { get; }
+    Guid IdempotencyId { get; }
 }

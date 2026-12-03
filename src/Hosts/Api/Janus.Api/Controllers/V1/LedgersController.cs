@@ -2,10 +2,16 @@ using Common.Application.Cqrs.Abstractions.Commands.Bus;
 using Common.Application.Cqrs.Abstractions.Queries.Bus;
 using Common.Presentation.Api.Attributes;
 using Common.Presentation.Api.VersionController.V1;
+using Janus.Api.Contracts.Ledgers;
 using Janus.Api.Extensions;
-using Janus.Application.Contracts.Ledgers;
-using Janus.Application.Contracts.Ledgers.Commands;
-using Janus.Application.Contracts.Ledgers.Queries;
+using Janus.Application.Contracts.Ledgers.AddLedgerMember;
+using Janus.Application.Contracts.Ledgers.ChangeLedgerMemberRole;
+using Janus.Application.Contracts.Ledgers.CreateLedger;
+using Janus.Application.Contracts.Ledgers.GetLedger;
+using Janus.Application.Contracts.Ledgers.ListLedgerMembers;
+using Janus.Application.Contracts.Ledgers.ListLedgers;
+using Janus.Application.Contracts.Ledgers.RemoveLedgerMember;
+using Janus.Application.Contracts.Ledgers.UpdateLedger;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Janus.Api.Controllers.V1;
@@ -26,9 +32,9 @@ public sealed class LedgersController(ICommandBus commands, IQueryBus queries) :
     [HttpPost]
     public async Task<IActionResult> CreateAsync([FromBody] CreateLedgerRequest body, CancellationToken cancellationToken)
     {
-        var key = HttpContext.RequireIdempotencyKey();
+        var idempotencyId = HttpContext.RequireIdempotencyId();
         var result = await commands.SendAsync(
-            new CreateLedgerCommand(body.Name, body.BaseCurrencyCode, key),
+            new CreateLedgerCommand(body.Name, body.BaseCurrencyCode, idempotencyId),
             cancellationToken).ConfigureAwait(false);
         return CreatedAtAction(nameof(GetAsync), new { ledgerId = result.Id, version = "1.0" }, result);
     }
@@ -46,9 +52,9 @@ public sealed class LedgersController(ICommandBus commands, IQueryBus queries) :
         [FromBody] UpdateLedgerRequest body,
         CancellationToken cancellationToken)
     {
-        var key = HttpContext.RequireIdempotencyKey();
+        var idempotencyId = HttpContext.RequireIdempotencyId();
         var result = await commands.SendAsync(
-            new UpdateLedgerCommand(ledgerId, body.Name, body.BaseCurrencyCode, key),
+            new UpdateLedgerCommand(ledgerId, body.Name, body.BaseCurrencyCode, idempotencyId),
             cancellationToken).ConfigureAwait(false);
         return OkResponse(result);
     }
@@ -66,9 +72,9 @@ public sealed class LedgersController(ICommandBus commands, IQueryBus queries) :
         [FromBody] AddLedgerMemberRequest body,
         CancellationToken cancellationToken)
     {
-        var key = HttpContext.RequireIdempotencyKey();
+        var idempotencyId = HttpContext.RequireIdempotencyId();
         var result = await commands.SendAsync(
-            new AddLedgerMemberCommand(ledgerId, body.UserId, body.Role, key),
+            new AddLedgerMemberCommand(ledgerId, body.UserId, body.Role, idempotencyId),
             cancellationToken).ConfigureAwait(false);
         return CreatedResponse(result);
     }
@@ -80,9 +86,9 @@ public sealed class LedgersController(ICommandBus commands, IQueryBus queries) :
         [FromBody] ChangeLedgerMemberRoleRequest body,
         CancellationToken cancellationToken)
     {
-        var key = HttpContext.RequireIdempotencyKey();
+        var idempotencyId = HttpContext.RequireIdempotencyId();
         var result = await commands.SendAsync(
-            new ChangeLedgerMemberRoleCommand(ledgerId, memberId, body.Role, key),
+            new ChangeLedgerMemberRoleCommand(ledgerId, memberId, body.Role, idempotencyId),
             cancellationToken).ConfigureAwait(false);
         return OkResponse(result);
     }
@@ -93,8 +99,8 @@ public sealed class LedgersController(ICommandBus commands, IQueryBus queries) :
         [FromRoute] Guid memberId,
         CancellationToken cancellationToken)
     {
-        var key = HttpContext.RequireIdempotencyKey();
-        await commands.SendAsync(new RemoveLedgerMemberCommand(ledgerId, memberId, key), cancellationToken).ConfigureAwait(false);
+        var idempotencyId = HttpContext.RequireIdempotencyId();
+        await commands.SendAsync(new RemoveLedgerMemberCommand(ledgerId, memberId, idempotencyId), cancellationToken).ConfigureAwait(false);
         return NoContentResponse();
     }
 }

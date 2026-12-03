@@ -23,8 +23,11 @@ internal sealed class IdempotencyBehavior<TRequest, TResponse>(IIdempotencyStore
         if (request is not IIdempotentCommand<TResponse> idempotent)
             return await next().ConfigureAwait(false);
 
-        var key = idempotent.IdempotencyKey;
-        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        var id = idempotent.IdempotencyId;
+        if (id == Guid.Empty)
+            throw new ArgumentException("IdempotencyId must not be empty.", nameof(idempotent));
+
+        var key = id.ToString("D");
 
         var (found, cached) = await store.TryGetAsync<TResponse>(key, cancellationToken).ConfigureAwait(false);
 

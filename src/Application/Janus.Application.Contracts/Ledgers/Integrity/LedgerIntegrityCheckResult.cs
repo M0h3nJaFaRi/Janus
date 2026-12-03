@@ -1,4 +1,4 @@
-namespace Janus.Application.Contracts.Ledger.Integrity;
+namespace Janus.Application.Contracts.Ledgers.Integrity;
 
 /// <summary>
 /// Outcome of a ledger integrity verification run.
@@ -10,12 +10,3 @@ public sealed record LedgerIntegrityCheckResult(
     int PostedEntryCount,
     int ViolationCount,
     IReadOnlyList<LedgerIntegrityViolation> Violations);
-
-/// <summary>
-/// One posted entry that fails double-entry balance rules.
-/// </summary>
-public sealed record LedgerIntegrityViolation(
-    Guid LedgerId,
-    Guid JournalEntryId,
-    string ViolationCode,
-    string Message);

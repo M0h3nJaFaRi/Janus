@@ -1,7 +1,7 @@
 using Common.Application.Authorization.Abstraction;
 using Common.Application.Cqrs.Abstractions.Queries;
 
-namespace Janus.Application.Contracts.Ledger.Integrity;
+namespace Janus.Application.Contracts.Ledgers.Integrity;
 
 /// <summary>
 /// Scans all posted journal entries and reports balance violations (M0-T7).
