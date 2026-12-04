@@ -1,7 +1,9 @@
+using Janus.Application.Contracts.Obligations;
+
 namespace Janus.Application.Contracts.Obligations.CreatePromissoryNote;
 
 public sealed record CreatePromissoryNoteRequest(
-    byte Direction,
+    ObligationDirectionApi Direction,
     string Title,
     ulong ObligationAccountId,
     string CurrencyCode,

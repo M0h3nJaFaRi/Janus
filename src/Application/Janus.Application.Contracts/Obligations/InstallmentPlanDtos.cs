@@ -5,7 +5,7 @@ public sealed record InstallmentPlanInstallmentDto(
     int SequenceNumber,
     DateOnly DueOn,
     decimal Amount,
-    byte Status,
+    InstallmentStatusApi Status,
     DateOnly? PaidOn,
     Guid? JournalEntryId,
     Guid? LedgerTransactionId);
@@ -13,7 +13,7 @@ public sealed record InstallmentPlanInstallmentDto(
 public sealed record InstallmentPlanDto(
     Guid ObligationId,
     Guid LedgerId,
-    byte Direction,
+    ObligationDirectionApi Direction,
     string Title,
     string? Memo,
     ulong ObligationAccountId,
@@ -25,6 +25,6 @@ public sealed record PayInstallmentResultDto(
     Guid InstallmentId,
     Guid LedgerTransactionId,
     Guid JournalEntryId,
-    byte Status,
+    InstallmentStatusApi Status,
     decimal Amount,
     string CurrencyCode);

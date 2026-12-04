@@ -46,7 +46,7 @@ internal sealed class CreateInstallmentPlanCommandHandler(
         _ = await ledgers.GetByIdAsync(request.LedgerId, cancellationToken).ConfigureAwait(false)
             ?? throw new NotFoundException("Ledger", request.LedgerId);
 
-        var direction = (ObligationDirection)request.Direction;
+        var direction = request.Direction.ToDomain();
         var obligationAccount = await accounts.GetByIdAsync(request.LedgerId, request.ObligationAccountId, cancellationToken).ConfigureAwait(false)
             ?? throw new NotFoundException("Account", request.ObligationAccountId);
 
@@ -251,7 +251,7 @@ internal sealed class PayInstallmentCommandHandler(
             updated.Id,
             facade.Id,
             journalId,
-            (byte)updated.Status,
+            updated.Status.ToApi(),
             installment.Amount,
             plan.CurrencyCode);
     }

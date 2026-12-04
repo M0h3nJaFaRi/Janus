@@ -5,8 +5,8 @@ public sealed record PromissoryNoteDetailsDto(
     decimal Amount,
     string CounterpartyName,
     string? SerialNumber,
-    byte? PayableStatus,
-    byte? ReceivableStatus,
+    PayablePromissoryNoteStatusApi? PayableStatus,
+    ReceivablePromissoryNoteStatusApi? ReceivableStatus,
     DateOnly? SettledOn,
     Guid? JournalEntryId,
     Guid? LedgerTransactionId);
@@ -14,13 +14,16 @@ public sealed record PromissoryNoteDetailsDto(
 public sealed record PromissoryNoteDto(
     Guid ObligationId,
     Guid LedgerId,
-    byte Direction,
+    ObligationDirectionApi Direction,
     string Title,
     string? Memo,
     ulong ObligationAccountId,
     string CurrencyCode,
     PromissoryNoteDetailsDto Note);
 
+/// <summary>
+/// Status is payable or receivable promissory-note enum depending on obligation direction.
+/// </summary>
 public sealed record SettlePromissoryNoteResultDto(
     Guid ObligationId,
     Guid LedgerTransactionId,

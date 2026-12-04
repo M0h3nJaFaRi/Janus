@@ -8,8 +8,8 @@ public sealed record ChequeDetailsDto(
     string? ChequeNumber,
     Guid? ChequeBookId,
     Guid? ChequeLeafId,
-    byte? IssuedStatus,
-    byte? ReceivedStatus,
+    IssuedChequeStatusApi? IssuedStatus,
+    ReceivedChequeStatusApi? ReceivedStatus,
     DateOnly? ClearedOn,
     Guid? JournalEntryId,
     Guid? LedgerTransactionId);
@@ -32,6 +32,9 @@ public sealed record ReceivedChequeDto(
     string CurrencyCode,
     ChequeDetailsDto Cheque);
 
+/// <summary>
+/// Status is <see cref="IssuedChequeStatusApi"/> or <see cref="ReceivedChequeStatusApi"/> depending on obligation kind.
+/// </summary>
 public sealed record ClearChequeResultDto(
     Guid ObligationId,
     Guid LedgerTransactionId,

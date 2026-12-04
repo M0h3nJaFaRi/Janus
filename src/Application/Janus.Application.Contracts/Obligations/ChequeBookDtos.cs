@@ -4,7 +4,7 @@ public sealed record ChequeLeafDto(
     Guid ChequeLeafId,
     int SequenceNumber,
     string SerialNumber,
-    byte Status,
+    ChequeLeafStatusApi Status,
     Guid? IssuedChequeObligationId);
 
 public sealed record ChequeBookDto(

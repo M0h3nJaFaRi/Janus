@@ -3,6 +3,7 @@ using Common.Application.Cqrs.Abstractions.Queries.Bus;
 using Common.Presentation.Api.Attributes;
 using Common.Presentation.Api.VersionController.V1;
 using Janus.Api.Extensions;
+using Janus.Api.OpenApi;
 using Janus.Application.Contracts.Obligations.CreatePromissoryNote;
 using Janus.Application.Contracts.Obligations.PromissoryNotes;
 using Microsoft.AspNetCore.Mvc;
@@ -10,6 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Janus.Api.Controllers.V1;
 
 [ApiRoute("ledgers/{ledgerId:guid}/obligations/promissory-notes")]
+[Tags(ObligationsApiTags.Obligations)]
 public sealed class LedgerPromissoryNoteObligationsController(ICommandBus commands, IQueryBus queries) : ControllerV1
 {
     [HttpPost]
