@@ -23,6 +23,8 @@ using Janus.Domain.Models.Core.Aggregate.LedgerRecurringRules;
 using Janus.Domain.Models.Core.Aggregate.LedgerTransactions;
 using Janus.Domain.Models.Core.Aggregate.Ledgers;
 using Janus.Domain.Models.Core.Aggregate.Tags;
+using Janus.Domain.Models.Core.Aggregate.ExchangeRates;
+using Janus.Domain.Models.Core.Aggregate.MarketQuotes;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Entities;
 using Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities;
 using Janus.Domain.Models.Core.Aggregate.Users;
@@ -120,6 +122,12 @@ public sealed class JanusDbContext : BaseDbContext
     public DbSet<ObligationReminderTrigger> ObligationReminderTriggers => Set<ObligationReminderTrigger>();
 
     public DbSet<NotificationOutboxMessage> NotificationOutboxMessages => Set<NotificationOutboxMessage>();
+
+    public DbSet<ExchangeRate> ExchangeRates => Set<ExchangeRate>();
+
+    public DbSet<CommodityQuote> CommodityQuotes => Set<CommodityQuote>();
+
+    public DbSet<InflationIndexPoint> InflationIndexPoints => Set<InflationIndexPoint>();
 
     /// <inheritdoc />
     protected override Assembly ConfigurationsAssembly => typeof(JanusDbContext).Assembly;

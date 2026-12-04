@@ -2489,6 +2489,107 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.ToTable("cheque_leaf", (string)null);
                 });
 
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.ExchangeRates.ExchangeRate", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<string>("BaseCurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("base_currency_code")
+                        .HasColumnOrder(3)
+                        .HasComment("1 base = rate quote.");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(8)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(9)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(12)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(13)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<DateTimeOffset>("EffectiveAtUtc")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("effective_at")
+                        .HasColumnOrder(6)
+                        .HasComment("UTC instant from which this rate applies (inclusive).");
+
+                    b.Property<byte[]>("LedgerId")
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(2)
+                        .HasComment("Optional ledger override; null is platform-wide.");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(10)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(11)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<string>("QuoteCurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("quote_currency_code")
+                        .HasColumnOrder(4)
+                        .HasComment("Quote currency.");
+
+                    b.Property<decimal>("Rate")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("rate")
+                        .HasColumnOrder(5)
+                        .HasComment("Units of quote per one unit of base.");
+
+                    b.Property<byte>("Source")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("source")
+                        .HasColumnOrder(7)
+                        .HasComment("Rate source (ref: ExchangeRateSource).");
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(14)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_exchange_rate");
+
+                    b.HasIndex("LedgerId", "BaseCurrencyCode", "QuoteCurrencyCode", "EffectiveAtUtc")
+                        .HasDatabaseName("ix_exchange_rate_lookup");
+
+                    b.ToTable("exchange_rate", (string)null);
+                });
+
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Ingestion.ImportProfile", b =>
                 {
                     b.Property<byte[]>("Id")
@@ -3714,6 +3815,182 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .HasName("pk_ledger");
 
                     b.ToTable("ledger", (string)null);
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.MarketQuotes.CommodityQuote", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(8)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(9)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(12)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(13)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<DateOnly>("EffectiveOn")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_on")
+                        .HasColumnOrder(6);
+
+                    b.Property<byte>("Kind")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("kind")
+                        .HasColumnOrder(3);
+
+                    b.Property<byte[]>("LedgerId")
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(2)
+                        .HasComment("Optional ledger override; null is platform-wide.");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(10)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(11)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<decimal>("PricePerGramInQuoteCurrency")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("price_per_gram")
+                        .HasColumnOrder(5);
+
+                    b.Property<string>("QuoteCurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("quote_currency_code")
+                        .HasColumnOrder(4);
+
+                    b.Property<byte>("Source")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("source")
+                        .HasColumnOrder(7);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(14)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_commodity_quote");
+
+                    b.HasIndex("LedgerId", "Kind", "EffectiveOn")
+                        .HasDatabaseName("ix_commodity_quote_lookup");
+
+                    b.ToTable("commodity_quote", (string)null);
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.MarketQuotes.InflationIndexPoint", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(6)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(7)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(10)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(11)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<DateOnly>("EffectiveOn")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_on")
+                        .HasColumnOrder(3);
+
+                    b.Property<decimal>("IndexValue")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("index_value")
+                        .HasColumnOrder(4);
+
+                    b.Property<byte[]>("LedgerId")
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(2)
+                        .HasComment("Optional ledger scope; null is platform series.");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(8)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(9)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<byte>("Source")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("source")
+                        .HasColumnOrder(5);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(12)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_inflation_index_point");
+
+                    b.HasIndex("LedgerId", "EffectiveOn")
+                        .HasDatabaseName("ix_inflation_index_point_lookup");
+
+                    b.ToTable("inflation_index_point", (string)null);
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.ObligationReminders.Entities.ObligationReminderStage", b =>

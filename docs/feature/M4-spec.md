@@ -1,6 +1,6 @@
 # M4 — Assets & net worth (specification)
 
-> **Status:** In progress (batch **B3**: M4-T4 delivered; B1–B2 merged).  
+> **Status:** In progress (batch **B4**: M4-T5 delivered; B1–B3 merged).  
 > **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M4-assets-networth.md`](../../prompts/M4-assets-networth.md), [ADR 0012](../adr/0012-asset-lot-fifo-accounting.md), [ADR 0013](../adr/0013-asset-valuation-and-as-of.md).
 
 ## 1. Purpose
@@ -11,8 +11,8 @@ M4 records assets with purchase cost, manual valuations, FIFO portfolios, deprec
 |-------|-------|----------------------|-------------|
 | **B1** | M4-T1, M4-T2 | AST-01..03 | ADR 0012–0013; asset register + lots + append-only valuations; unrealized P&amp;L foundation |
 | **B2** | M4-T3 | AST-04 | `asset_disposal`, FIFO allocator, dispose API, golden vectors |
-| **B3** (this PR) | M4-T4 | AST-05, AST-06 | Depreciation schedules; deposit interest accrual job |
-| **B4** | M4-T5 | AST-07, AST-08 | Net worth + multi-basis conversion |
+| **B3** | M4-T4 | AST-05, AST-06 | Depreciation schedules; deposit interest accrual job |
+| **B4** (this PR) | M4-T5 | AST-07, AST-08 | Net worth + multi-basis (IRR / USD / gold gram) + inflation |
 | **B5** | M4-T6 | AST-09 | Gold/coin attributes |
 | **B6** | M4-T7 | LED-11 | On/off-budget asset accounts |
 | **B7** | M4-T8 | RPT-04..07, RPT-09 | Balance sheet, P&amp;L, net-worth trend, tax, As-of reports |
@@ -42,26 +42,37 @@ M4 records assets with purchase cost, manual valuations, FIFO portfolios, deprec
 ## 5. Depreciation (B3, AST-05)
 
 - **`asset_depreciation_schedule`** + **`asset_depreciation_period`**: one schedule per non-deposit asset; periods end on calendar month-ends from `start_on`.
-- Methods: **straight-line** (equal monthly charge; last period absorbs rounding to `salvage_value`) and **declining balance** (`multiplier / life_months` per period, floored at salvage).
-- **`DepreciationScheduleGenerator`**: pure, deterministic regeneration of period rows.
-- API: `PUT /api/v1/ledgers/{ledgerId}/assets/{assetId}/depreciation-schedule` (idempotent) replaces the schedule.
+- Methods: **straight-line** and **declining balance** (`DepreciationScheduleGenerator`).
+- API: `PUT /api/v1/ledgers/{ledgerId}/assets/{assetId}/depreciation-schedule` (idempotent).
 
 ## 6. Deposit interest (B3, AST-06)
 
-- **`asset_deposit_interest_plan`**: nominal annual rate, accrual day (1–28), income account, `accrues_from`, active flag (deposit assets only).
-- **`asset_deposit_interest_accrual`**: deterministic id (`asset_id` + `period_end_on`); ACT/365 interest from remaining lot cost basis.
-- **`DepositInterestAccrualJob`**: daily UTC scheduler with Redis lock; posts income journal entries idempotently.
+- **`asset_deposit_interest_plan`** + **`asset_deposit_interest_accrual`**; **`DepositInterestAccrualJob`** (idempotent).
 - API: `PUT /api/v1/ledgers/{ledgerId}/assets/{assetId}/deposit-interest-plan` (idempotent).
 
-## 7. Scope in this PR (B3)
+## 7. Net worth (B4, AST-07)
+
+- **Definition:** functional-currency net worth = sum posted **`AccountType.Asset`** balances minus liabilities encoded as **`AccountType.Liability`** signed journal totals through `as_of` (`occurred_on` on posted entries).
+- **`NetWorthReadModel`**: groups journal lines by account type; uses `functional_amount ?? signed_amount`.
+- **`NetWorthLedgerTotals`**: pure aggregation for API/reporting.
+- API: `GET /api/v1/ledgers/{ledgerId}/net-worth?asOf=&inflationBaseOn=`.
+
+## 8. Multi-basis and inflation (B4, AST-08)
+
+- **`exchange_rate`**: persists `ExchangeRate` (ADR 0008); UTC `effective_at` with `ExchangeRateSelection` carry-forward (last rate on or before end of civil `as_of` day).
+- **`commodity_quote`**: gold gram price in quote currency (default IRR); civil `effective_on` with **`DatedQuoteSelection`** carry-forward; optional ledger override.
+- **`inflation_index_point`**: manual/CPI index by civil date; real functional net worth = nominal × `indexBase / indexAsOf` (`InflationRealValueCalculator`); default base date = earliest index in series unless `inflationBaseOn` is supplied.
+- **`MultiBasisNetWorthConverter`**: expresses functional net worth in **IRR**, **USD**, and **gold grams** (via IRR cross-rate + gram price).
+- Unit tests: dated carry-forward, FX orientation, ledger gold override, inflation ratio.
+
+## 9. Scope in this PR (B4)
 
 ### In scope
 
-- Domain services and schedule/accrual entities above.
-- EF migration `M4_AssetDepreciationDepositInterest`.
-- Application commands + asset API endpoints; scheduler job registration.
-- Golden unit tests for depreciation math, interest math, and accrual id keys.
+- EF migration `M4_NetWorthMultiBasis` (`exchange_rate`, `commodity_quote`, `inflation_index_point`).
+- Domain services above; read model + query handler; net-worth API.
+- Repositories for rates/quotes/index rows (append via persistence layer; public quote CRUD deferred to ACL/M5).
 
 ### Out of scope (later batches)
 
-- Depreciation journal posting, rate tables, net-worth reports, gold/coin attributes, full OpenAPI sweep.
+- Balance-sheet / trend report packaging (B7), gold coin attributes (B5), depreciation posting, spreadsheet golden parity (B8).

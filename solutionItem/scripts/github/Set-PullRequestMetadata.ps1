@@ -204,6 +204,12 @@ $Presets = @{
         ProjectArea   = 'Assets'
         ProjectStatus = 'In Review'
     }
+    'M4-B4' = @{
+        Milestone     = 'M5 — Assets & Projects'
+        Labels        = @('type:feat', 'type:docs', 'area:assets', 'area:ledger', 'area:reporting', 'area: database', 'area: domain', 'area: application', 'area: api', 'host: api', 'type:test', 'priority:p2-medium', 'status:in-review')
+        ProjectArea   = 'Assets'
+        ProjectStatus = 'In Review'
+    }
 }
 
 if ($PSCmdlet.ParameterSetName -eq 'Preset') {
