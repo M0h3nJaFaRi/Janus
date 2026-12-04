@@ -9,5 +9,17 @@ public interface IObligationRepository
 
     Task<IReadOnlyList<Obligation>> ListInstallmentPlansAsync(Guid ledgerId, CancellationToken cancellationToken = default);
 
+    Task<Obligation?> GetIssuedChequeByIdAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default);
+
+    Task<Obligation?> GetIssuedChequeByIdForUpdateAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Obligation>> ListIssuedChequesAsync(Guid ledgerId, CancellationToken cancellationToken = default);
+
+    Task<Obligation?> GetReceivedChequeByIdAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default);
+
+    Task<Obligation?> GetReceivedChequeByIdForUpdateAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Obligation>> ListReceivedChequesAsync(Guid ledgerId, CancellationToken cancellationToken = default);
+
     Task AddAsync(Obligation obligation, CancellationToken cancellationToken = default);
 }
