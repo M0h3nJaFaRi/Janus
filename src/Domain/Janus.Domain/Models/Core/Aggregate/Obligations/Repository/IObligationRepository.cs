@@ -52,4 +52,7 @@ public interface IObligationRepository
     Task<IReadOnlyList<Obligation>> ListInsurancePoliciesAsync(Guid ledgerId, CancellationToken cancellationToken = default);
 
     Task AddAsync(Obligation obligation, CancellationToken cancellationToken = default);
+
+    /// <summary>Loads an obligation with all specialization navigations for reminder refresh.</summary>
+    Task<Obligation?> GetByIdForReminderRefreshAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default);
 }

@@ -31,6 +31,7 @@ public static class DependencyInjection
         services.AddSingleton<ISpreadsheetTabularReader, SpreadsheetTabularReader>();
         services.AddSingleton<IPlatformCurrencyCatalog, PlatformCurrencyCatalog>();
         services.AddSingleton<IPlatformMoneyFormatter, PlatformMoneyFormatter>();
+        services.AddSingleton<INotificationChannelSender, LoggingNotificationChannelSender>();
 
         services.AddOptions<LedgerBackupOptions>()
             .Bind(configuration.GetSection(LedgerBackupOptions.SectionName));

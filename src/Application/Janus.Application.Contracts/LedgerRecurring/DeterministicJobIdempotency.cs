@@ -17,4 +17,27 @@ public static class DeterministicJobIdempotency
         guidBytes[8] = (byte)((guidBytes[8] & 0x3F) | 0x80);
         return new Guid(guidBytes);
     }
+
+    /// <summary>One due-reminder processing slice per UTC minute bucket.</summary>
+    public static Guid ForDueReminderProcessing(DateTimeOffset asOfUtc) =>
+        HashGuid($"obligation-reminder-due:{asOfUtc.UtcDateTime:yyyy-MM-ddTHH:mm}");
+
+    /// <summary>One outbox dispatch slice per UTC minute bucket.</summary>
+    public static Guid ForNotificationOutboxDispatch(DateTimeOffset asOfUtc) =>
+        HashGuid($"notification-outbox-dispatch:{asOfUtc.UtcDateTime:yyyy-MM-ddTHH:mm}");
+
+    /// <summary>One full reminder refresh sweep per UTC civil day.</summary>
+    public static Guid ForReminderRefreshSweep(DateOnly asOfDate) =>
+        HashGuid($"obligation-reminder-refresh:{asOfDate:yyyy-MM-dd}");
+
+    private static Guid HashGuid(string payload)
+    {
+        var bytes = Encoding.UTF8.GetBytes(payload);
+        Span<byte> hash = stackalloc byte[32];
+        SHA256.TryHashData(bytes, hash, out _);
+        var guidBytes = hash[..16].ToArray();
+        guidBytes[6] = (byte)((guidBytes[6] & 0x0F) | 0x50);
+        guidBytes[8] = (byte)((guidBytes[8] & 0x3F) | 0x80);
+        return new Guid(guidBytes);
+    }
 }

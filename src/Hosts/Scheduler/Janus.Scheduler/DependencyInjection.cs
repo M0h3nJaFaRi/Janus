@@ -23,6 +23,10 @@ public static class DependencyInjection
             ?? new LedgerEncryptedBackupJobOptions();
         var recurringOptions = configuration.GetSection(RecurringMaterializationJobOptions.SectionName).Get<RecurringMaterializationJobOptions>()
             ?? new RecurringMaterializationJobOptions();
+        var obligationReminderOptions = configuration.GetSection(ObligationReminderJobOptions.SectionName).Get<ObligationReminderJobOptions>()
+            ?? new ObligationReminderJobOptions();
+        var notificationOutboxOptions = configuration.GetSection(NotificationOutboxJobOptions.SectionName).Get<NotificationOutboxJobOptions>()
+            ?? new NotificationOutboxJobOptions();
 
         var quartzOptions = configuration.GetSection(QuartzSchedulerOptions.SectionName).Get<QuartzSchedulerOptions>()
             ?? new QuartzSchedulerOptions();
@@ -33,6 +37,10 @@ public static class DependencyInjection
             .Bind(configuration.GetSection(LedgerEncryptedBackupJobOptions.SectionName));
         services.AddOptions<RecurringMaterializationJobOptions>()
             .Bind(configuration.GetSection(RecurringMaterializationJobOptions.SectionName));
+        services.AddOptions<ObligationReminderJobOptions>()
+            .Bind(configuration.GetSection(ObligationReminderJobOptions.SectionName));
+        services.AddOptions<NotificationOutboxJobOptions>()
+            .Bind(configuration.GetSection(NotificationOutboxJobOptions.SectionName));
 
         services.AddQuartz(q =>
         {
@@ -93,6 +101,34 @@ public static class DependencyInjection
                     .ForJob(RecurringMaterializationJob.JobIdentity)
                     .WithIdentity(RecurringMaterializationJob.TriggerIdentity)
                     .WithCronSchedule(recurringOptions.CronUtc, x => x.InTimeZone(TimeZoneInfo.Utc)));
+            }
+
+            if (obligationReminderOptions.Enabled)
+            {
+                q.AddJob<ObligationReminderDispatchJob>(opts => opts
+                    .WithIdentity(ObligationReminderDispatchJob.JobIdentity)
+                    .UsingJobData("lockSeconds", obligationReminderOptions.LockSeconds)
+                    .UsingJobData("batchSize", obligationReminderOptions.BatchSize)
+                    .StoreDurably());
+
+                q.AddTrigger(opts => opts
+                    .ForJob(ObligationReminderDispatchJob.JobIdentity)
+                    .WithIdentity(ObligationReminderDispatchJob.TriggerIdentity)
+                    .WithCronSchedule(obligationReminderOptions.CronUtc, x => x.InTimeZone(TimeZoneInfo.Utc)));
+            }
+
+            if (notificationOutboxOptions.Enabled)
+            {
+                q.AddJob<NotificationOutboxDispatcherJob>(opts => opts
+                    .WithIdentity(NotificationOutboxDispatcherJob.JobIdentity)
+                    .UsingJobData("lockSeconds", notificationOutboxOptions.LockSeconds)
+                    .UsingJobData("batchSize", notificationOutboxOptions.BatchSize)
+                    .StoreDurably());
+
+                q.AddTrigger(opts => opts
+                    .ForJob(NotificationOutboxDispatcherJob.JobIdentity)
+                    .WithIdentity(NotificationOutboxDispatcherJob.TriggerIdentity)
+                    .WithCronSchedule(notificationOutboxOptions.CronUtc, x => x.InTimeZone(TimeZoneInfo.Utc)));
             }
         });
 
