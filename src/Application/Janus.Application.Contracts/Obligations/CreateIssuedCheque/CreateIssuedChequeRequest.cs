@@ -9,4 +9,6 @@ public sealed record CreateIssuedChequeRequest(
     string? SayadId,
     string? BankName,
     string? ChequeNumber,
+    Guid? ChequeBookId,
+    Guid? ChequeLeafId,
     string? Memo);

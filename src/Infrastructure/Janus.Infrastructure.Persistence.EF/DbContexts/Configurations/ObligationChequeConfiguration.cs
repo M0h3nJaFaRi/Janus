@@ -58,6 +58,22 @@ internal sealed class ObligationChequeConfiguration : JanusConfiguration<Obligat
             .HasMaxLength(32)
             .HasColumnType("varchar(32)");
 
+        builder.Property(x => x.ChequeBookId)
+            .HasColumnName("cheque_book_id")
+            .HasColumnOrder(order.Next())
+            .HasColumnType("BINARY(16)")
+            .HasConversion(
+                g => g.HasValue ? g.Value.ToByteArray() : null,
+                b => b == null ? null : new Guid(b));
+
+        builder.Property(x => x.ChequeLeafId)
+            .HasColumnName("cheque_leaf_id")
+            .HasColumnOrder(order.Next())
+            .HasColumnType("BINARY(16)")
+            .HasConversion(
+                g => g.HasValue ? g.Value.ToByteArray() : null,
+                b => b == null ? null : new Guid(b));
+
         builder.Property(x => x.IssuedStatus)
             .HasColumnName("issued_status")
             .HasColumnOrder(order.Next())

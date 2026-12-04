@@ -61,6 +61,8 @@ internal static class ObligationMapping
             cheque.SayadId,
             cheque.BankName,
             cheque.ChequeNumber,
+            cheque.ChequeBookId,
+            cheque.ChequeLeafId,
             cheque.IssuedStatus is null ? null : (byte)cheque.IssuedStatus,
             cheque.ReceivedStatus is null ? null : (byte)cheque.ReceivedStatus,
             cheque.ClearedOn,

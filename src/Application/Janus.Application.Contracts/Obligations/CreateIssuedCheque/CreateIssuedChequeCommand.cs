@@ -13,5 +13,7 @@ public sealed record CreateIssuedChequeCommand(
     string? SayadId,
     string? BankName,
     string? ChequeNumber,
+    Guid? ChequeBookId,
+    Guid? ChequeLeafId,
     string? Memo,
     Guid IdempotencyId) : IIdempotentCommand<IssuedChequeDto>;

@@ -1,6 +1,6 @@
 # M3 — Obligations & cash flow (specification)
 
-> **Status:** In progress (batch **B3**: M3-T4 promissory notes + bank guarantees OBL-04/OBL-05).  
+> **Status:** In progress (batch **B4**: M3-T5 cheque books + bulk issued-cheque series OBL-06/OBL-13).  
 > **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M3-obligations-cashflow.md`](../../prompts/M3-obligations-cashflow.md), [ADR 0010](../adr/0010-obligation-hierarchy-and-state-machines.md), [ADR 0011](../adr/0011-cash-flow-forecast-assumptions.md).
 
 ## 1. Purpose
@@ -11,8 +11,8 @@ M3 models payment commitments and projects future liquidity. B1 lays the obligat
 |-------|-------|----------------------|-------------|
 | **B1** | M3-T1, M3-T2 | OBL-01, OBL-14 | ADR 0010–0011; `M3-spec`; installment plan domain + API |
 | **B2** | M3-T3 | OBL-02, OBL-03 | Issued/received cheques + state machines |
-| **B3** (this PR) | M3-T4 | OBL-04, OBL-05 | Promissory note, bank guarantee |
-| **B4** | M3-T5 | OBL-06, OBL-13 | Cheque book + bulk series |
+| **B3** | M3-T4 | OBL-04, OBL-05 | Promissory note, bank guarantee |
+| **B4** (this PR) | M3-T5 | OBL-06, OBL-13 | Cheque book + bulk series |
 | **B5** | M3-T6 | OBL-07..09 | Bill, subscription, insurance |
 | **B6** | M3-T7 | OBL-10, PLT-07 | Reminders + outbox |
 | **B7** | M3-T8, M3-T9 | OBL-12, OBL-11 | Ra's-giri + forecast engine |
@@ -70,6 +70,26 @@ M3 models payment commitments and projects future liquidity. B1 lays the obligat
 - **`ObligationKind.BankGuarantee`** (payable).
 - Side table **`obligation_bank_guarantee`** (1:1); lifecycle `Issued → Active → Expired | Released` (non-posting in B3).
 - API base: `/api/v1/ledgers/{ledgerId}/obligations/bank-guarantees`.
+
+## 8. Cheque books and bulk series (B4)
+
+### Cheque book (OBL-06)
+
+- Separate aggregate **`ChequeBook`** with child **`ChequeLeaf`** rows (serial, sequence, status).
+- Leaf status: `Available → Used | Spoiled`; used leaves link to issued-cheque obligation id.
+- Serial range derived from `serial_start` + `leaf_count` (numeric increment with fixed width, or `{prefix}-{n}`).
+- API base: `/api/v1/ledgers/{ledgerId}/obligations/cheque-books`.
+
+### Bulk issued-cheque series (OBL-13)
+
+- Command creates `count` **draft** issued cheques with `first_due_on + i × interval_days` and equal amount.
+- Optional `cheque_book_id` consumes consecutive available leaves (sets `cheque_number` and book/leaf FKs on `obligation_cheque`).
+- API: `POST .../obligations/issued-cheques/bulk-series`.
+
+### Issued-cheque integration (B2)
+
+- `obligation_cheque` adds optional `cheque_book_id`, `cheque_leaf_id`.
+- Single issued-cheque create accepts optional book/leaf and reserves the leaf in the same transaction.
 
 ## 5. API (B1)
 

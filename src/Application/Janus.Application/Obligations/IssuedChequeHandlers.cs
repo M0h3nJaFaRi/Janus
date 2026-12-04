@@ -14,6 +14,7 @@ using Janus.Domain.Models.Core.Aggregate.LedgerTransactions;
 using Janus.Domain.Models.Core.Aggregate.LedgerTransactions.Repository;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Enums;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Repository;
+using Janus.Domain.Models.Core.Aggregate.ChequeBooks.Repository;
 using Janus.Domain.Models.Core.Aggregate.Obligations;
 using Janus.Domain.Models.Core.Aggregate.Obligations.Enums;
 using Janus.Domain.Models.Core.Aggregate.Obligations.Repository;
@@ -54,6 +55,7 @@ internal sealed class CreateIssuedChequeCommandHandler(
     ILedgerRepository ledgers,
     IAccountRepository accounts,
     IObligationRepository obligations,
+    IChequeBookRepository chequeBooks,
     IJanusUnitOfWork unitOfWork) : ICommandHandler<CreateIssuedChequeCommand, IssuedChequeDto>
 {
     public async Task<IssuedChequeDto> HandleAsync(CreateIssuedChequeCommand request, CancellationToken cancellationToken)
@@ -65,8 +67,27 @@ internal sealed class CreateIssuedChequeCommandHandler(
             ?? throw new NotFoundException("Account", request.ObligationAccountId);
         ChequeObligationHelpers.ValidateObligationAccount(obligationAccount, ObligationDirection.Payable, request.CurrencyCode);
 
+        var obligationId = Guid.CreateVersion7();
+        var chequeNumber = request.ChequeNumber;
+        var bankName = request.BankName;
+        Guid? chequeBookId = request.ChequeBookId;
+        Guid? chequeLeafId = request.ChequeLeafId;
+
+        if (request.ChequeBookId.HasValue)
+        {
+            var book = await chequeBooks.GetByIdForUpdateAsync(request.LedgerId, request.ChequeBookId.Value, cancellationToken).ConfigureAwait(false)
+                ?? throw new NotFoundException("ChequeBook", request.ChequeBookId.Value);
+
+            var leaf = book.ReserveLeafForIssuance(request.ChequeLeafId);
+            chequeLeafId = leaf.Id;
+            chequeBookId = book.Id;
+            chequeNumber = string.IsNullOrWhiteSpace(chequeNumber) ? leaf.SerialNumber : chequeNumber.Trim();
+            bankName ??= book.BankName;
+            book.LinkLeafToIssuedCheque(leaf.Id, obligationId);
+        }
+
         var cheque = Obligation.CreateIssuedCheque(
-            Guid.CreateVersion7(),
+            obligationId,
             request.LedgerId,
             request.Title,
             request.ObligationAccountId,
@@ -74,8 +95,10 @@ internal sealed class CreateIssuedChequeCommandHandler(
             request.DueOn,
             request.Amount,
             request.SayadId,
-            request.BankName,
-            request.ChequeNumber,
+            bankName,
+            chequeNumber,
+            chequeBookId,
+            chequeLeafId,
             request.Memo);
 
         await obligations.AddAsync(cheque, cancellationToken).ConfigureAwait(false);

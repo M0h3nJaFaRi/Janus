@@ -23,6 +23,7 @@ using Janus.Domain.Models.Core.Aggregate.Categories.Repository;
 using Janus.Domain.Models.Core.Aggregate.Ingestion.Repository;
 using Janus.Domain.Models.Core.Aggregate.BudgetMonthLocks.Repository;
 using Janus.Domain.Models.Core.Aggregate.LedgerLiabilityProfiles.Repository;
+using Janus.Domain.Models.Core.Aggregate.ChequeBooks.Repository;
 using Janus.Domain.Models.Core.Aggregate.Obligations.Repository;
 using Janus.Domain.Models.Core.Aggregate.LedgerRecurringRules.Repository;
 using Janus.Domain.Models.Core.Aggregate.LedgerTransactions.Repository;
@@ -177,6 +178,7 @@ public static class DependencyInjection
         services.AddScoped<ILedgerLiabilityProfileRepository, LedgerLiabilityProfileRepository>();
         services.AddScoped<IBudgetMonthLockRepository, BudgetMonthLockRepository>();
         services.AddScoped<IObligationRepository, ObligationRepository>();
+        services.AddScoped<IChequeBookRepository, ChequeBookRepository>();
         services.AddScoped<IBudgetActivityReadModel, BudgetActivityReadModel>();
 
         return services;
