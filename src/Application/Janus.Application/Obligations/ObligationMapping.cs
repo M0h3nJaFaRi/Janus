@@ -117,4 +117,70 @@ internal static class ObligationMapping
             guarantee.CollateralMemo,
             (byte)guarantee.Status,
             guarantee.ClosedOn);
+
+    public static UtilityBillDto ToUtilityBillDto(this Obligation obligation)
+    {
+        var bill = obligation.UtilityBill ?? throw new InvalidOperationException("Missing utility-bill details.");
+        return new UtilityBillDto(
+            obligation.Id,
+            obligation.LedgerId,
+            obligation.Title,
+            obligation.Memo,
+            obligation.ObligationAccountId,
+            obligation.CurrencyCode,
+            new UtilityBillDetailsDto(
+                bill.ProviderName,
+                bill.BillId,
+                bill.PaymentId,
+                bill.DueOn,
+                bill.Amount,
+                (byte)bill.Status,
+                bill.PaidOn,
+                bill.JournalEntryId,
+                bill.LedgerTransactionId));
+    }
+
+    public static SubscriptionDto ToSubscriptionDto(this Obligation obligation)
+    {
+        var subscription = obligation.Subscription ?? throw new InvalidOperationException("Missing subscription details.");
+        return new SubscriptionDto(
+            obligation.Id,
+            obligation.LedgerId,
+            obligation.Title,
+            obligation.Memo,
+            obligation.ObligationAccountId,
+            obligation.CurrencyCode,
+            new SubscriptionDetailsDto(
+                subscription.ProviderName,
+                subscription.BillingIntervalDays,
+                subscription.DueOn,
+                subscription.Amount,
+                (byte)subscription.Status,
+                subscription.PaidOn,
+                subscription.JournalEntryId,
+                subscription.LedgerTransactionId));
+    }
+
+    public static InsurancePolicyDto ToInsurancePolicyDto(this Obligation obligation)
+    {
+        var policy = obligation.InsurancePolicy ?? throw new InvalidOperationException("Missing insurance policy details.");
+        return new InsurancePolicyDto(
+            obligation.Id,
+            obligation.LedgerId,
+            obligation.Title,
+            obligation.Memo,
+            obligation.ObligationAccountId,
+            obligation.CurrencyCode,
+            new InsurancePolicyDetailsDto(
+                policy.InsurerName,
+                policy.PolicyNumber,
+                policy.CoverageEndsOn,
+                policy.PremiumDueOn,
+                policy.PremiumAmount,
+                (byte)policy.Status,
+                policy.PaidOn,
+                policy.ClosedOn,
+                policy.JournalEntryId,
+                policy.LedgerTransactionId));
+    }
 }

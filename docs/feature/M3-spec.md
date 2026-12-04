@@ -1,6 +1,6 @@
 # M3 — Obligations & cash flow (specification)
 
-> **Status:** In progress (batch **B4**: M3-T5 cheque books + bulk issued-cheque series OBL-06/OBL-13).  
+> **Status:** In progress (batch **B5**: M3-T6 utility bills, subscriptions, insurance OBL-07..09).  
 > **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M3-obligations-cashflow.md`](../../prompts/M3-obligations-cashflow.md), [ADR 0010](../adr/0010-obligation-hierarchy-and-state-machines.md), [ADR 0011](../adr/0011-cash-flow-forecast-assumptions.md).
 
 ## 1. Purpose
@@ -12,8 +12,8 @@ M3 models payment commitments and projects future liquidity. B1 lays the obligat
 | **B1** | M3-T1, M3-T2 | OBL-01, OBL-14 | ADR 0010–0011; `M3-spec`; installment plan domain + API |
 | **B2** | M3-T3 | OBL-02, OBL-03 | Issued/received cheques + state machines |
 | **B3** | M3-T4 | OBL-04, OBL-05 | Promissory note, bank guarantee |
-| **B4** (this PR) | M3-T5 | OBL-06, OBL-13 | Cheque book + bulk series |
-| **B5** | M3-T6 | OBL-07..09 | Bill, subscription, insurance |
+| **B4** | M3-T5 | OBL-06, OBL-13 | Cheque book + bulk series |
+| **B5** (this PR) | M3-T6 | OBL-07..09 | Bill, subscription, insurance |
 | **B6** | M3-T7 | OBL-10, PLT-07 | Reminders + outbox |
 | **B7** | M3-T8, M3-T9 | OBL-12, OBL-11 | Ra's-giri + forecast engine |
 | **B8** | M3-T10 | — | Full Obligations OpenAPI |
@@ -90,6 +90,32 @@ M3 models payment commitments and projects future liquidity. B1 lays the obligat
 
 - `obligation_cheque` adds optional `cheque_book_id`, `cheque_leaf_id`.
 - Single issued-cheque create accepts optional book/leaf and reserves the leaf in the same transaction.
+
+## 9. Utility bills, subscriptions, insurance (B5)
+
+### Utility bill (OBL-07)
+
+- **`ObligationKind.UtilityBill`** (payable).
+- Side table **`obligation_utility_bill`** with `bill_id`, `payment_id`, provider, `due_on`, `amount`.
+- Lifecycle: `Registered → Due → Paid | Overdue | Cancelled` (`Overdue → Paid`).
+- **`Paid`** posts journal + ledger transaction atomically (installment settlement legs).
+- API base: `/api/v1/ledgers/{ledgerId}/obligations/utility-bills`.
+
+### Subscription (OBL-08)
+
+- **`ObligationKind.Subscription`** (payable).
+- Side table **`obligation_subscription`** with `billing_interval_days`, `due_on`, `amount`.
+- Lifecycle: `Active → BillingDue → Paid | Overdue | Cancelled` (`Overdue → Paid`).
+- **`Paid`** posts journal + ledger transaction atomically.
+- API base: `/api/v1/ledgers/{ledgerId}/obligations/subscriptions`.
+
+### Insurance policy (OBL-09)
+
+- **`ObligationKind.InsurancePolicy`** (payable).
+- Side table **`obligation_insurance_policy`** with `policy_number`, `coverage_ends_on`, `premium_due_on`, `premium_amount`.
+- Lifecycle: `InForce → PremiumDue → Paid | Lapsed | Cancelled`; `InForce → Expired | Cancelled`.
+- **`Paid`** (premium) posts journal + ledger transaction atomically.
+- API base: `/api/v1/ledgers/{ledgerId}/obligations/insurance-policies`.
 
 ## 5. API (B1)
 

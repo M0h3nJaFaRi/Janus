@@ -24,4 +24,16 @@ public enum ObligationKind : byte
     /// <summary>Bank guarantee issued by a bank (OBL-05).</summary>
     [Description("ضمانت‌نامه")]
     BankGuarantee = 5,
+
+    /// <summary>Utility bill with bill/payment identifiers (OBL-07).</summary>
+    [Description("قبض")]
+    UtilityBill = 6,
+
+    /// <summary>Recurring subscription (OBL-08).</summary>
+    [Description("اشتراک")]
+    Subscription = 7,
+
+    /// <summary>Insurance policy premium (OBL-09).</summary>
+    [Description("بیمه")]
+    InsurancePolicy = 8,
 }

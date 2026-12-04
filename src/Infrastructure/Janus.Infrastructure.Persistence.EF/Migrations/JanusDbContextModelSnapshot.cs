@@ -3111,6 +3111,129 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.ToTable("obligation_installment", (string)null);
                 });
 
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Obligations.Entities.ObligationInsurancePolicy", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("obligation_id")
+                        .HasColumnOrder(1)
+                        .HasComment("Shared PK/FK to obligation.");
+
+                    b.Property<DateOnly?>("ClosedOn")
+                        .HasColumnType("DATE")
+                        .HasColumnName("closed_on")
+                        .HasColumnOrder(9);
+
+                    b.Property<DateOnly>("CoverageEndsOn")
+                        .HasColumnType("DATE")
+                        .HasColumnName("coverage_ends_on")
+                        .HasColumnOrder(4);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(13)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(14)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(17)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(18)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<string>("InsurerName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)")
+                        .HasColumnName("insurer_name")
+                        .HasColumnOrder(2);
+
+                    b.Property<byte[]>("JournalEntryId")
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("journal_entry_id")
+                        .HasColumnOrder(10);
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(12);
+
+                    b.Property<byte[]>("LedgerTransactionId")
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_transaction_id")
+                        .HasColumnOrder(11);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(15)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(16)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<DateOnly?>("PaidOn")
+                        .HasColumnType("DATE")
+                        .HasColumnName("paid_on")
+                        .HasColumnOrder(8);
+
+                    b.Property<string>("PolicyNumber")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("policy_number")
+                        .HasColumnOrder(3);
+
+                    b.Property<decimal>("PremiumAmount")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("premium_amount")
+                        .HasColumnOrder(6);
+
+                    b.Property<DateOnly>("PremiumDueOn")
+                        .HasColumnType("DATE")
+                        .HasColumnName("premium_due_on")
+                        .HasColumnOrder(5);
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("status")
+                        .HasColumnOrder(7);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(19)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_obligation_insurance_policy");
+
+                    b.HasIndex("LedgerId")
+                        .HasDatabaseName("ix_obligation_insurance_policy_ledger_id");
+
+                    b.HasIndex("LedgerId", "PremiumDueOn")
+                        .HasDatabaseName("ix_obligation_insurance_policy_ledger_premium_due_on");
+
+                    b.ToTable("obligation_insurance_policy", (string)null);
+                });
+
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Obligations.Entities.ObligationPromissoryNote", b =>
                 {
                     b.Property<byte[]>("Id")
@@ -3226,6 +3349,237 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .HasDatabaseName("ix_obligation_promissory_note_ledger_due_on");
 
                     b.ToTable("obligation_promissory_note", (string)null);
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Obligations.Entities.ObligationSubscription", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("obligation_id")
+                        .HasColumnOrder(1)
+                        .HasComment("Shared PK/FK to obligation.");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("amount")
+                        .HasColumnOrder(5);
+
+                    b.Property<ushort>("BillingIntervalDays")
+                        .HasColumnType("smallint unsigned")
+                        .HasColumnName("billing_interval_days")
+                        .HasColumnOrder(3);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(11)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(12)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(15)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(16)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<DateOnly>("DueOn")
+                        .HasColumnType("DATE")
+                        .HasColumnName("due_on")
+                        .HasColumnOrder(4);
+
+                    b.Property<byte[]>("JournalEntryId")
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("journal_entry_id")
+                        .HasColumnOrder(8);
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(10);
+
+                    b.Property<byte[]>("LedgerTransactionId")
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_transaction_id")
+                        .HasColumnOrder(9);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(13)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(14)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<DateOnly?>("PaidOn")
+                        .HasColumnType("DATE")
+                        .HasColumnName("paid_on")
+                        .HasColumnOrder(7);
+
+                    b.Property<string>("ProviderName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)")
+                        .HasColumnName("provider_name")
+                        .HasColumnOrder(2);
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("status")
+                        .HasColumnOrder(6);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(17)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_obligation_subscription");
+
+                    b.HasIndex("LedgerId")
+                        .HasDatabaseName("ix_obligation_subscription_ledger_id");
+
+                    b.HasIndex("LedgerId", "DueOn")
+                        .HasDatabaseName("ix_obligation_subscription_ledger_due_on");
+
+                    b.ToTable("obligation_subscription", (string)null);
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Obligations.Entities.ObligationUtilityBill", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("obligation_id")
+                        .HasColumnOrder(1)
+                        .HasComment("Shared PK/FK to obligation.");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("amount")
+                        .HasColumnOrder(6);
+
+                    b.Property<string>("BillId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("bill_id")
+                        .HasColumnOrder(3);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(12)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(13)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(16)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(17)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<DateOnly>("DueOn")
+                        .HasColumnType("DATE")
+                        .HasColumnName("due_on")
+                        .HasColumnOrder(5);
+
+                    b.Property<byte[]>("JournalEntryId")
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("journal_entry_id")
+                        .HasColumnOrder(9);
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(11);
+
+                    b.Property<byte[]>("LedgerTransactionId")
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_transaction_id")
+                        .HasColumnOrder(10);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(14)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(15)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<DateOnly?>("PaidOn")
+                        .HasColumnType("DATE")
+                        .HasColumnName("paid_on")
+                        .HasColumnOrder(8);
+
+                    b.Property<string>("PaymentId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("payment_id")
+                        .HasColumnOrder(4);
+
+                    b.Property<string>("ProviderName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)")
+                        .HasColumnName("provider_name")
+                        .HasColumnOrder(2);
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("status")
+                        .HasColumnOrder(7);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(18)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_obligation_utility_bill");
+
+                    b.HasIndex("LedgerId")
+                        .HasDatabaseName("ix_obligation_utility_bill_ledger_id");
+
+                    b.HasIndex("LedgerId", "DueOn")
+                        .HasDatabaseName("ix_obligation_utility_bill_ledger_due_on");
+
+                    b.ToTable("obligation_utility_bill", (string)null);
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Obligations.Obligation", b =>
@@ -3915,6 +4269,16 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .HasConstraintName("fk_obligation_installment_obligation_id");
                 });
 
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Obligations.Entities.ObligationInsurancePolicy", b =>
+                {
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Obligations.Obligation", null)
+                        .WithOne("_insurancePolicy")
+                        .HasForeignKey("Janus.Domain.Models.Core.Aggregate.Obligations.Entities.ObligationInsurancePolicy", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_obligation_insurance_policy_obligation_id");
+                });
+
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Obligations.Entities.ObligationPromissoryNote", b =>
                 {
                     b.HasOne("Janus.Domain.Models.Core.Aggregate.Obligations.Obligation", null)
@@ -3923,6 +4287,26 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_obligation_promissory_note_obligation_id");
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Obligations.Entities.ObligationSubscription", b =>
+                {
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Obligations.Obligation", null)
+                        .WithOne("_subscription")
+                        .HasForeignKey("Janus.Domain.Models.Core.Aggregate.Obligations.Entities.ObligationSubscription", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_obligation_subscription_obligation_id");
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Obligations.Entities.ObligationUtilityBill", b =>
+                {
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Obligations.Obligation", null)
+                        .WithOne("_utilityBill")
+                        .HasForeignKey("Janus.Domain.Models.Core.Aggregate.Obligations.Entities.ObligationUtilityBill", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_obligation_utility_bill_obligation_id");
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities.AuditLog", b =>
@@ -3975,7 +4359,13 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
 
                     b.Navigation("_installments");
 
+                    b.Navigation("_insurancePolicy");
+
                     b.Navigation("_promissoryNote");
+
+                    b.Navigation("_subscription");
+
+                    b.Navigation("_utilityBill");
                 });
 #pragma warning restore 612, 618
         }

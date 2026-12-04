@@ -1,0 +1,20 @@
+namespace Janus.Application.Contracts.Obligations;
+
+public sealed record SubscriptionDetailsDto(
+    string ProviderName,
+    ushort BillingIntervalDays,
+    DateOnly DueOn,
+    decimal Amount,
+    byte Status,
+    DateOnly? PaidOn,
+    Guid? JournalEntryId,
+    Guid? LedgerTransactionId);
+
+public sealed record SubscriptionDto(
+    Guid ObligationId,
+    Guid LedgerId,
+    string Title,
+    string? Memo,
+    ulong ObligationAccountId,
+    string CurrencyCode,
+    SubscriptionDetailsDto Subscription);
