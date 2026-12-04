@@ -10,5 +10,6 @@ public sealed record AccountDto(
   AccountTypeApi Type,
   LiquidAccountKindApi? LiquidKind,
   LiabilityAccountKindApi? LiabilityKind,
+  BudgetParticipationApi? BudgetParticipation,
   string CurrencyCode,
   bool IsSystem);

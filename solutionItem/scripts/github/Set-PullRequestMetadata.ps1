@@ -33,7 +33,7 @@ param(
         'M1-B1', 'M1-B2', 'M1-B3', 'M1-B4', 'M1-B5',
         'M2-B1', 'M2-B2', 'M2-B3', 'M2-B4', 'M2-B5', 'M2-B6',
         'M3-B1', 'M3-B2', 'M3-B3', 'M3-B4', 'M3-B5', 'M3-B6', 'M3-B7', 'M3-B8',
-        'M4-B1', 'M4-B2', 'M4-B3', 'M4-B4'
+        'M4-B1', 'M4-B2', 'M4-B3', 'M4-B4', 'M4-B5', 'M4-B6'
     )]
     [string]$Preset,
 
@@ -207,6 +207,18 @@ $Presets = @{
     'M4-B4' = @{
         Milestone     = 'M5 — Assets & Projects'
         Labels        = @('type:feat', 'type:docs', 'area:assets', 'area:ledger', 'area:reporting', 'area: database', 'area: domain', 'area: application', 'area: api', 'host: api', 'type:test', 'priority:p2-medium', 'status:in-review')
+        ProjectArea   = 'Assets'
+        ProjectStatus = 'In Review'
+    }
+    'M4-B5' = @{
+        Milestone     = 'M5 — Assets & Projects'
+        Labels        = @('type:feat', 'type:docs', 'area:assets', 'area:ledger', 'area: database', 'area: domain', 'area: application', 'area: api', 'host: api', 'type:test', 'priority:p2-medium', 'status:in-review')
+        ProjectArea   = 'Assets'
+        ProjectStatus = 'In Review'
+    }
+    'M4-B6' = @{
+        Milestone     = 'M5 — Assets & Projects'
+        Labels        = @('type:feat', 'type:docs', 'area:ledger', 'area:budgeting', 'area:assets', 'area: database', 'area: domain', 'area: application', 'area: api', 'host: api', 'type:test', 'priority:p2-medium', 'status:in-review')
         ProjectArea   = 'Assets'
         ProjectStatus = 'In Review'
     }

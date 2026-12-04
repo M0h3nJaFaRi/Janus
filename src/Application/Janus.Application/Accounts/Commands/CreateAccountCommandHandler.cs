@@ -49,6 +49,7 @@ internal sealed class CreateAccountCommandHandler(
       request.Code,
       liquidKind: liquid,
       liabilityKind: liability,
+      budgetParticipation: request.BudgetParticipation.ToDomain(),
       createdBy: null);
 
     await accounts.AddAsync(account, cancellationToken).ConfigureAwait(false);

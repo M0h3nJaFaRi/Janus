@@ -75,6 +75,13 @@ internal sealed class AccountConfiguration : JanusConfiguration<Account, ulong>
                .IsRequired(false)
                .HasColumnType("tinyint unsigned")
                .HasComment("LED-12 classification when liability account is credit/BNPL.");
+
+        builder.Property(x => x.BudgetParticipation)
+               .HasColumnName("budget_participation")
+               .HasColumnOrder(order.Next())
+               .IsRequired(false)
+               .HasColumnType("tinyint unsigned")
+               .HasComment("LED-11 on/off budget for asset accounts (ref: BudgetParticipation).");
     }
 
     protected override void ConfigureForeignKeys(EntityTypeBuilder<Account> builder, ColumnOrder order)

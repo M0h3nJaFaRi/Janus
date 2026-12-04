@@ -7,6 +7,7 @@ using Janus.Api.Extensions;
 using Janus.Application.Contracts.Accounts.CreateAccount;
 using Janus.Application.Contracts.Accounts.GetAccount;
 using Janus.Application.Contracts.Accounts.ListAccounts;
+using Janus.Application.Contracts.Accounts.SetBudgetParticipation;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Janus.Api.Controllers.V1;
@@ -52,8 +53,29 @@ public sealed class LedgerAccountsController(ICommandBus commands, IQueryBus que
         body.LiabilityKind,
         body.CurrencyCode,
         body.Code,
+        body.BudgetParticipation,
         idempotencyId),
       cancellationToken).ConfigureAwait(false);
     return CreatedResponse(result);
+  }
+
+  [HttpPut("{accountId:long}/budget-participation")]
+  public async Task<IActionResult> SetBudgetParticipationAsync(
+    [FromRoute] Guid ledgerId,
+    [FromRoute] long accountId,
+    [FromBody] SetAccountBudgetParticipationRequest body,
+    CancellationToken cancellationToken)
+  {
+    if (accountId < 0)
+      return BadRequest();
+    var idempotencyId = HttpContext.RequireIdempotencyId();
+    var result = await commands.SendAsync(
+      new SetAccountBudgetParticipationCommand(
+        ledgerId,
+        (ulong)accountId,
+        body.Participation,
+        idempotencyId),
+      cancellationToken).ConfigureAwait(false);
+    return OkResponse(result);
   }
 }

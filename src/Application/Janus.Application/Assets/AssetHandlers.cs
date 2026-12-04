@@ -15,7 +15,9 @@ using Janus.Application.Ledgers;
 using Janus.Domain.Models.Core.Aggregate.Accounts.Enums;
 using Janus.Domain.Models.Core.Aggregate.Accounts.Repository;
 using Janus.Domain.Models.Core.Aggregate.Assets;
+using Janus.Domain.Models.Core.Aggregate.Assets.Enums;
 using Janus.Domain.Models.Core.Aggregate.Assets.Repository;
+using Janus.Domain.Models.Core.Services;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Enums;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Repository;
 
@@ -85,6 +87,7 @@ internal sealed class CreateAssetCommandHandler(
             ?? throw new NotFoundException("Account", request.AssetAccountId);
 
         ValidateAssetAccount(account, request.CurrencyCode);
+        EnsureAssetAccountBudgetScope(account, request.Kind.ToDomain());
 
         var asset = Asset.CreateWithInitialLot(
             Guid.CreateVersion7(),
@@ -112,6 +115,15 @@ internal sealed class CreateAssetCommandHandler(
 
         if (account.Type != AccountType.Asset)
             throw new InvalidOperationException("Asset account must be an asset-type chart account.");
+    }
+
+    private static void EnsureAssetAccountBudgetScope(Domain.Models.Core.Aggregate.Accounts.Account account, AssetKind kind)
+    {
+        if (!AccountBudgetParticipationDefaults.AssetKindRequiresOffBudgetAccount(kind))
+            return;
+
+        if (account.BudgetParticipation != BudgetParticipation.OffBudget)
+            throw new InvalidOperationException("Capital asset register accounts must be off-budget (LED-11).");
     }
 }
 

@@ -1,5 +1,6 @@
 using Janus.Application.Obligations.Ports;
 using Janus.Domain.Models.Core.Aggregate.Accounts.Enums;
+using Janus.Domain.Models.Core.Services;
 using Janus.Domain.Models.Core.Aggregate.JournalEntries.Enums;
 using Janus.Domain.Models.Core.Aggregate.LedgerRecurringRules.Enums;
 using Janus.Domain.Models.Core.Aggregate.LedgerTransactions.Enums;
@@ -13,13 +14,17 @@ public sealed class CashFlowForecastReadModel(JanusDbContext db) : ICashFlowFore
 {
     public async Task<decimal> GetOpeningLiquidBalanceFunctionalAsync(Guid ledgerId, CancellationToken cancellationToken)
     {
-        var liquidAccountIds = await db.Accounts.AsNoTracking()
+        var liquidAccounts = await db.Accounts.AsNoTracking()
             .Where(a => a.LedgerId == ledgerId
                 && a.Type == AccountType.Asset
                 && a.LiquidKind != null
                 && a.DeletedAt == null)
-            .Select(a => a.Id)
             .ToListAsync(cancellationToken);
+
+        var liquidAccountIds = liquidAccounts
+            .Where(AccountBudgetParticipationDefaults.ContributesToBudgetCashPool)
+            .Select(a => a.Id)
+            .ToList();
 
         if (liquidAccountIds.Count == 0)
             return 0m;
