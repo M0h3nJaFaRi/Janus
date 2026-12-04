@@ -1,0 +1,30 @@
+namespace Janus.Application.Contracts.Obligations;
+
+public sealed record InstallmentPlanInstallmentDto(
+    Guid InstallmentId,
+    int SequenceNumber,
+    DateOnly DueOn,
+    decimal Amount,
+    byte Status,
+    DateOnly? PaidOn,
+    Guid? JournalEntryId,
+    Guid? LedgerTransactionId);
+
+public sealed record InstallmentPlanDto(
+    Guid ObligationId,
+    Guid LedgerId,
+    byte Direction,
+    string Title,
+    string? Memo,
+    ulong ObligationAccountId,
+    string CurrencyCode,
+    IReadOnlyList<InstallmentPlanInstallmentDto> Installments);
+
+public sealed record PayInstallmentResultDto(
+    Guid ObligationId,
+    Guid InstallmentId,
+    Guid LedgerTransactionId,
+    Guid JournalEntryId,
+    byte Status,
+    decimal Amount,
+    string CurrencyCode);
