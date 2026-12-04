@@ -7,6 +7,7 @@ using Janus.Application.Contracts.Persistence;
 using Janus.Application.Contracts.Tags;
 using Janus.Application.Contracts.Tags.CreateTag;
 using Janus.Application.Contracts.Tags.ListTags;
+using Janus.Application.Contracts.Tags.SetTaxDeductible;
 using Janus.Application.Ledgers;
 using Janus.Application.Tags;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Enums;
@@ -39,7 +40,7 @@ internal sealed class CreateTransactionTagCommandHandler(
     if (existing is not null)
       return existing.ToDto();
 
-    var tag = TransactionTag.Create(Guid.CreateVersion7(), request.LedgerId, request.Name);
+    var tag = TransactionTag.Create(Guid.CreateVersion7(), request.LedgerId, request.Name, request.IsTaxDeductible);
     await tags.AddAsync(tag, cancellationToken).ConfigureAwait(false);
     await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
@@ -66,5 +67,28 @@ internal sealed class ListTransactionTagsQueryHandler(
   {
     var list = await tags.ListForLedgerAsync(request.LedgerId, cancellationToken).ConfigureAwait(false);
     return list.Select(t => t.ToDto()).ToList();
+  }
+}
+
+internal sealed class SetTagTaxDeductibleAuthorizationPolicy(
+  ICurrentUserAccessor currentUser,
+  ILedgerMemberRepository members) : IAuthorizationPolicy<SetTransactionTagTaxDeductibleCommand>
+{
+  public Task<AuthorizationResult> AuthorizeAsync(SetTransactionTagTaxDeductibleCommand request, CancellationToken cancellationToken) =>
+    LedgerMembership.RequireRoleAsync(currentUser, members, request.LedgerId, cancellationToken, LedgerMemberRole.Owner, LedgerMemberRole.Editor);
+}
+
+internal sealed class SetTransactionTagTaxDeductibleCommandHandler(
+  ITransactionTagRepository tags,
+  IJanusUnitOfWork unitOfWork) : ICommandHandler<SetTransactionTagTaxDeductibleCommand, TransactionTagDto>
+{
+  public async Task<TransactionTagDto> HandleAsync(SetTransactionTagTaxDeductibleCommand request, CancellationToken cancellationToken)
+  {
+    var tag = await tags.GetByIdForUpdateAsync(request.LedgerId, request.TagId, cancellationToken).ConfigureAwait(false)
+      ?? throw new NotFoundException("TransactionTag", request.TagId);
+
+    tag.SetTaxDeductible(request.IsTaxDeductible);
+    await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    return tag.ToDto();
   }
 }

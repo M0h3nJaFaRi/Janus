@@ -5,5 +5,6 @@ namespace Janus.Application.Tags;
 
 internal static class TagMapping
 {
-    internal static TransactionTagDto ToDto(this TransactionTag tag) => new(tag.Id, tag.LedgerId, tag.Name);
+    internal static TransactionTagDto ToDto(this TransactionTag tag) =>
+        new(tag.Id, tag.LedgerId, tag.Name, tag.IsTaxDeductible);
 }

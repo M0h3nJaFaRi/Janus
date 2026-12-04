@@ -23,12 +23,19 @@ internal sealed class TransactionTagConfiguration : JanusConfiguration<Transacti
     protected override void ConfigureNormalColumns(EntityTypeBuilder<TransactionTag> builder, ColumnOrder order)
     {
         builder.Property(x => x.Name)
-            .HasColumnName("name")
-            .HasColumnOrder(order.Next())
-            .HasMaxLength(64)
-            .IsRequired()
-            .HasColumnType("varchar(64)")
-            .HasComment("Tag name.");
+               .HasColumnName("name")
+               .HasColumnOrder(order.Next())
+               .HasMaxLength(64)
+               .IsRequired()
+               .HasColumnType("varchar(64)")
+               .HasComment("Tag name.");
+
+        builder.Property(x => x.IsTaxDeductible)
+               .HasColumnName("is_tax_deductible")
+               .HasColumnOrder(order.Next())
+               .IsRequired()
+               .HasColumnType("bit(1)")
+               .HasComment("RPT-07: include linked expenses on tax-deductible report.");
     }
 
     protected override void ConfigureForeignKeys(EntityTypeBuilder<TransactionTag> builder, ColumnOrder order)

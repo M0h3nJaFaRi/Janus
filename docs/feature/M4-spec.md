@@ -1,6 +1,6 @@
 # M4 — Assets & net worth (specification)
 
-> **Status:** In progress (batch **B6**: M4-T7 LED-11; B1–B4 merged; B5 #48 open).  
+> **Status:** In progress (batch **B7**: M4-T8 RPT-04..07, RPT-09; B1–B6 merged on `development`).  
 > **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M4-assets-networth.md`](../../prompts/M4-assets-networth.md), [ADR 0012](../adr/0012-asset-lot-fifo-accounting.md), [ADR 0013](../adr/0013-asset-valuation-and-as-of.md).
 
 ## 1. Purpose
@@ -14,8 +14,8 @@ M4 records assets with purchase cost, manual valuations, FIFO portfolios, deprec
 | **B3** | M4-T4 | AST-05, AST-06 | Depreciation schedules; deposit interest accrual job |
 | **B4** | M4-T5 | AST-07, AST-08 | Net worth + multi-basis (IRR / USD / gold gram) + inflation |
 | **B5** | M4-T6 | AST-09 | Gold/coin attributes |
-| **B6** (this PR) | M4-T7 | LED-11 | On/off-budget asset accounts |
-| **B7** | M4-T8 | RPT-04..07, RPT-09 | Balance sheet, P&amp;L, net-worth trend, tax, As-of reports |
+| **B6** | M4-T7 | LED-11 | On/off-budget asset accounts |
+| **B7** (this PR) | M4-T8 | RPT-04..07, RPT-09 | Balance sheet, P&amp;L, net-worth trend, tax, As-of reports |
 | **B8** | M4-T9 | — | Golden dataset + spreadsheet parity |
 
 **GitHub milestone:** M5 — Assets & Projects. **Epic:** Part of #8.
@@ -74,13 +74,21 @@ M4 records assets with purchase cost, manual valuations, FIFO portfolios, deprec
 - API: optional `budgetParticipation` on create; `PUT /api/v1/ledgers/{ledgerId}/accounts/{accountId}/budget-participation`.
 - EF migration `M4_AccountBudgetParticipation` + SQL backfill for existing asset rows.
 
-## 10. Scope in this PR (B6)
+## 10. Asset reports (B7, RPT-04..07, RPT-09)
+
+- **RPT-04** `GET .../reports/balance-sheet?asOf=` — posted functional balances per asset/liability account (`PersonalBalanceSheetComposer`).
+- **RPT-05** `GET .../reports/asset-profit-loss?asOf=` — per-asset cost, market, realized/unrealized P&amp;L (`AssetProfitLossReportComposer`).
+- **RPT-06** `GET .../reports/net-worth-trend?from=&to=` — civil month-end net worth series (`NetWorthTrendSampler`, capped at 60 points).
+- **RPT-07** `GET .../reports/tax-deductible-expenses?from=&to=` — expenses tagged with `transaction_tag.is_tax_deductible`; tag flag via create or `PUT .../tags/{id}/tax-deductible`.
+- **RPT-09** `GET .../reports/as-of?asOf=` — time-machine bundle: balance sheet + asset P&amp;L + multi-basis net worth (ADR 0013 as-of filters on journal `occurred_on` and valuation effective dates).
+
+## 11. Scope in this PR (B7)
 
 ### In scope
 
-- Domain enum + account mutation; defaults service; forecast and asset-create guards above.
-- Contracts, commands, validators, API mapping; migration with backfill.
+- Read models, query handlers, validators, API routes above; `is_tax_deductible` on tags (migration `M4_TransactionTagTaxDeductible`).
+- Unit tests for balance-sheet composition, trend sampling, and as-of stability of balance-sheet snapshots.
 
 ### Out of scope (later batches)
 
-- Balance-sheet / trend report packaging (B7), gold coin attributes (B5), spreadsheet golden parity (B8).
+- Spreadsheet golden parity and full as-of integration harness (B8); RPT-08 export wiring for new report types.

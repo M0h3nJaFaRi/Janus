@@ -6,4 +6,5 @@ namespace Janus.Application.Contracts.Tags.CreateTag;
 public sealed record CreateTransactionTagCommand(
   Guid LedgerId,
   string Name,
+  bool IsTaxDeductible,
   Guid IdempotencyId) : IIdempotentCommand<TransactionTagDto>;
