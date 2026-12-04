@@ -155,3 +155,28 @@ Mutating routes require `Idempotency-Key`.
 | Outbox admin | `/api/v1/ledgers/{ledgerId}/platform/notification-outbox` | `GET` list (owner/editor), `POST {id}/requeue` (owner) |
 
 EF migration: `M3_RemindersNotificationOutbox`.
+
+## 11. Ra's-giri and cash-flow forecast (B7)
+
+### Domain (OBL-12, OBL-11)
+
+- **`RasGiriCalculator`**: `sum(amount × days) / sum(amount)` from a reference civil date; test vectors in `Janus.Domain.UnitTests`.
+- **`CashFlowForecastEngine`**: projects liquid balance from opening position + movements; daily buckets for 90 days then weekly aggregates (ADR 0011).
+- **`ObligationCashFlowProjection`**: certain obligation-sourced movements (installments, cheques, notes, bills, subscriptions, insurance premiums).
+
+### Read model
+
+- **`ICashFlowForecastReadModel`**: opening liquid balance (posted journal lines on `liquid_kind` asset accounts), pending recurring occurrences, optional budget overlay outflows.
+
+### API
+
+| Area | Base route | Notes |
+|------|------------|-------|
+| Forecast | `/api/v1/ledgers/{ledgerId}/cash-flow/forecast` | `GET`; query `asOfOn`, `horizonDays` (default 365), `includeBudgetOverlay` |
+| Ra's-giri | `/api/v1/ledgers/{ledgerId}/obligations/ras-giri` | `GET` all open cheques; `POST …/selected` with obligation ids |
+
+### Tests
+
+- Domain: `RasGiriCalculatorTests`, `CashFlowForecastEngineGoldenTests` (mixed obligations, recurring income, multi-currency via functional delegate).
+
+No new EF tables in B7 (read-side SQL over existing obligation, journal, recurring, and budget tables).

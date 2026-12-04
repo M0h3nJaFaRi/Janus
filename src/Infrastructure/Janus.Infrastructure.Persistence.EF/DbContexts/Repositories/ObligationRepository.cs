@@ -183,4 +183,16 @@ internal sealed class ObligationRepository(JanusDbContext dbContext) : IObligati
             .Include("_subscription")
             .Include("_insurancePolicy")
             .FirstOrDefaultAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Obligation>> ListForCashFlowForecastAsync(Guid ledgerId, CancellationToken cancellationToken = default) =>
+        await dbContext.Obligations.AsNoTracking()
+            .Where(o => o.LedgerId == ledgerId)
+            .Include("_installments")
+            .Include("_cheque")
+            .Include("_promissoryNote")
+            .Include("_utilityBill")
+            .Include("_subscription")
+            .Include("_insurancePolicy")
+            .OrderBy(o => o.Title)
+            .ToListAsync(cancellationToken);
 }
