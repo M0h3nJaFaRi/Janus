@@ -17,6 +17,8 @@ using Janus.Domain.Models.Core.Aggregate.BudgetGoals.Repository;
 using Janus.Domain.Models.Core.Aggregate.BudgetPeriods.Repository;
 using Janus.Application.Budgeting.Ports;
 using Janus.Infrastructure.Persistence.EF.Read.Budgeting;
+using Janus.Domain.Models.Core.Aggregate.ExchangeRates.Repository;
+using Janus.Domain.Models.Core.Aggregate.MarketQuotes.Repository;
 using Janus.Domain.Models.Core.Aggregate.Assets.Repository;
 using Janus.Domain.Models.Core.Aggregate.Accounts.Repository;
 using Janus.Domain.Models.Core.Aggregate.JournalEntries.Repository;
@@ -191,6 +193,10 @@ public static class DependencyInjection
         services.AddScoped<INotificationOutboxRepository, NotificationOutboxRepository>();
         services.AddScoped<IBudgetActivityReadModel, BudgetActivityReadModel>();
         services.AddScoped<ICashFlowForecastReadModel, CashFlowForecastReadModel>();
+        services.AddScoped<INetWorthReadModel, NetWorthReadModel>();
+        services.AddScoped<IExchangeRateRepository, ExchangeRateRepository>();
+        services.AddScoped<ICommodityQuoteRepository, CommodityQuoteRepository>();
+        services.AddScoped<IInflationIndexRepository, InflationIndexRepository>();
 
         return services;
     }

@@ -32,9 +32,11 @@ AST-02 requires manual current values now; AST-07..09 and RPT-09 need reproducib
 - Reports and queries that accept **`asOf`** must not read “current” valuation or lot remainders when an As-of date is supplied.
 - Integration golden tests (M4-T9) prove stability: run report at `T1`, mutate post-`T1` data, re-run at `T1` → identical outputs.
 
-### 5. Historical rates (placeholder)
+### 5. Historical rates and commodities (M4 B4)
 
-- Multi-basis net worth (AST-08) uses dated rate tables with **carry-forward** of the last known quote before `as_of`; dedicated ADR snippet will extend this ADR when rate schema lands in M4 B5. B1 does not persist rate tables.
+- **`exchange_rate`**: UTC `effective_at`; lookup via `ExchangeRateSelection` at end of civil `as_of` (see `AsOfCivilDate`).
+- **`commodity_quote`** / **`inflation_index_point`**: civil `effective_on`; lookup via `DatedQuoteSelection` (max `effective_on` where `effective_on <= as_of`, tie-break `created_at`).
+- Optional `ledger_id` on quotes: ledger row preferred over global row for the same kind/date rule.
 
 ## Consequences
 
