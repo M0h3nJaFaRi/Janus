@@ -107,6 +107,66 @@ internal sealed class ObligationRepository(JanusDbContext dbContext) : IObligati
             .OrderBy(o => o.Title)
             .ToListAsync(cancellationToken);
 
+    private IQueryable<Obligation> UtilityBills(Guid ledgerId) =>
+        dbContext.Obligations
+            .Where(o => o.LedgerId == ledgerId && o.Kind == ObligationKind.UtilityBill);
+
+    public Task<Obligation?> GetUtilityBillByIdAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default) =>
+        UtilityBills(ledgerId).AsNoTracking()
+            .Include("_utilityBill")
+            .FirstOrDefaultAsync(o => o.Id == obligationId, cancellationToken);
+
+    public Task<Obligation?> GetUtilityBillByIdForUpdateAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default) =>
+        UtilityBills(ledgerId)
+            .Include("_utilityBill")
+            .FirstOrDefaultAsync(o => o.Id == obligationId, cancellationToken);
+
+    public async Task<IReadOnlyList<Obligation>> ListUtilityBillsAsync(Guid ledgerId, CancellationToken cancellationToken = default) =>
+        await UtilityBills(ledgerId).AsNoTracking()
+            .Include("_utilityBill")
+            .OrderBy(o => o.Title)
+            .ToListAsync(cancellationToken);
+
+    private IQueryable<Obligation> Subscriptions(Guid ledgerId) =>
+        dbContext.Obligations
+            .Where(o => o.LedgerId == ledgerId && o.Kind == ObligationKind.Subscription);
+
+    public Task<Obligation?> GetSubscriptionByIdAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default) =>
+        Subscriptions(ledgerId).AsNoTracking()
+            .Include("_subscription")
+            .FirstOrDefaultAsync(o => o.Id == obligationId, cancellationToken);
+
+    public Task<Obligation?> GetSubscriptionByIdForUpdateAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default) =>
+        Subscriptions(ledgerId)
+            .Include("_subscription")
+            .FirstOrDefaultAsync(o => o.Id == obligationId, cancellationToken);
+
+    public async Task<IReadOnlyList<Obligation>> ListSubscriptionsAsync(Guid ledgerId, CancellationToken cancellationToken = default) =>
+        await Subscriptions(ledgerId).AsNoTracking()
+            .Include("_subscription")
+            .OrderBy(o => o.Title)
+            .ToListAsync(cancellationToken);
+
+    private IQueryable<Obligation> InsurancePolicies(Guid ledgerId) =>
+        dbContext.Obligations
+            .Where(o => o.LedgerId == ledgerId && o.Kind == ObligationKind.InsurancePolicy);
+
+    public Task<Obligation?> GetInsurancePolicyByIdAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default) =>
+        InsurancePolicies(ledgerId).AsNoTracking()
+            .Include("_insurancePolicy")
+            .FirstOrDefaultAsync(o => o.Id == obligationId, cancellationToken);
+
+    public Task<Obligation?> GetInsurancePolicyByIdForUpdateAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default) =>
+        InsurancePolicies(ledgerId)
+            .Include("_insurancePolicy")
+            .FirstOrDefaultAsync(o => o.Id == obligationId, cancellationToken);
+
+    public async Task<IReadOnlyList<Obligation>> ListInsurancePoliciesAsync(Guid ledgerId, CancellationToken cancellationToken = default) =>
+        await InsurancePolicies(ledgerId).AsNoTracking()
+            .Include("_insurancePolicy")
+            .OrderBy(o => o.Title)
+            .ToListAsync(cancellationToken);
+
     public async Task AddAsync(Obligation obligation, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(obligation);

@@ -33,5 +33,23 @@ public interface IObligationRepository
 
     Task<IReadOnlyList<Obligation>> ListBankGuaranteesAsync(Guid ledgerId, CancellationToken cancellationToken = default);
 
+    Task<Obligation?> GetUtilityBillByIdAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default);
+
+    Task<Obligation?> GetUtilityBillByIdForUpdateAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Obligation>> ListUtilityBillsAsync(Guid ledgerId, CancellationToken cancellationToken = default);
+
+    Task<Obligation?> GetSubscriptionByIdAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default);
+
+    Task<Obligation?> GetSubscriptionByIdForUpdateAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Obligation>> ListSubscriptionsAsync(Guid ledgerId, CancellationToken cancellationToken = default);
+
+    Task<Obligation?> GetInsurancePolicyByIdAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default);
+
+    Task<Obligation?> GetInsurancePolicyByIdForUpdateAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Obligation>> ListInsurancePoliciesAsync(Guid ledgerId, CancellationToken cancellationToken = default);
+
     Task AddAsync(Obligation obligation, CancellationToken cancellationToken = default);
 }

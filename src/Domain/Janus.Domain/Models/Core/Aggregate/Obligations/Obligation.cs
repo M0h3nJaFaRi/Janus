@@ -15,6 +15,9 @@ public sealed class Obligation : AggregateRoot<Guid>, ILedgerScoped
     private ObligationCheque? _cheque;
     private ObligationPromissoryNote? _promissoryNote;
     private ObligationBankGuarantee? _bankGuarantee;
+    private ObligationUtilityBill? _utilityBill;
+    private ObligationSubscription? _subscription;
+    private ObligationInsurancePolicy? _insurancePolicy;
 
     private Obligation()
     {
@@ -53,6 +56,15 @@ public sealed class Obligation : AggregateRoot<Guid>, ILedgerScoped
 
     /// <summary>Bank-guarantee details when kind is bank guarantee.</summary>
     public ObligationBankGuarantee? BankGuarantee => _bankGuarantee;
+
+    /// <summary>Utility-bill details when kind is utility bill.</summary>
+    public ObligationUtilityBill? UtilityBill => _utilityBill;
+
+    /// <summary>Subscription details when kind is subscription.</summary>
+    public ObligationSubscription? Subscription => _subscription;
+
+    /// <summary>Insurance policy details when kind is insurance.</summary>
+    public ObligationInsurancePolicy? InsurancePolicy => _insurancePolicy;
 
     /// <summary>Creates an installment-plan obligation with an initial schedule.</summary>
     public static Obligation CreateInstallmentPlan(
@@ -433,6 +445,200 @@ public sealed class Obligation : AggregateRoot<Guid>, ILedgerScoped
     public void ReleaseBankGuarantee(DateOnly releasedOn, DateTimeOffset occurredAtUtc = default) =>
         MutateBankGuarantee(g => g.TransitionTo(BankGuaranteeStatus.Released, releasedOn, occurredAtUtc), occurredAtUtc);
 
+    /// <summary>Creates a utility-bill obligation in registered status.</summary>
+    public static Obligation CreateUtilityBill(
+        Guid id,
+        Guid ledgerId,
+        string title,
+        ulong obligationAccountId,
+        string currencyCode,
+        string providerName,
+        string billId,
+        string paymentId,
+        DateOnly dueOn,
+        decimal amount,
+        string? memo = null,
+        ulong? createdBy = null,
+        DateTimeOffset occurredAtUtc = default)
+    {
+        var obligation = CreateSpecializedRoot(
+            id,
+            ledgerId,
+            ObligationKind.UtilityBill,
+            ObligationDirection.Payable,
+            title,
+            obligationAccountId,
+            currencyCode,
+            memo,
+            createdBy,
+            occurredAtUtc);
+
+        var bill = ObligationUtilityBill.CreateRegistered(
+            obligation.Id,
+            ledgerId,
+            providerName,
+            billId,
+            paymentId,
+            dueOn,
+            amount,
+            createdBy,
+            occurredAtUtc);
+        obligation.AttachUtilityBill(bill);
+        return obligation;
+    }
+
+    /// <summary>Creates a subscription obligation in active status.</summary>
+    public static Obligation CreateSubscription(
+        Guid id,
+        Guid ledgerId,
+        string title,
+        ulong obligationAccountId,
+        string currencyCode,
+        string providerName,
+        ushort billingIntervalDays,
+        DateOnly dueOn,
+        decimal amount,
+        string? memo = null,
+        ulong? createdBy = null,
+        DateTimeOffset occurredAtUtc = default)
+    {
+        var obligation = CreateSpecializedRoot(
+            id,
+            ledgerId,
+            ObligationKind.Subscription,
+            ObligationDirection.Payable,
+            title,
+            obligationAccountId,
+            currencyCode,
+            memo,
+            createdBy,
+            occurredAtUtc);
+
+        var subscription = ObligationSubscription.CreateActive(
+            obligation.Id,
+            ledgerId,
+            providerName,
+            billingIntervalDays,
+            dueOn,
+            amount,
+            createdBy,
+            occurredAtUtc);
+        obligation.AttachSubscription(subscription);
+        return obligation;
+    }
+
+    /// <summary>Creates an insurance-policy obligation in force.</summary>
+    public static Obligation CreateInsurancePolicy(
+        Guid id,
+        Guid ledgerId,
+        string title,
+        ulong obligationAccountId,
+        string currencyCode,
+        string insurerName,
+        string policyNumber,
+        DateOnly coverageEndsOn,
+        DateOnly premiumDueOn,
+        decimal premiumAmount,
+        string? memo = null,
+        ulong? createdBy = null,
+        DateTimeOffset occurredAtUtc = default)
+    {
+        var obligation = CreateSpecializedRoot(
+            id,
+            ledgerId,
+            ObligationKind.InsurancePolicy,
+            ObligationDirection.Payable,
+            title,
+            obligationAccountId,
+            currencyCode,
+            memo,
+            createdBy,
+            occurredAtUtc);
+
+        var policy = ObligationInsurancePolicy.CreateInForce(
+            obligation.Id,
+            ledgerId,
+            insurerName,
+            policyNumber,
+            coverageEndsOn,
+            premiumDueOn,
+            premiumAmount,
+            createdBy,
+            occurredAtUtc);
+        obligation.AttachInsurancePolicy(policy);
+        return obligation;
+    }
+
+    /// <summary>Marks a utility bill as due.</summary>
+    public void MarkUtilityBillDue(DateTimeOffset occurredAtUtc = default) =>
+        MutateUtilityBill(b => b.TransitionTo(UtilityBillStatus.Due, occurredAtUtc), occurredAtUtc);
+
+    /// <summary>Marks a utility bill as overdue.</summary>
+    public void MarkUtilityBillOverdue(DateTimeOffset occurredAtUtc = default) =>
+        MutateUtilityBill(b => b.TransitionTo(UtilityBillStatus.Overdue, occurredAtUtc), occurredAtUtc);
+
+    /// <summary>Cancels a utility bill.</summary>
+    public void CancelUtilityBill(DateTimeOffset occurredAtUtc = default) =>
+        MutateUtilityBill(b => b.TransitionTo(UtilityBillStatus.Cancelled, occurredAtUtc), occurredAtUtc);
+
+    /// <summary>Pays a utility bill with ledger links.</summary>
+    public void PayUtilityBill(
+        DateOnly paidOn,
+        Guid journalEntryId,
+        Guid ledgerTransactionId,
+        DateTimeOffset occurredAtUtc = default) =>
+        MutateUtilityBill(
+            b => b.RecordPayment(paidOn, journalEntryId, ledgerTransactionId, occurredAtUtc),
+            occurredAtUtc);
+
+    /// <summary>Marks subscription billing as due.</summary>
+    public void MarkSubscriptionBillingDue(DateTimeOffset occurredAtUtc = default) =>
+        MutateSubscription(s => s.TransitionTo(SubscriptionStatus.BillingDue, occurredAtUtc), occurredAtUtc);
+
+    /// <summary>Marks subscription as overdue.</summary>
+    public void MarkSubscriptionOverdue(DateTimeOffset occurredAtUtc = default) =>
+        MutateSubscription(s => s.TransitionTo(SubscriptionStatus.Overdue, occurredAtUtc), occurredAtUtc);
+
+    /// <summary>Cancels a subscription.</summary>
+    public void CancelSubscription(DateTimeOffset occurredAtUtc = default) =>
+        MutateSubscription(s => s.TransitionTo(SubscriptionStatus.Cancelled, occurredAtUtc), occurredAtUtc);
+
+    /// <summary>Pays subscription period with ledger links.</summary>
+    public void PaySubscription(
+        DateOnly paidOn,
+        Guid journalEntryId,
+        Guid ledgerTransactionId,
+        DateTimeOffset occurredAtUtc = default) =>
+        MutateSubscription(
+            s => s.RecordPayment(paidOn, journalEntryId, ledgerTransactionId, occurredAtUtc),
+            occurredAtUtc);
+
+    /// <summary>Marks insurance premium as due.</summary>
+    public void MarkInsurancePremiumDue(DateTimeOffset occurredAtUtc = default) =>
+        MutateInsurancePolicy(p => p.TransitionTo(InsurancePolicyStatus.PremiumDue, closedOn: null, occurredAtUtc), occurredAtUtc);
+
+    /// <summary>Lapses insurance for unpaid premium.</summary>
+    public void LapseInsurancePolicy(DateOnly lapsedOn, DateTimeOffset occurredAtUtc = default) =>
+        MutateInsurancePolicy(p => p.TransitionTo(InsurancePolicyStatus.Lapsed, lapsedOn, occurredAtUtc), occurredAtUtc);
+
+    /// <summary>Expires insurance coverage.</summary>
+    public void ExpireInsurancePolicy(DateOnly expiredOn, DateTimeOffset occurredAtUtc = default) =>
+        MutateInsurancePolicy(p => p.TransitionTo(InsurancePolicyStatus.Expired, expiredOn, occurredAtUtc), occurredAtUtc);
+
+    /// <summary>Cancels insurance policy.</summary>
+    public void CancelInsurancePolicy(DateTimeOffset occurredAtUtc = default) =>
+        MutateInsurancePolicy(p => p.TransitionTo(InsurancePolicyStatus.Cancelled, closedOn: null, occurredAtUtc), occurredAtUtc);
+
+    /// <summary>Pays insurance premium with ledger links.</summary>
+    public void PayInsurancePremium(
+        DateOnly paidOn,
+        Guid journalEntryId,
+        Guid ledgerTransactionId,
+        DateTimeOffset occurredAtUtc = default) =>
+        MutateInsurancePolicy(
+            p => p.RecordPremiumPayment(paidOn, journalEntryId, ledgerTransactionId, occurredAtUtc),
+            occurredAtUtc);
+
     /// <summary>Marks an installment as due.</summary>
     public void MarkInstallmentDue(Guid installmentId, DateTimeOffset occurredAtUtc = default)
     {
@@ -633,6 +839,96 @@ public sealed class Obligation : AggregateRoot<Guid>, ILedgerScoped
     private void PropagateBankGuaranteeEvents(ObligationBankGuarantee guarantee)
     {
         foreach (var ev in guarantee.CollectAndClearDomainEvents())
+            RaiseDomainEvent(ev);
+    }
+
+    private void AttachUtilityBill(ObligationUtilityBill bill)
+    {
+        if (_utilityBill is not null)
+            throw new InvalidOperationException("Utility bill details already attached.");
+
+        _utilityBill = bill;
+        PropagateUtilityBillEvents(bill);
+    }
+
+    private void AttachSubscription(ObligationSubscription subscription)
+    {
+        if (_subscription is not null)
+            throw new InvalidOperationException("Subscription details already attached.");
+
+        _subscription = subscription;
+        PropagateSubscriptionEvents(subscription);
+    }
+
+    private void AttachInsurancePolicy(ObligationInsurancePolicy policy)
+    {
+        if (_insurancePolicy is not null)
+            throw new InvalidOperationException("Insurance policy details already attached.");
+
+        _insurancePolicy = policy;
+        PropagateInsurancePolicyEvents(policy);
+    }
+
+    private void MutateUtilityBill(Action<ObligationUtilityBill> mutate, DateTimeOffset occurredAtUtc)
+    {
+        var bill = RequireUtilityBill();
+        mutate(bill);
+        PropagateUtilityBillEvents(bill);
+        RaiseDomainEvent(new ObligationEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
+    }
+
+    private void MutateSubscription(Action<ObligationSubscription> mutate, DateTimeOffset occurredAtUtc)
+    {
+        var subscription = RequireSubscription();
+        mutate(subscription);
+        PropagateSubscriptionEvents(subscription);
+        RaiseDomainEvent(new ObligationEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
+    }
+
+    private void MutateInsurancePolicy(Action<ObligationInsurancePolicy> mutate, DateTimeOffset occurredAtUtc)
+    {
+        var policy = RequireInsurancePolicy();
+        mutate(policy);
+        PropagateInsurancePolicyEvents(policy);
+        RaiseDomainEvent(new ObligationEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
+    }
+
+    private ObligationUtilityBill RequireUtilityBill()
+    {
+        if (Kind != ObligationKind.UtilityBill || _utilityBill is null)
+            throw new InvalidOperationException("Obligation is not a utility bill.");
+        return _utilityBill;
+    }
+
+    private ObligationSubscription RequireSubscription()
+    {
+        if (Kind != ObligationKind.Subscription || _subscription is null)
+            throw new InvalidOperationException("Obligation is not a subscription.");
+        return _subscription;
+    }
+
+    private ObligationInsurancePolicy RequireInsurancePolicy()
+    {
+        if (Kind != ObligationKind.InsurancePolicy || _insurancePolicy is null)
+            throw new InvalidOperationException("Obligation is not an insurance policy.");
+        return _insurancePolicy;
+    }
+
+    private void PropagateUtilityBillEvents(ObligationUtilityBill bill)
+    {
+        foreach (var ev in bill.CollectAndClearDomainEvents())
+            RaiseDomainEvent(ev);
+    }
+
+    private void PropagateSubscriptionEvents(ObligationSubscription subscription)
+    {
+        foreach (var ev in subscription.CollectAndClearDomainEvents())
+            RaiseDomainEvent(ev);
+    }
+
+    private void PropagateInsurancePolicyEvents(ObligationInsurancePolicy policy)
+    {
+        foreach (var ev in policy.CollectAndClearDomainEvents())
             RaiseDomainEvent(ev);
     }
 
