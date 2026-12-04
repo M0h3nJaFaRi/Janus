@@ -123,6 +123,8 @@ public sealed class Obligation : AggregateRoot<Guid>, ILedgerScoped
         string? sayadId = null,
         string? bankName = null,
         string? chequeNumber = null,
+        Guid? chequeBookId = null,
+        Guid? chequeLeafId = null,
         string? memo = null,
         ulong? createdBy = null,
         DateTimeOffset occurredAtUtc = default)
@@ -147,6 +149,8 @@ public sealed class Obligation : AggregateRoot<Guid>, ILedgerScoped
             sayadId,
             bankName,
             chequeNumber,
+            chequeBookId,
+            chequeLeafId,
             createdBy,
             occurredAtUtc);
         obligation.AttachCheque(cheque, occurredAtUtc);

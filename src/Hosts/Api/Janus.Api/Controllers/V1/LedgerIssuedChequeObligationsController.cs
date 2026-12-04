@@ -30,6 +30,8 @@ public sealed class LedgerIssuedChequeObligationsController(ICommandBus commands
                 body.SayadId,
                 body.BankName,
                 body.ChequeNumber,
+                body.ChequeBookId,
+                body.ChequeLeafId,
                 body.Memo,
                 idempotencyId),
             cancellationToken).ConfigureAwait(false);

@@ -41,6 +41,12 @@ public sealed class ObligationCheque : Entity<Guid>, ILedgerScoped
     /// <summary>Printed cheque serial on the leaf.</summary>
     public string? ChequeNumber { get; private set; }
 
+    /// <summary>Source cheque book when issued from a book (OBL-06).</summary>
+    public Guid? ChequeBookId { get; private set; }
+
+    /// <summary>Source leaf when issued from a book.</summary>
+    public Guid? ChequeLeafId { get; private set; }
+
     /// <summary>Issued-cheque status when <see cref="Kind"/> is <see cref="ObligationKind.IssuedCheque"/>.</summary>
     public IssuedChequeStatus? IssuedStatus { get; private set; }
 
@@ -65,11 +71,16 @@ public sealed class ObligationCheque : Entity<Guid>, ILedgerScoped
         string? sayadId = null,
         string? bankName = null,
         string? chequeNumber = null,
+        Guid? chequeBookId = null,
+        Guid? chequeLeafId = null,
         ulong? createdBy = null,
         DateTimeOffset occurredAtUtc = default)
     {
         if (amount <= 0m)
             throw new ArgumentOutOfRangeException(nameof(amount));
+
+        if (chequeLeafId.HasValue && !chequeBookId.HasValue)
+            throw new ArgumentException("Cheque book id is required when a leaf is specified.", nameof(chequeBookId));
 
         var at = DomainEventTiming.Resolve(occurredAtUtc);
         var cheque = new ObligationCheque(obligationId, createdBy)
@@ -81,6 +92,8 @@ public sealed class ObligationCheque : Entity<Guid>, ILedgerScoped
             SayadId = NormalizeOptional(sayadId),
             BankName = NormalizeOptional(bankName),
             ChequeNumber = NormalizeOptional(chequeNumber),
+            ChequeBookId = chequeBookId,
+            ChequeLeafId = chequeLeafId,
             IssuedStatus = IssuedChequeStatus.Draft,
         };
 

@@ -6,6 +6,8 @@ public sealed record ChequeDetailsDto(
     string? SayadId,
     string? BankName,
     string? ChequeNumber,
+    Guid? ChequeBookId,
+    Guid? ChequeLeafId,
     byte? IssuedStatus,
     byte? ReceivedStatus,
     DateOnly? ClearedOn,
