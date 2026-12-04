@@ -23,6 +23,26 @@ public sealed record AssetProfitLossDto(
     decimal? UnrealizedGainLoss,
     decimal RealizedGainLoss);
 
+public sealed record AssetDisposalLotAllocationDto(
+    Guid Id,
+    Guid LotId,
+    decimal Quantity,
+    decimal AllocatedCostBasis,
+    decimal AllocatedProceeds,
+    decimal RealizedGainLoss,
+    string CurrencyCode);
+
+public sealed record AssetDisposalDto(
+    Guid Id,
+    DateOnly DisposedOn,
+    decimal Quantity,
+    decimal GrossProceeds,
+    decimal DisposalFees,
+    decimal NetProceeds,
+    decimal TotalRealizedGainLoss,
+    string CurrencyCode,
+    IReadOnlyList<AssetDisposalLotAllocationDto> Allocations);
+
 public sealed record AssetDto(
     Guid Id,
     Guid LedgerId,
@@ -33,4 +53,5 @@ public sealed record AssetDto(
     string CurrencyCode,
     IReadOnlyList<AssetLotDto> Lots,
     IReadOnlyList<AssetValuationDto> Valuations,
+    IReadOnlyList<AssetDisposalDto> Disposals,
     AssetProfitLossDto? ProfitLossAsOf);

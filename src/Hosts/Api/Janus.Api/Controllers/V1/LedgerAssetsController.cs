@@ -5,6 +5,7 @@ using Common.Presentation.Api.VersionController.V1;
 using Janus.Api.Extensions;
 using Janus.Application.Contracts.Assets.AddAssetLot;
 using Janus.Application.Contracts.Assets.CreateAsset;
+using Janus.Application.Contracts.Assets.DisposeAsset;
 using Janus.Application.Contracts.Assets.GetAsset;
 using Janus.Application.Contracts.Assets.ListAssets;
 using Janus.Application.Contracts.Assets.RecordValuation;
@@ -76,6 +77,27 @@ public sealed class LedgerAssetsController(ICommandBus commands, IQueryBus queri
                 body.UnitCost,
                 body.AcquisitionFees,
                 body.AcquiredOn,
+                idempotencyId),
+            cancellationToken).ConfigureAwait(false);
+        return OkResponse(result);
+    }
+
+    [HttpPost("{assetId:guid}/disposals")]
+    public async Task<IActionResult> DisposeAsync(
+        [FromRoute] Guid ledgerId,
+        [FromRoute] Guid assetId,
+        [FromBody] DisposeAssetRequest body,
+        CancellationToken cancellationToken)
+    {
+        var idempotencyId = HttpContext.RequireIdempotencyId();
+        var result = await commands.SendAsync(
+            new DisposeAssetCommand(
+                ledgerId,
+                assetId,
+                body.DisposedOn,
+                body.Quantity,
+                body.GrossProceeds,
+                body.DisposalFees,
                 idempotencyId),
             cancellationToken).ConfigureAwait(false);
         return OkResponse(result);
