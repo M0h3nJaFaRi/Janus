@@ -13,6 +13,7 @@ using Janus.Domain.Models.Core.Aggregate.Categories;
 using Janus.Domain.Models.Core.Aggregate.Ingestion;
 using Janus.Domain.Models.Core.Aggregate.BudgetMonthLocks;
 using Janus.Domain.Models.Core.Aggregate.LedgerLiabilityProfiles;
+using Janus.Domain.Models.Core.Aggregate.Obligations;
 using Janus.Domain.Models.Core.Aggregate.LedgerRecurringRules;
 using Janus.Domain.Models.Core.Aggregate.LedgerTransactions;
 using Janus.Domain.Models.Core.Aggregate.Ledgers;
@@ -100,6 +101,8 @@ public sealed class JanusDbContext : BaseDbContext
     public DbSet<BudgetMonthLock> BudgetMonthLocks => Set<BudgetMonthLock>();
 
     public DbSet<BudgetMonthUnlockAudit> BudgetMonthUnlockAudits => Set<BudgetMonthUnlockAudit>();
+
+    public DbSet<Obligation> Obligations => Set<Obligation>();
 
     /// <inheritdoc />
     protected override Assembly ConfigurationsAssembly => typeof(JanusDbContext).Assembly;

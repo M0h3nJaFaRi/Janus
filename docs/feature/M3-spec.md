@@ -1,0 +1,63 @@
+# M3 — Obligations & cash flow (specification)
+
+> **Status:** In progress (batch **B1**: M3-T1/T2 ADRs + installment plans OBL-01/OBL-14).  
+> **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M3-obligations-cashflow.md`](../../prompts/M3-obligations-cashflow.md), [ADR 0010](../adr/0010-obligation-hierarchy-and-state-machines.md), [ADR 0011](../adr/0011-cash-flow-forecast-assumptions.md).
+
+## 1. Purpose
+
+M3 models payment commitments and projects future liquidity. B1 lays the obligation hierarchy, forecast assumptions (ADR), and **installment plans** with explicit per-line state machines and pay-with-journal atomicity.
+
+| Batch | Tasks | Feature IDs (primary) | Deliverable |
+|-------|-------|----------------------|-------------|
+| **B1** (this PR) | M3-T1, M3-T2 | OBL-01, OBL-14 | ADR 0010–0011; `M3-spec`; installment plan domain + API |
+| **B2** | M3-T3 | OBL-02, OBL-03 | Issued/received cheques |
+| **B3** | M3-T4 | OBL-04, OBL-05 | Promissory note, bank guarantee |
+| **B4** | M3-T5 | OBL-06, OBL-13 | Cheque book + bulk series |
+| **B5** | M3-T6 | OBL-07..09 | Bill, subscription, insurance |
+| **B6** | M3-T7 | OBL-10, PLT-07 | Reminders + outbox |
+| **B7** | M3-T8, M3-T9 | OBL-12, OBL-11 | Ra's-giri + forecast engine |
+| **B8** | M3-T10 | — | Full Obligations OpenAPI |
+
+**GitHub milestone:** M3 — Obligations. **Epic:** Part of #7.
+
+## 2. Obligation root (B1)
+
+- **`Obligation`** aggregate (`kind = InstallmentPlan` in B1).
+- **`direction`**: payable bank loan installments (OBL-01) vs. receivable debts (OBL-14).
+- **`obligation_account_id`**: liability or asset account for open balance tracking.
+- Child **`ObligationInstallment`** lines with amounts, `due_on`, and status machine (ADR 0010).
+
+## 3. Installment state machine (summary)
+
+`Scheduled → Due → Paid | Overdue | Prepaid` with early payment `Scheduled|Due → Prepaid`. Illegal transitions rejected in domain; full matrix covered in unit tests.
+
+## 4. Scope in this PR (B1)
+
+### In scope
+
+- ADR 0010 (hierarchy + installment machine), ADR 0011 (forecast assumptions).
+- Domain: `Obligation`, `ObligationInstallment`, `InstallmentObligationStateMachine`, `InstallmentLedgerPosting`.
+- EF: `obligation`, `obligation_installment`; migration `M3_InstallmentObligationFoundation`.
+- Application + API:
+  - Create/list/get installment plan
+  - Mark installment due / overdue (non-posting)
+  - Pay installment (atomic journal + transaction + status)
+
+### Out of scope (later batches)
+
+- Cheques, notes, guarantees, bills, reminders, forecast API, ra's-giri, full OpenAPI sweep.
+
+## 5. API (B1)
+
+Base route: `/api/v1/ledgers/{ledgerId}/obligations/installment-plans`
+
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/` | Create plan with installment schedule |
+| GET | `/` | List plans |
+| GET | `/{obligationId}` | Get plan with installments |
+| POST | `/{obligationId}/installments/{installmentId}/mark-due` | `Scheduled → Due` |
+| POST | `/{obligationId}/installments/{installmentId}/mark-overdue` | `Due → Overdue` |
+| POST | `/{obligationId}/installments/{installmentId}/pay` | Post payment; `→ Paid` or `Prepaid` |
+
+Mutating routes require `Idempotency-Key`.
