@@ -2752,6 +2752,318 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.ToTable("ledger", (string)null);
                 });
 
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.ObligationReminders.Entities.ObligationReminderStage", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<byte>("Channel")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("channel")
+                        .HasColumnOrder(3);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(7)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(8)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<int>("DaysBeforeDue")
+                        .HasColumnType("INT")
+                        .HasColumnName("days_before_due")
+                        .HasColumnOrder(2);
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(11)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(12)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(5);
+
+                    b.Property<TimeOnly>("LocalFireTime")
+                        .HasColumnType("TIME")
+                        .HasColumnName("local_fire_time")
+                        .HasColumnOrder(4);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(9)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(10)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<byte[]>("ScheduleId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("schedule_id")
+                        .HasColumnOrder(6);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(13)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_obligation_reminder_stage");
+
+                    b.HasIndex("ScheduleId")
+                        .HasDatabaseName("ix_obligation_reminder_stage_schedule_id");
+
+                    b.HasIndex("ScheduleId", "DaysBeforeDue", "Channel")
+                        .IsUnique()
+                        .HasDatabaseName("ux_obligation_reminder_stage_offset_channel");
+
+                    b.ToTable("obligation_reminder_stage", (string)null);
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.ObligationReminders.ObligationReminderSchedule", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(5)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(6)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(9)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(10)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("TINYINT(1)")
+                        .HasColumnName("is_enabled")
+                        .HasColumnOrder(3);
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(4);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(7)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(8)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<byte[]>("ObligationId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("obligation_id")
+                        .HasColumnOrder(2);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(11)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_obligation_reminder_schedule");
+
+                    b.HasIndex("IsEnabled")
+                        .HasDatabaseName("ix_obligation_reminder_schedule_enabled");
+
+                    b.HasIndex("LedgerId")
+                        .HasDatabaseName("ix_obligation_reminder_schedule_ledger_id");
+
+                    b.HasIndex("LedgerId", "ObligationId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_obligation_reminder_schedule_obligation");
+
+                    b.ToTable("obligation_reminder_schedule", (string)null);
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.ObligationReminders.ObligationReminderTrigger", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<byte>("Channel")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("channel")
+                        .HasColumnOrder(8);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(14)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(15)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<int>("DaysBeforeDue")
+                        .HasColumnType("INT")
+                        .HasColumnName("days_before_due")
+                        .HasColumnOrder(7);
+
+                    b.Property<string>("DedupKey")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)")
+                        .HasColumnName("dedup_key")
+                        .HasColumnOrder(10);
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(18)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(19)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<byte[]>("DueAnchorId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("due_anchor_id")
+                        .HasColumnOrder(5);
+
+                    b.Property<DateOnly>("DueOn")
+                        .HasColumnType("DATE")
+                        .HasColumnName("due_on")
+                        .HasColumnOrder(6);
+
+                    b.Property<DateTimeOffset>("FireAtUtc")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("fire_at_utc")
+                        .HasColumnOrder(9);
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(13);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(16)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(17)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<byte[]>("NotificationOutboxId")
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("notification_outbox_id")
+                        .HasColumnOrder(12);
+
+                    b.Property<byte[]>("ObligationId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("obligation_id")
+                        .HasColumnOrder(3);
+
+                    b.Property<byte[]>("ScheduleId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("schedule_id")
+                        .HasColumnOrder(2);
+
+                    b.Property<byte[]>("StageId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("stage_id")
+                        .HasColumnOrder(4);
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("status")
+                        .HasColumnOrder(11);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(20)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_obligation_reminder_trigger");
+
+                    b.HasIndex("DedupKey")
+                        .IsUnique()
+                        .HasDatabaseName("ux_obligation_reminder_trigger_dedup_key");
+
+                    b.HasIndex("LedgerId", "ScheduleId")
+                        .HasDatabaseName("ix_obligation_reminder_trigger_schedule");
+
+                    b.HasIndex("Status", "FireAtUtc")
+                        .HasDatabaseName("ix_obligation_reminder_trigger_status_fire");
+
+                    b.ToTable("obligation_reminder_trigger", (string)null);
+                });
+
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Obligations.Entities.ObligationBankGuarantee", b =>
                 {
                     b.Property<byte[]>("Id")
@@ -3873,6 +4185,126 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.ToTable("change_log", (string)null);
                 });
 
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.PlatformNotifications.NotificationOutboxMessage", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<int>("AttemptCount")
+                        .HasColumnType("INT")
+                        .HasColumnName("attempt_count")
+                        .HasColumnOrder(7);
+
+                    b.Property<byte>("Channel")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("channel")
+                        .HasColumnOrder(3);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(11)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(12)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(15)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(16)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<byte[]>("DeliveryId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("delivery_id")
+                        .HasColumnOrder(2);
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(512)
+                        .HasColumnType("varchar(512)")
+                        .HasColumnName("last_error")
+                        .HasColumnOrder(9);
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(10);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(13)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(14)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<DateTimeOffset?>("NextAttemptAtUtc")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("next_attempt_at_utc")
+                        .HasColumnOrder(8);
+
+                    b.Property<string>("PayloadJson")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("varchar(4000)")
+                        .HasColumnName("payload_json")
+                        .HasColumnOrder(5);
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("status")
+                        .HasColumnOrder(6);
+
+                    b.Property<string>("TemplateCode")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("template_code")
+                        .HasColumnOrder(4);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(17)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_notification_outbox");
+
+                    b.HasIndex("DeliveryId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_notification_outbox_delivery_id");
+
+                    b.HasIndex("LedgerId")
+                        .HasDatabaseName("ix_notification_outbox_ledger_id");
+
+                    b.HasIndex("Status", "NextAttemptAtUtc")
+                        .HasDatabaseName("ix_notification_outbox_status_next_attempt");
+
+                    b.ToTable("notification_outbox", (string)null);
+                });
+
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Tags.TransactionTag", b =>
                 {
                     b.Property<byte[]>("Id")
@@ -4239,6 +4671,16 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .HasConstraintName("fk_ledger_member_user_id");
                 });
 
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.ObligationReminders.Entities.ObligationReminderStage", b =>
+                {
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.ObligationReminders.ObligationReminderSchedule", null)
+                        .WithMany("_stages")
+                        .HasForeignKey("ScheduleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_obligation_reminder_stage_schedule_id");
+                });
+
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Obligations.Entities.ObligationBankGuarantee", b =>
                 {
                     b.HasOne("Janus.Domain.Models.Core.Aggregate.Obligations.Obligation", null)
@@ -4349,6 +4791,11 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.JournalEntries.JournalEntry", b =>
                 {
                     b.Navigation("_lines");
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.ObligationReminders.ObligationReminderSchedule", b =>
+                {
+                    b.Navigation("_stages");
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Obligations.Obligation", b =>

@@ -1,6 +1,6 @@
 # M3 — Obligations & cash flow (specification)
 
-> **Status:** In progress (batch **B5**: M3-T6 utility bills, subscriptions, insurance OBL-07..09).  
+> **Status:** In progress (batch **B6**: M3-T7 multi-stage reminders + notification outbox OBL-10, PLT-07).  
 > **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M3-obligations-cashflow.md`](../../prompts/M3-obligations-cashflow.md), [ADR 0010](../adr/0010-obligation-hierarchy-and-state-machines.md), [ADR 0011](../adr/0011-cash-flow-forecast-assumptions.md).
 
 ## 1. Purpose
@@ -13,8 +13,8 @@ M3 models payment commitments and projects future liquidity. B1 lays the obligat
 | **B2** | M3-T3 | OBL-02, OBL-03 | Issued/received cheques + state machines |
 | **B3** | M3-T4 | OBL-04, OBL-05 | Promissory note, bank guarantee |
 | **B4** | M3-T5 | OBL-06, OBL-13 | Cheque book + bulk series |
-| **B5** (this PR) | M3-T6 | OBL-07..09 | Bill, subscription, insurance |
-| **B6** | M3-T7 | OBL-10, PLT-07 | Reminders + outbox |
+| **B5** | M3-T6 | OBL-07..09 | Bill, subscription, insurance |
+| **B6** (this PR) | M3-T7 | OBL-10, PLT-07 | Reminders + notification outbox |
 | **B7** | M3-T8, M3-T9 | OBL-12, OBL-11 | Ra's-giri + forecast engine |
 | **B8** | M3-T10 | — | Full Obligations OpenAPI |
 
@@ -131,3 +131,27 @@ Base route: `/api/v1/ledgers/{ledgerId}/obligations/installment-plans`
 | POST | `/{obligationId}/installments/{installmentId}/pay` | Post payment; `→ Paid` or `Prepaid` |
 
 Mutating routes require `Idempotency-Key`.
+
+## 10. Multi-stage reminders and notification outbox (B6)
+
+### Reminder schedule (OBL-10)
+
+- **`obligation_reminder_schedule`** (1:1 with obligation) with child **`obligation_reminder_stage`** rows (`days_before_due`, channel, local `TIME` in **Asia/Tehran**).
+- **`obligation_reminder_trigger`** materializes each (obligation, due anchor, stage) with `fire_at_utc` and unique `dedup_key`.
+- Due anchors come from open installments, cheque/note/bill/subscription/insurance due dates via `ObligationDueAnchorResolver`.
+- Scheduler job **`ObligationReminderDispatchJob`**: refresh triggers + enqueue due rows to outbox (distributed lock, deterministic idempotency).
+
+### Notification outbox (PLT-07)
+
+- Table **`notification_outbox`**: `delivery_id`, channel, `template_code`, `payload_json`, status, retry metadata.
+- Port **`INotificationChannelSender`** (Infrastructure logging stub until SMS/push ACL adapters).
+- Scheduler job **`NotificationOutboxDispatcherJob`**: dispatch with exponential backoff.
+
+### API
+
+| Area | Base route | Notes |
+|------|------------|-------|
+| Reminders | `/api/v1/ledgers/{ledgerId}/obligations/{obligationId}/reminders` | `PUT` schedule, `GET`, `POST refresh-triggers` |
+| Outbox admin | `/api/v1/ledgers/{ledgerId}/platform/notification-outbox` | `GET` list (owner/editor), `POST {id}/requeue` (owner) |
+
+EF migration: `M3_RemindersNotificationOutbox`.

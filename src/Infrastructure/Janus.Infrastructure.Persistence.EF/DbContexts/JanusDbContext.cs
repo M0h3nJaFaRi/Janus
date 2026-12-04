@@ -14,7 +14,9 @@ using Janus.Domain.Models.Core.Aggregate.Ingestion;
 using Janus.Domain.Models.Core.Aggregate.BudgetMonthLocks;
 using Janus.Domain.Models.Core.Aggregate.ChequeBooks;
 using Janus.Domain.Models.Core.Aggregate.LedgerLiabilityProfiles;
+using Janus.Domain.Models.Core.Aggregate.ObligationReminders;
 using Janus.Domain.Models.Core.Aggregate.Obligations;
+using Janus.Domain.Models.Core.Aggregate.PlatformNotifications;
 using Janus.Domain.Models.Core.Aggregate.LedgerRecurringRules;
 using Janus.Domain.Models.Core.Aggregate.LedgerTransactions;
 using Janus.Domain.Models.Core.Aggregate.Ledgers;
@@ -106,6 +108,12 @@ public sealed class JanusDbContext : BaseDbContext
     public DbSet<Obligation> Obligations => Set<Obligation>();
 
     public DbSet<ChequeBook> ChequeBooks => Set<ChequeBook>();
+
+    public DbSet<ObligationReminderSchedule> ObligationReminderSchedules => Set<ObligationReminderSchedule>();
+
+    public DbSet<ObligationReminderTrigger> ObligationReminderTriggers => Set<ObligationReminderTrigger>();
+
+    public DbSet<NotificationOutboxMessage> NotificationOutboxMessages => Set<NotificationOutboxMessage>();
 
     /// <inheritdoc />
     protected override Assembly ConfigurationsAssembly => typeof(JanusDbContext).Assembly;

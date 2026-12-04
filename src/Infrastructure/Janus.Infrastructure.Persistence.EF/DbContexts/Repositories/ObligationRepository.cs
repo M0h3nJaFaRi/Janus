@@ -172,4 +172,15 @@ internal sealed class ObligationRepository(JanusDbContext dbContext) : IObligati
         ArgumentNullException.ThrowIfNull(obligation);
         await dbContext.Obligations.AddAsync(obligation, cancellationToken);
     }
+
+    public Task<Obligation?> GetByIdForReminderRefreshAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default) =>
+        dbContext.Obligations.AsNoTracking()
+            .Where(o => o.LedgerId == ledgerId && o.Id == obligationId)
+            .Include("_installments")
+            .Include("_cheque")
+            .Include("_promissoryNote")
+            .Include("_utilityBill")
+            .Include("_subscription")
+            .Include("_insurancePolicy")
+            .FirstOrDefaultAsync(cancellationToken);
 }
