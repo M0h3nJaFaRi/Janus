@@ -1,0 +1,103 @@
+using Common.Application.Cqrs.Abstractions.Commands.Bus;
+using Common.Application.Cqrs.Abstractions.Queries.Bus;
+using Common.Presentation.Api.Attributes;
+using Common.Presentation.Api.VersionController.V1;
+using Janus.Api.Extensions;
+using Janus.Application.Contracts.Assets.AddAssetLot;
+using Janus.Application.Contracts.Assets.CreateAsset;
+using Janus.Application.Contracts.Assets.GetAsset;
+using Janus.Application.Contracts.Assets.ListAssets;
+using Janus.Application.Contracts.Assets.RecordValuation;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Janus.Api.Controllers.V1;
+
+[ApiRoute("ledgers/{ledgerId:guid}/assets")]
+public sealed class LedgerAssetsController(ICommandBus commands, IQueryBus queries) : ControllerV1
+{
+    [HttpGet]
+    public async Task<IActionResult> ListAsync(
+        [FromRoute] Guid ledgerId,
+        [FromQuery] DateOnly? asOf,
+        CancellationToken cancellationToken)
+    {
+        var result = await queries.SendAsync(new ListAssetsQuery(ledgerId, asOf), cancellationToken).ConfigureAwait(false);
+        return OkResponse(result);
+    }
+
+    [HttpGet("{assetId:guid}")]
+    public async Task<IActionResult> GetAsync(
+        [FromRoute] Guid ledgerId,
+        [FromRoute] Guid assetId,
+        [FromQuery] DateOnly? asOf,
+        CancellationToken cancellationToken)
+    {
+        var result = await queries.SendAsync(new GetAssetQuery(ledgerId, assetId, asOf), cancellationToken).ConfigureAwait(false);
+        return OkResponse(result);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CreateAsync(
+        [FromRoute] Guid ledgerId,
+        [FromBody] CreateAssetRequest body,
+        CancellationToken cancellationToken)
+    {
+        var idempotencyId = HttpContext.RequireIdempotencyId();
+        var result = await commands.SendAsync(
+            new CreateAssetCommand(
+                ledgerId,
+                body.Name,
+                body.Kind,
+                body.AssetAccountId,
+                body.CurrencyCode,
+                body.Quantity,
+                body.UnitCost,
+                body.AcquisitionFees,
+                body.AcquiredOn,
+                body.Memo,
+                idempotencyId),
+            cancellationToken).ConfigureAwait(false);
+        return CreatedResponse(result);
+    }
+
+    [HttpPost("{assetId:guid}/lots")]
+    public async Task<IActionResult> AddLotAsync(
+        [FromRoute] Guid ledgerId,
+        [FromRoute] Guid assetId,
+        [FromBody] AddAssetLotRequest body,
+        CancellationToken cancellationToken)
+    {
+        var idempotencyId = HttpContext.RequireIdempotencyId();
+        var result = await commands.SendAsync(
+            new AddAssetLotCommand(
+                ledgerId,
+                assetId,
+                body.Quantity,
+                body.UnitCost,
+                body.AcquisitionFees,
+                body.AcquiredOn,
+                idempotencyId),
+            cancellationToken).ConfigureAwait(false);
+        return OkResponse(result);
+    }
+
+    [HttpPost("{assetId:guid}/valuations")]
+    public async Task<IActionResult> RecordValuationAsync(
+        [FromRoute] Guid ledgerId,
+        [FromRoute] Guid assetId,
+        [FromBody] RecordAssetValuationRequest body,
+        CancellationToken cancellationToken)
+    {
+        var idempotencyId = HttpContext.RequireIdempotencyId();
+        var result = await commands.SendAsync(
+            new RecordAssetValuationCommand(
+                ledgerId,
+                assetId,
+                body.EffectiveOn,
+                body.MarketValue,
+                body.Memo,
+                idempotencyId),
+            cancellationToken).ConfigureAwait(false);
+        return OkResponse(result);
+    }
+}

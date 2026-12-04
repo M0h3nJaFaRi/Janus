@@ -1,0 +1,191 @@
+using Common.Domain.Collections;
+using Common.Domain.Core;
+using Common.Domain.Events;
+using Janus.Domain.Models.Core.Abstractions;
+using Janus.Domain.Models.Core.Aggregate.Assets.Entities;
+using Janus.Domain.Models.Core.Aggregate.Assets.Enums;
+using Janus.Domain.Models.Core.Aggregate.Assets.Events;
+
+namespace Janus.Domain.Models.Core.Aggregate.Assets;
+
+/// <summary>Ledger-scoped capital asset or investment register row (AST-01).</summary>
+public sealed class Asset : AggregateRoot<Guid>, ILedgerScoped
+{
+    private readonly DomainCollection<AssetLot> _lots;
+    private readonly DomainCollection<AssetValuation> _valuations;
+
+    private Asset()
+    {
+        _lots = new DomainCollection<AssetLot>();
+        _valuations = new DomainCollection<AssetValuation>();
+    }
+
+    /// <inheritdoc />
+    public Guid LedgerId { get; private set; }
+
+    /// <summary>User-visible label.</summary>
+    public string Name { get; private set; } = null!;
+
+    /// <summary>Optional notes.</summary>
+    public string? Memo { get; private set; }
+
+    /// <summary>Asset classification.</summary>
+    public AssetKind Kind { get; private set; }
+
+    /// <summary>Chart asset account linked to this register row.</summary>
+    public ulong AssetAccountId { get; private set; }
+
+    /// <summary>Default ISO currency for lots and valuations.</summary>
+    public string CurrencyCode { get; private set; } = null!;
+
+    /// <summary>Acquisition lots ordered by sequence.</summary>
+    public IReadOnlyList<AssetLot> Lots => _lots;
+
+    /// <summary>Append-only valuation history.</summary>
+    public IReadOnlyList<AssetValuation> Valuations => _valuations;
+
+    /// <summary>Creates an asset with an initial purchase lot.</summary>
+    public static Asset CreateWithInitialLot(
+        Guid id,
+        Guid ledgerId,
+        string name,
+        AssetKind kind,
+        ulong assetAccountId,
+        string currencyCode,
+        decimal quantity,
+        decimal unitCost,
+        decimal acquisitionFees,
+        DateOnly acquiredOn,
+        string? memo = null,
+        ulong? createdBy = null,
+        DateTimeOffset occurredAtUtc = default)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            throw new ArgumentException("Name is required.", nameof(name));
+
+        var code = currencyCode.Trim().ToUpperInvariant();
+        if (code.Length != 3)
+            throw new ArgumentException("Currency code must be ISO 4217.", nameof(currencyCode));
+
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
+        var asset = new Asset(id, createdBy)
+        {
+            LedgerId = ledgerId,
+            Name = name.Trim(),
+            Memo = string.IsNullOrWhiteSpace(memo) ? null : memo.Trim(),
+            Kind = kind,
+            AssetAccountId = assetAccountId,
+            CurrencyCode = code,
+        };
+
+        var lot = AssetLot.Create(
+            Guid.CreateVersion7(),
+            ledgerId,
+            asset.Id,
+            1,
+            quantity,
+            unitCost,
+            acquisitionFees,
+            code,
+            acquiredOn,
+            createdBy,
+            at);
+
+        asset._lots.Add(lot);
+        foreach (var ev in lot.CollectAndClearDomainEvents())
+            asset.RaiseDomainEvent(ev);
+
+        asset.RaiseDomainEvent(new AssetCreatedEvent(ledgerId, asset.Id, kind, at));
+        return asset;
+    }
+
+    /// <summary>Adds another acquisition lot in the asset currency.</summary>
+    public AssetLot AddLot(
+        decimal quantity,
+        decimal unitCost,
+        decimal acquisitionFees,
+        DateOnly acquiredOn,
+        ulong? createdBy = null,
+        DateTimeOffset occurredAtUtc = default)
+    {
+        var sequence = _lots.Count + 1;
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
+        var lot = AssetLot.Create(
+            Guid.CreateVersion7(),
+            LedgerId,
+            Id,
+            sequence,
+            quantity,
+            unitCost,
+            acquisitionFees,
+            CurrencyCode,
+            acquiredOn,
+            createdBy,
+            at);
+
+        _lots.Add(lot);
+        foreach (var ev in lot.CollectAndClearDomainEvents())
+            RaiseDomainEvent(ev);
+
+        Touch(createdBy);
+        RaiseDomainEvent(new AssetEditedEvent(LedgerId, Id, at));
+        return lot;
+    }
+
+    /// <summary>Appends a manual valuation (AST-02).</summary>
+    public AssetValuation RecordManualValuation(
+        DateOnly effectiveOn,
+        decimal marketValue,
+        string? memo = null,
+        ulong? createdBy = null,
+        DateTimeOffset occurredAtUtc = default)
+    {
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
+        var row = AssetValuation.RecordManual(
+            Guid.CreateVersion7(),
+            LedgerId,
+            Id,
+            effectiveOn,
+            marketValue,
+            CurrencyCode,
+            memo,
+            createdBy,
+            at);
+
+        _valuations.Add(row);
+        foreach (var ev in row.CollectAndClearDomainEvents())
+            RaiseDomainEvent(ev);
+
+        Touch(createdBy);
+        RaiseDomainEvent(new AssetEditedEvent(LedgerId, Id, at));
+        return row;
+    }
+
+    /// <summary>Updates display metadata.</summary>
+    public void Update(string name, string? memo, ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            throw new ArgumentException("Name is required.", nameof(name));
+
+        Name = name.Trim();
+        Memo = string.IsNullOrWhiteSpace(memo) ? null : memo.Trim();
+        Touch(modifiedBy);
+
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
+        RaiseDomainEvent(new AssetEditedEvent(LedgerId, Id, at));
+    }
+
+    /// <summary>Soft-deletes the asset register row.</summary>
+    public void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        MarkAsRemoved(deletedBy);
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
+        RaiseDomainEvent(new AssetDeletedEvent(LedgerId, Id, at));
+    }
+
+    private Asset(Guid id, ulong? createdBy) : base(id, createdBy)
+    {
+        _lots = new DomainCollection<AssetLot>();
+        _valuations = new DomainCollection<AssetValuation>();
+    }
+}
