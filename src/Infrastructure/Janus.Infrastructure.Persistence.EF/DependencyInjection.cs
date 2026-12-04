@@ -194,6 +194,7 @@ public static class DependencyInjection
         services.AddScoped<IBudgetActivityReadModel, BudgetActivityReadModel>();
         services.AddScoped<ICashFlowForecastReadModel, CashFlowForecastReadModel>();
         services.AddScoped<INetWorthReadModel, NetWorthReadModel>();
+        services.AddScoped<ITaxDeductibleExpenseReadModel, TaxDeductibleExpenseReadModel>();
         services.AddScoped<IExchangeRateRepository, ExchangeRateRepository>();
         services.AddScoped<ICommodityQuoteRepository, CommodityQuoteRepository>();
         services.AddScoped<IInflationIndexRepository, InflationIndexRepository>();

@@ -16,7 +16,15 @@ public sealed class TransactionTag : AggregateRoot<Guid>, ILedgerScoped
     /// <summary>Case-insensitive unique name per ledger (enforced in application).</summary>
     public string Name { get; private set; } = null!;
 
-    public static TransactionTag Create(Guid id, Guid ledgerId, string name, ulong? createdBy = null)
+    /// <summary>When true, expenses with this tag appear on RPT-07.</summary>
+    public bool IsTaxDeductible { get; private set; }
+
+    public static TransactionTag Create(
+        Guid id,
+        Guid ledgerId,
+        string name,
+        bool isTaxDeductible = false,
+        ulong? createdBy = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
@@ -24,7 +32,14 @@ public sealed class TransactionTag : AggregateRoot<Guid>, ILedgerScoped
         {
             LedgerId = ledgerId,
             Name = name.Trim(),
+            IsTaxDeductible = isTaxDeductible,
         };
+    }
+
+    public void SetTaxDeductible(bool isTaxDeductible, ulong? modifiedBy = null)
+    {
+        IsTaxDeductible = isTaxDeductible;
+        Touch(modifiedBy);
     }
 
     public void Rename(string name, ulong? modifiedBy = null)

@@ -5564,44 +5564,50 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("created_at")
-                        .HasColumnOrder(4)
+                        .HasColumnOrder(5)
                         .HasComment("Record creation date and time in UTC.");
 
                     b.Property<ulong?>("CreatedBy")
                         .HasColumnType("bigint unsigned")
                         .HasColumnName("created_by")
-                        .HasColumnOrder(5)
+                        .HasColumnOrder(6)
                         .HasComment("Identifier of the user who created the record.");
 
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("deleted_at")
-                        .HasColumnOrder(8)
+                        .HasColumnOrder(9)
                         .HasComment("Record soft deletion date and time in UTC.");
 
                     b.Property<ulong?>("DeletedBy")
                         .HasColumnType("bigint unsigned")
                         .HasColumnName("deleted_by")
-                        .HasColumnOrder(9)
+                        .HasColumnOrder(10)
                         .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<ulong>("IsTaxDeductible")
+                        .HasColumnType("bit(1)")
+                        .HasColumnName("is_tax_deductible")
+                        .HasColumnOrder(3)
+                        .HasComment("RPT-07: include linked expenses on tax-deductible report.");
 
                     b.Property<byte[]>("LedgerId")
                         .IsRequired()
                         .HasColumnType("BINARY(16)")
                         .HasColumnName("ledger_id")
-                        .HasColumnOrder(3)
+                        .HasColumnOrder(4)
                         .HasComment("Owning ledger.");
 
                     b.Property<DateTimeOffset?>("ModifiedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("updated_at")
-                        .HasColumnOrder(6)
+                        .HasColumnOrder(7)
                         .HasComment("Last record modification date and time in UTC.");
 
                     b.Property<ulong?>("ModifiedBy")
                         .HasColumnType("bigint unsigned")
                         .HasColumnName("modified_by")
-                        .HasColumnOrder(7)
+                        .HasColumnOrder(8)
                         .HasComment("Identifier of the user who last modified the record.");
 
                     b.Property<string>("Name")
@@ -5616,7 +5622,7 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("bigint unsigned")
                         .HasColumnName("row_version")
-                        .HasColumnOrder(10)
+                        .HasColumnOrder(11)
                         .HasComment("Record version used for optimistic concurrency control.");
 
                     b.HasKey("Id")
