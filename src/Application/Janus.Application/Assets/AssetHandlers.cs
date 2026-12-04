@@ -102,6 +102,16 @@ internal sealed class CreateAssetCommandHandler(
             request.AcquiredOn,
             request.Memo);
 
+        if (request.PreciousMetalProfile is { } profile)
+        {
+            asset.ConfigurePreciousMetalProfile(
+                profile.WeightGrams,
+                profile.PurityKarat,
+                profile.MakingChargeAmount,
+                profile.TaxAmount,
+                profile.CoinDenomination);
+        }
+
         await assets.AddAsync(asset, cancellationToken).ConfigureAwait(false);
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return asset.ToDto();

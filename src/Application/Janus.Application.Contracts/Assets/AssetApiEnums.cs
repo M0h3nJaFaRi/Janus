@@ -7,4 +7,6 @@ public enum AssetKindApi : byte
     Investment = 1,
     Property = 2,
     Deposit = 3,
+    Gold = 4,
+    Coin = 5,
 }

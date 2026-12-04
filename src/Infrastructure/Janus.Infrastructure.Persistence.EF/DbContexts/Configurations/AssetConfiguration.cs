@@ -99,6 +99,12 @@ internal sealed class AssetConfiguration : JanusConfiguration<Asset, Guid>
             .HasForeignKey<AssetDepositInterestPlan>(x => x.AssetId)
             .HasConstraintName("fk_asset_deposit_interest_plan_asset_id")
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne<AssetPreciousMetalProfile>("_preciousMetalProfile")
+            .WithOne()
+            .HasForeignKey<AssetPreciousMetalProfile>(x => x.AssetId)
+            .HasConstraintName("fk_asset_precious_metal_profile_asset_id")
+            .OnDelete(DeleteBehavior.Cascade);
     }
 
     protected override void ConfigureIndexes(EntityTypeBuilder<Asset> builder)
@@ -117,6 +123,7 @@ internal sealed class AssetConfiguration : JanusConfiguration<Asset, Guid>
         builder.Ignore(x => x.Disposals);
         builder.Ignore(x => x.DepreciationSchedule);
         builder.Ignore(x => x.DepositInterestPlan);
+        builder.Ignore(x => x.PreciousMetalProfile);
         builder.Ignore(x => x.DomainEvents);
     }
 }

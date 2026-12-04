@@ -20,4 +20,12 @@ public enum AssetKind : byte
     /// <summary>Bank deposit or term deposit.</summary>
     [Description("سپرده")]
     Deposit = 3,
+
+    /// <summary>Bullion or jewelry tracked by weight and purity.</summary>
+    [Description("طلا")]
+    Gold = 4,
+
+    /// <summary>Minted coin tracked by weight, purity, and denomination.</summary>
+    [Description("سکه")]
+    Coin = 5,
 }

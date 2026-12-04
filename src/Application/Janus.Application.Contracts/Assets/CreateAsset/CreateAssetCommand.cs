@@ -14,4 +14,5 @@ public sealed record CreateAssetCommand(
     decimal AcquisitionFees,
     DateOnly AcquiredOn,
     string? Memo,
+    AssetPreciousMetalProfileInput? PreciousMetalProfile,
     Guid IdempotencyId) : IIdempotentCommand<AssetDto>;
