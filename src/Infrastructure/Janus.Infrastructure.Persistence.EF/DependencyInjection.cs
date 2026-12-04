@@ -17,6 +17,7 @@ using Janus.Domain.Models.Core.Aggregate.BudgetGoals.Repository;
 using Janus.Domain.Models.Core.Aggregate.BudgetPeriods.Repository;
 using Janus.Application.Budgeting.Ports;
 using Janus.Infrastructure.Persistence.EF.Read.Budgeting;
+using Janus.Domain.Models.Core.Aggregate.Assets.Repository;
 using Janus.Domain.Models.Core.Aggregate.Accounts.Repository;
 using Janus.Domain.Models.Core.Aggregate.JournalEntries.Repository;
 using Janus.Domain.Models.Core.Aggregate.Categories.Repository;
@@ -181,6 +182,7 @@ public static class DependencyInjection
         services.AddScoped<ILedgerRecurringOccurrenceRepository, LedgerRecurringOccurrenceRepository>();
         services.AddScoped<ILedgerLiabilityProfileRepository, LedgerLiabilityProfileRepository>();
         services.AddScoped<IBudgetMonthLockRepository, BudgetMonthLockRepository>();
+        services.AddScoped<IAssetRepository, AssetRepository>();
         services.AddScoped<IObligationRepository, ObligationRepository>();
         services.AddScoped<IChequeBookRepository, ChequeBookRepository>();
         services.AddScoped<IObligationReminderScheduleRepository, ObligationReminderScheduleRepository>();
