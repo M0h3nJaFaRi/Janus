@@ -55,4 +55,7 @@ public interface IObligationRepository
 
     /// <summary>Loads an obligation with all specialization navigations for reminder refresh.</summary>
     Task<Obligation?> GetByIdForReminderRefreshAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default);
+
+    /// <summary>Loads all obligations with navigations required for cash-flow projection.</summary>
+    Task<IReadOnlyList<Obligation>> ListForCashFlowForecastAsync(Guid ledgerId, CancellationToken cancellationToken = default);
 }

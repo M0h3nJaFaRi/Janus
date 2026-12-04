@@ -35,7 +35,9 @@ using Janus.Domain.Models.Core.Aggregate.Users.Repository;
 using Janus.Infrastructure.Persistence.EF.DbContexts.Repositories;
 using Janus.Application.Reporting.Ports;
 using Janus.Infrastructure.Persistence.EF.Read.Ledger;
+using Janus.Infrastructure.Persistence.EF.Read.Obligations;
 using Janus.Infrastructure.Persistence.EF.Read.Reporting;
+using Janus.Application.Obligations.Ports;
 using Janus.Infrastructure.Persistence.EF.Tenancy;
 using Janus.Infrastructure.Persistence.EF.UnitOfWorks;
 using Framework;
@@ -185,6 +187,7 @@ public static class DependencyInjection
         services.AddScoped<IObligationReminderTriggerRepository, ObligationReminderTriggerRepository>();
         services.AddScoped<INotificationOutboxRepository, NotificationOutboxRepository>();
         services.AddScoped<IBudgetActivityReadModel, BudgetActivityReadModel>();
+        services.AddScoped<ICashFlowForecastReadModel, CashFlowForecastReadModel>();
 
         return services;
     }
