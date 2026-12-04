@@ -8,4 +8,5 @@ public sealed record CreateAccountRequest(
   LiquidAccountKindApi? LiquidKind,
   LiabilityAccountKindApi? LiabilityKind,
   string CurrencyCode,
-  string? Code);
+  string? Code,
+  BudgetParticipationApi? BudgetParticipation);

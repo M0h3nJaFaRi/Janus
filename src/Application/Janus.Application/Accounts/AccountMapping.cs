@@ -16,6 +16,7 @@ internal static class AccountMapping
       (AccountTypeApi)account.Type,
       account.LiquidKind is null ? null : (LiquidAccountKindApi)account.LiquidKind,
       account.LiabilityKind is null ? null : (LiabilityAccountKindApi)account.LiabilityKind,
+      account.BudgetParticipation is null ? null : (BudgetParticipationApi)account.BudgetParticipation,
       account.CurrencyCode,
       account.IsSystem);
 
@@ -25,4 +26,10 @@ internal static class AccountMapping
 
   public static LiabilityAccountKind? ToDomain(this LiabilityAccountKindApi? kind) =>
     kind is null ? null : (LiabilityAccountKind)kind;
+
+  public static BudgetParticipation? ToDomain(this BudgetParticipationApi? participation) =>
+    participation is null ? null : (BudgetParticipation)participation;
+
+  public static BudgetParticipation ToDomain(this BudgetParticipationApi participation) =>
+    (BudgetParticipation)participation;
 }

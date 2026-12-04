@@ -1,6 +1,6 @@
 # M4 — Assets & net worth (specification)
 
-> **Status:** In progress (batch **B4**: M4-T5 delivered; B1–B3 merged).  
+> **Status:** In progress (batch **B6**: M4-T7 LED-11; B1–B4 merged; B5 #48 open).  
 > **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M4-assets-networth.md`](../../prompts/M4-assets-networth.md), [ADR 0012](../adr/0012-asset-lot-fifo-accounting.md), [ADR 0013](../adr/0013-asset-valuation-and-as-of.md).
 
 ## 1. Purpose
@@ -12,9 +12,9 @@ M4 records assets with purchase cost, manual valuations, FIFO portfolios, deprec
 | **B1** | M4-T1, M4-T2 | AST-01..03 | ADR 0012–0013; asset register + lots + append-only valuations; unrealized P&amp;L foundation |
 | **B2** | M4-T3 | AST-04 | `asset_disposal`, FIFO allocator, dispose API, golden vectors |
 | **B3** | M4-T4 | AST-05, AST-06 | Depreciation schedules; deposit interest accrual job |
-| **B4** (this PR) | M4-T5 | AST-07, AST-08 | Net worth + multi-basis (IRR / USD / gold gram) + inflation |
+| **B4** | M4-T5 | AST-07, AST-08 | Net worth + multi-basis (IRR / USD / gold gram) + inflation |
 | **B5** | M4-T6 | AST-09 | Gold/coin attributes |
-| **B6** | M4-T7 | LED-11 | On/off-budget asset accounts |
+| **B6** (this PR) | M4-T7 | LED-11 | On/off-budget asset accounts |
 | **B7** | M4-T8 | RPT-04..07, RPT-09 | Balance sheet, P&amp;L, net-worth trend, tax, As-of reports |
 | **B8** | M4-T9 | — | Golden dataset + spreadsheet parity |
 
@@ -65,14 +65,22 @@ M4 records assets with purchase cost, manual valuations, FIFO portfolios, deprec
 - **`MultiBasisNetWorthConverter`**: expresses functional net worth in **IRR**, **USD**, and **gold grams** (via IRR cross-rate + gram price).
 - Unit tests: dated carry-forward, FX orientation, ledger gold override, inflation ratio.
 
-## 9. Scope in this PR (B4)
+## 9. On/off-budget accounts (B6, LED-11)
+
+- **`BudgetParticipation`** on asset **`Account`** rows: `OnBudget` (liquid cash pool) vs `OffBudget` (net worth only).
+- Defaults (`AccountBudgetParticipationDefaults`): liquid asset → on-budget; non-liquid asset → off-budget; non-asset → `null`.
+- **Cash-flow forecast** opening liquid balance uses only on-budget liquid asset accounts (`ContributesToBudgetCashPool`).
+- **Asset create** requires linked account off-budget when `AssetKind` is not `Deposit`.
+- API: optional `budgetParticipation` on create; `PUT /api/v1/ledgers/{ledgerId}/accounts/{accountId}/budget-participation`.
+- EF migration `M4_AccountBudgetParticipation` + SQL backfill for existing asset rows.
+
+## 10. Scope in this PR (B6)
 
 ### In scope
 
-- EF migration `M4_NetWorthMultiBasis` (`exchange_rate`, `commodity_quote`, `inflation_index_point`).
-- Domain services above; read model + query handler; net-worth API.
-- Repositories for rates/quotes/index rows (append via persistence layer; public quote CRUD deferred to ACL/M5).
+- Domain enum + account mutation; defaults service; forecast and asset-create guards above.
+- Contracts, commands, validators, API mapping; migration with backfill.
 
 ### Out of scope (later batches)
 
-- Balance-sheet / trend report packaging (B7), gold coin attributes (B5), depreciation posting, spreadsheet golden parity (B8).
+- Balance-sheet / trend report packaging (B7), gold coin attributes (B5), spreadsheet golden parity (B8).

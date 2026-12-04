@@ -33,6 +33,12 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<ulong>("Id"));
 
+                    b.Property<byte?>("BudgetParticipation")
+                        .HasColumnType("tinyint unsigned")
+                        .HasColumnName("budget_participation")
+                        .HasColumnOrder(9)
+                        .HasComment("LED-11 on/off budget for asset accounts (ref: BudgetParticipation).");
+
                     b.Property<string>("Code")
                         .HasMaxLength(64)
                         .HasColumnType("varchar(64)")
@@ -43,13 +49,13 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("created_at")
-                        .HasColumnOrder(11)
+                        .HasColumnOrder(12)
                         .HasComment("Record creation date and time in UTC.");
 
                     b.Property<ulong?>("CreatedBy")
                         .HasColumnType("bigint unsigned")
                         .HasColumnName("created_by")
-                        .HasColumnOrder(12)
+                        .HasColumnOrder(13)
                         .HasComment("Identifier of the user who created the record.");
 
                     b.Property<string>("CurrencyCode")
@@ -63,13 +69,13 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("deleted_at")
-                        .HasColumnOrder(15)
+                        .HasColumnOrder(16)
                         .HasComment("Record soft deletion date and time in UTC.");
 
                     b.Property<ulong?>("DeletedBy")
                         .HasColumnType("bigint unsigned")
                         .HasColumnName("deleted_by")
-                        .HasColumnOrder(16)
+                        .HasColumnOrder(17)
                         .HasComment("Identifier of the user who deleted the record.");
 
                     b.Property<ulong>("IsSystem")
@@ -82,7 +88,7 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .IsRequired()
                         .HasColumnType("BINARY(16)")
                         .HasColumnName("ledger_id")
-                        .HasColumnOrder(9)
+                        .HasColumnOrder(10)
                         .HasComment("Foreign Key Ledger Table");
 
                     b.Property<byte?>("LiabilityKind")
@@ -100,13 +106,13 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.Property<DateTimeOffset?>("ModifiedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("updated_at")
-                        .HasColumnOrder(13)
+                        .HasColumnOrder(14)
                         .HasComment("Last record modification date and time in UTC.");
 
                     b.Property<ulong?>("ModifiedBy")
                         .HasColumnType("bigint unsigned")
                         .HasColumnName("modified_by")
-                        .HasColumnOrder(14)
+                        .HasColumnOrder(15)
                         .HasComment("Identifier of the user who last modified the record.");
 
                     b.Property<string>("Name")
@@ -120,7 +126,7 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.Property<ulong?>("ParentId")
                         .HasColumnType("BIGINT UNSIGNED")
                         .HasColumnName("parent_id")
-                        .HasColumnOrder(10)
+                        .HasColumnOrder(11)
                         .HasComment("Foreign Key Parent Account");
 
                     b.Property<byte>("Type")
@@ -133,7 +139,7 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("bigint unsigned")
                         .HasColumnName("row_version")
-                        .HasColumnOrder(17)
+                        .HasColumnOrder(18)
                         .HasComment("Record version used for optimistic concurrency control.");
 
                     b.HasKey("Id")

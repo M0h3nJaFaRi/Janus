@@ -12,4 +12,5 @@ public sealed record CreateAccountCommand(
   LiabilityAccountKindApi? LiabilityKind,
   string CurrencyCode,
   string? Code,
+  BudgetParticipationApi? BudgetParticipation,
   Guid IdempotencyId) : IIdempotentCommand<AccountDto>;

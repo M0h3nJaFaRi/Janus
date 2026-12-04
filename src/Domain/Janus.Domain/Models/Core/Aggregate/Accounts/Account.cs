@@ -3,6 +3,7 @@ using Common.Domain.Events;
 using Janus.Domain.Models.Core.Aggregate.Ledgers;
 using Janus.Domain.Models.Core.Aggregate.Accounts.Enums;
 using Janus.Domain.Models.Core.Aggregate.Accounts.Events;
+using Janus.Domain.Models.Core.Services;
 
 namespace Janus.Domain.Models.Core.Aggregate.Accounts;
 
@@ -48,6 +49,9 @@ public sealed class Account : AggregateRoot<ulong>
     /// </summary>
     public LiabilityAccountKind? LiabilityKind { get; private set; }
 
+    /// <summary>LED-11 budget scope for asset accounts; null for non-asset types.</summary>
+    public BudgetParticipation? BudgetParticipation { get; private set; }
+
     /// <summary>
     /// Ledger that owns this account.
     /// </summary>
@@ -71,6 +75,7 @@ public sealed class Account : AggregateRoot<ulong>
                                  bool isSystem = false,
                                  LiquidAccountKind? liquidKind = null,
                                  LiabilityAccountKind? liabilityKind = null,
+                                 BudgetParticipation? budgetParticipation = null,
                                  Account? parent = null,
                                  ulong? createdBy = null)
     {
@@ -83,6 +88,9 @@ public sealed class Account : AggregateRoot<ulong>
         if (liabilityKind is not null && type != AccountType.Liability)
             throw new ArgumentException("Liability kind applies only to liability accounts.", nameof(liabilityKind));
 
+        if (budgetParticipation is not null && type != AccountType.Asset)
+            throw new ArgumentException("Budget participation applies only to asset accounts.", nameof(budgetParticipation));
+
         var account = new Account()
         {
             Type = type,
@@ -93,6 +101,8 @@ public sealed class Account : AggregateRoot<ulong>
             IsSystem = isSystem,
             LiquidKind = liquidKind,
             LiabilityKind = liabilityKind,
+            BudgetParticipation = budgetParticipation
+                ?? AccountBudgetParticipationDefaults.ForNewAccount(type, liquidKind),
             CurrencyCode = currencyCode.Trim().ToUpperInvariant(),
             Code = string.IsNullOrWhiteSpace(code) ? null : code.Trim()
         };
@@ -123,12 +133,24 @@ public sealed class Account : AggregateRoot<ulong>
         IsSystem = incoming.IsSystem;
         LiquidKind = incoming.LiquidKind;
         LiabilityKind = incoming.LiabilityKind;
+        BudgetParticipation = incoming.BudgetParticipation;
         LedgerId = incoming.LedgerId;
         ParentId = incoming.ParentId;
         CurrencyCode = incoming.CurrencyCode;
 
         Touch(modifiedBy);
         
+        RaiseDomainEvent(new AccountEditedEvent(LedgerId, Id, DomainEventTiming.Resolve()));
+    }
+
+    /// <summary>Sets LED-11 participation for an asset account.</summary>
+    public void SetBudgetParticipation(BudgetParticipation participation, ulong? modifiedBy = null)
+    {
+        if (Type != AccountType.Asset)
+            throw new InvalidOperationException("Budget participation applies only to asset accounts.");
+
+        BudgetParticipation = participation;
+        Touch(modifiedBy);
         RaiseDomainEvent(new AccountEditedEvent(LedgerId, Id, DomainEventTiming.Resolve()));
     }
 
