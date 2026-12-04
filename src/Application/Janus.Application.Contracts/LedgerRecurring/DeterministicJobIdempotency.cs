@@ -30,6 +30,10 @@ public static class DeterministicJobIdempotency
     public static Guid ForReminderRefreshSweep(DateOnly asOfDate) =>
         HashGuid($"obligation-reminder-refresh:{asOfDate:yyyy-MM-dd}");
 
+    /// <summary>One deposit interest accrual run per UTC civil day.</summary>
+    public static Guid ForDepositInterestAccrual(DateOnly asOfDate) =>
+        HashGuid($"deposit-interest-accrual:{asOfDate:yyyy-MM-dd}");
+
     private static Guid HashGuid(string payload)
     {
         var bytes = Encoding.UTF8.GetBytes(payload);

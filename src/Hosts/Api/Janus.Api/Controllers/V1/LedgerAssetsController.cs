@@ -9,6 +9,8 @@ using Janus.Application.Contracts.Assets.DisposeAsset;
 using Janus.Application.Contracts.Assets.GetAsset;
 using Janus.Application.Contracts.Assets.ListAssets;
 using Janus.Application.Contracts.Assets.RecordValuation;
+using Janus.Application.Contracts.Assets.ConfigureDepreciation;
+using Janus.Application.Contracts.Assets.ConfigureDepositInterest;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Janus.Api.Controllers.V1;
@@ -118,6 +120,51 @@ public sealed class LedgerAssetsController(ICommandBus commands, IQueryBus queri
                 body.EffectiveOn,
                 body.MarketValue,
                 body.Memo,
+                idempotencyId),
+            cancellationToken).ConfigureAwait(false);
+        return OkResponse(result);
+    }
+
+    [HttpPut("{assetId:guid}/depreciation-schedule")]
+    public async Task<IActionResult> ConfigureDepreciationAsync(
+        [FromRoute] Guid ledgerId,
+        [FromRoute] Guid assetId,
+        [FromBody] ConfigureAssetDepreciationScheduleRequest body,
+        CancellationToken cancellationToken)
+    {
+        var idempotencyId = HttpContext.RequireIdempotencyId();
+        var result = await commands.SendAsync(
+            new ConfigureAssetDepreciationScheduleCommand(
+                ledgerId,
+                assetId,
+                body.Method,
+                body.DepreciableBasis,
+                body.SalvageValue,
+                body.LifeMonths,
+                body.DecliningBalanceMultiplier,
+                body.StartOn,
+                idempotencyId),
+            cancellationToken).ConfigureAwait(false);
+        return OkResponse(result);
+    }
+
+    [HttpPut("{assetId:guid}/deposit-interest-plan")]
+    public async Task<IActionResult> ConfigureDepositInterestAsync(
+        [FromRoute] Guid ledgerId,
+        [FromRoute] Guid assetId,
+        [FromBody] ConfigureAssetDepositInterestPlanRequest body,
+        CancellationToken cancellationToken)
+    {
+        var idempotencyId = HttpContext.RequireIdempotencyId();
+        var result = await commands.SendAsync(
+            new ConfigureAssetDepositInterestPlanCommand(
+                ledgerId,
+                assetId,
+                body.AnnualNominalRate,
+                body.AccrualDayOfMonth,
+                body.IncomeAccountId,
+                body.AccruesFrom,
+                body.IsActive,
                 idempotencyId),
             cancellationToken).ConfigureAwait(false);
         return OkResponse(result);

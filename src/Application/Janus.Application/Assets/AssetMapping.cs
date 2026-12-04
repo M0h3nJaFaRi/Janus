@@ -48,8 +48,53 @@ internal static class AssetMapping
             asset.Lots.OrderBy(l => l.SequenceNumber).Select(l => l.ToDto()).ToArray(),
             asset.Valuations.OrderByDescending(v => v.EffectiveOn).ThenByDescending(v => v.CreatedAt).Select(v => v.ToDto()).ToArray(),
             asset.Disposals.OrderBy(d => d.DisposedOn).ThenBy(d => d.CreatedAt).Select(d => d.ToDto()).ToArray(),
-            valuation is null ? null : plDto);
+            valuation is null ? null : plDto,
+            asset.DepreciationSchedule?.ToDto(),
+            asset.DepositInterestPlan?.ToDto());
     }
+
+    public static DepreciationMethod ToDomain(this DepreciationMethodApi method) => method switch
+    {
+        DepreciationMethodApi.StraightLine => DepreciationMethod.StraightLine,
+        DepreciationMethodApi.DecliningBalance => DepreciationMethod.DecliningBalance,
+        _ => throw new ArgumentOutOfRangeException(nameof(method), method, null),
+    };
+
+    public static DepreciationMethodApi ToApi(this DepreciationMethod method) => method switch
+    {
+        DepreciationMethod.StraightLine => DepreciationMethodApi.StraightLine,
+        DepreciationMethod.DecliningBalance => DepreciationMethodApi.DecliningBalance,
+        _ => throw new ArgumentOutOfRangeException(nameof(method), method, null),
+    };
+
+    private static AssetDepreciationScheduleDto ToDto(this AssetDepreciationSchedule schedule) =>
+        new(
+            schedule.Id,
+            schedule.Method.ToApi(),
+            schedule.DepreciableBasis,
+            schedule.SalvageValue,
+            schedule.LifeMonths,
+            schedule.DecliningBalanceMultiplier,
+            schedule.StartOn,
+            schedule.Periods.OrderBy(p => p.PeriodIndex).Select(p => p.ToDto()).ToArray());
+
+    private static AssetDepreciationPeriodDto ToDto(this AssetDepreciationPeriod period) =>
+        new(
+            period.Id,
+            period.PeriodIndex,
+            period.PeriodEndOn,
+            period.OpeningBookValue,
+            period.DepreciationAmount,
+            period.ClosingBookValue);
+
+    private static AssetDepositInterestPlanDto ToDto(this AssetDepositInterestPlan plan) =>
+        new(
+            plan.Id,
+            plan.AnnualNominalRate,
+            plan.AccrualDayOfMonth,
+            plan.IncomeAccountId,
+            plan.AccruesFrom,
+            plan.IsActive);
 
     public static AssetDisposalDto ToDto(this AssetDisposal disposal) =>
         new(

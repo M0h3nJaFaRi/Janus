@@ -27,6 +27,8 @@ public static class DependencyInjection
             ?? new ObligationReminderJobOptions();
         var notificationOutboxOptions = configuration.GetSection(NotificationOutboxJobOptions.SectionName).Get<NotificationOutboxJobOptions>()
             ?? new NotificationOutboxJobOptions();
+        var depositInterestOptions = configuration.GetSection(DepositInterestAccrualJobOptions.SectionName).Get<DepositInterestAccrualJobOptions>()
+            ?? new DepositInterestAccrualJobOptions();
 
         var quartzOptions = configuration.GetSection(QuartzSchedulerOptions.SectionName).Get<QuartzSchedulerOptions>()
             ?? new QuartzSchedulerOptions();
@@ -41,6 +43,8 @@ public static class DependencyInjection
             .Bind(configuration.GetSection(ObligationReminderJobOptions.SectionName));
         services.AddOptions<NotificationOutboxJobOptions>()
             .Bind(configuration.GetSection(NotificationOutboxJobOptions.SectionName));
+        services.AddOptions<DepositInterestAccrualJobOptions>()
+            .Bind(configuration.GetSection(DepositInterestAccrualJobOptions.SectionName));
 
         services.AddQuartz(q =>
         {
@@ -129,6 +133,19 @@ public static class DependencyInjection
                     .ForJob(NotificationOutboxDispatcherJob.JobIdentity)
                     .WithIdentity(NotificationOutboxDispatcherJob.TriggerIdentity)
                     .WithCronSchedule(notificationOutboxOptions.CronUtc, x => x.InTimeZone(TimeZoneInfo.Utc)));
+            }
+
+            if (depositInterestOptions.Enabled)
+            {
+                q.AddJob<DepositInterestAccrualJob>(opts => opts
+                    .WithIdentity(DepositInterestAccrualJob.JobIdentity)
+                    .UsingJobData("lockSeconds", depositInterestOptions.LockSeconds)
+                    .StoreDurably());
+
+                q.AddTrigger(opts => opts
+                    .ForJob(DepositInterestAccrualJob.JobIdentity)
+                    .WithIdentity(DepositInterestAccrualJob.TriggerIdentity)
+                    .WithCronSchedule(depositInterestOptions.CronUtc, x => x.InTimeZone(TimeZoneInfo.Utc)));
             }
         });
 
