@@ -82,6 +82,12 @@ internal sealed class ObligationConfiguration : JanusConfiguration<Obligation, G
             .HasForeignKey(x => x.ObligationId)
             .HasConstraintName("fk_obligation_installment_obligation_id")
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne<ObligationCheque>("_cheque")
+            .WithOne()
+            .HasForeignKey<ObligationCheque>(x => x.Id)
+            .HasConstraintName("fk_obligation_cheque_obligation_id")
+            .OnDelete(DeleteBehavior.Cascade);
     }
 
     protected override void ConfigureIndexes(EntityTypeBuilder<Obligation> builder)
@@ -96,6 +102,7 @@ internal sealed class ObligationConfiguration : JanusConfiguration<Obligation, G
     protected override void ConfigureIgnoredProperties(EntityTypeBuilder<Obligation> builder)
     {
         builder.Ignore(x => x.Installments);
+        builder.Ignore(x => x.Cheque);
         builder.Ignore(x => x.DomainEvents);
     }
 }

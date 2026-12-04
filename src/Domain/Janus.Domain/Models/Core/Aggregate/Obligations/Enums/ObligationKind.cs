@@ -8,4 +8,12 @@ public enum ObligationKind : byte
     /// <summary>Fixed schedule of installment lines (OBL-01 / OBL-14).</summary>
     [Description("اقساط")]
     InstallmentPlan = 1,
+
+    /// <summary>Payable post-dated cheque issued by the ledger (OBL-02).</summary>
+    [Description("چک صادره")]
+    IssuedCheque = 2,
+
+    /// <summary>Receivable cheque held by the ledger (OBL-03).</summary>
+    [Description("چک دریافتی")]
+    ReceivedCheque = 3,
 }

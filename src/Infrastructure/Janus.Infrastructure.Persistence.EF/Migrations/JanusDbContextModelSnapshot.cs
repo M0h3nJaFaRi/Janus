@@ -2558,6 +2558,133 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.ToTable("ledger", (string)null);
                 });
 
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Obligations.Entities.ObligationCheque", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("obligation_id")
+                        .HasColumnOrder(1)
+                        .HasComment("Shared PK/FK to obligation.");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("amount")
+                        .HasColumnOrder(4);
+
+                    b.Property<string>("BankName")
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)")
+                        .HasColumnName("bank_name")
+                        .HasColumnOrder(6);
+
+                    b.Property<string>("ChequeNumber")
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("cheque_number")
+                        .HasColumnOrder(7);
+
+                    b.Property<DateOnly?>("ClearedOn")
+                        .HasColumnType("DATE")
+                        .HasColumnName("cleared_on")
+                        .HasColumnOrder(10);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(14)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(15)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(18)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(19)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<DateOnly>("DueOn")
+                        .HasColumnType("DATE")
+                        .HasColumnName("due_on")
+                        .HasColumnOrder(3);
+
+                    b.Property<byte?>("IssuedStatus")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("issued_status")
+                        .HasColumnOrder(8);
+
+                    b.Property<byte[]>("JournalEntryId")
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("journal_entry_id")
+                        .HasColumnOrder(11);
+
+                    b.Property<byte>("Kind")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("kind")
+                        .HasColumnOrder(2);
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(13);
+
+                    b.Property<byte[]>("LedgerTransactionId")
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_transaction_id")
+                        .HasColumnOrder(12);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(16)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(17)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<byte?>("ReceivedStatus")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("received_status")
+                        .HasColumnOrder(9);
+
+                    b.Property<string>("SayadId")
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)")
+                        .HasColumnName("sayad_id")
+                        .HasColumnOrder(5);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(20)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_obligation_cheque");
+
+                    b.HasIndex("LedgerId")
+                        .HasDatabaseName("ix_obligation_cheque_ledger_id");
+
+                    b.HasIndex("LedgerId", "DueOn")
+                        .HasDatabaseName("ix_obligation_cheque_ledger_due_on");
+
+                    b.ToTable("obligation_cheque", (string)null);
+                });
+
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Obligations.Entities.ObligationInstallment", b =>
                 {
                     b.Property<byte[]>("Id")
@@ -3318,6 +3445,16 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .HasConstraintName("fk_ledger_member_user_id");
                 });
 
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Obligations.Entities.ObligationCheque", b =>
+                {
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Obligations.Obligation", null)
+                        .WithOne("_cheque")
+                        .HasForeignKey("Janus.Domain.Models.Core.Aggregate.Obligations.Entities.ObligationCheque", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_obligation_cheque_obligation_id");
+                });
+
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Obligations.Entities.ObligationInstallment", b =>
                 {
                     b.HasOne("Janus.Domain.Models.Core.Aggregate.Obligations.Obligation", null)
@@ -3367,6 +3504,8 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Obligations.Obligation", b =>
                 {
+                    b.Navigation("_cheque");
+
                     b.Navigation("_installments");
                 });
 #pragma warning restore 612, 618

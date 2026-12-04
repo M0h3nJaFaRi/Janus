@@ -1,6 +1,6 @@
 # M3 — Obligations & cash flow (specification)
 
-> **Status:** In progress (batch **B1**: M3-T1/T2 ADRs + installment plans OBL-01/OBL-14).  
+> **Status:** In progress (batch **B2**: M3-T3 issued/received cheques OBL-02/OBL-03).  
 > **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M3-obligations-cashflow.md`](../../prompts/M3-obligations-cashflow.md), [ADR 0010](../adr/0010-obligation-hierarchy-and-state-machines.md), [ADR 0011](../adr/0011-cash-flow-forecast-assumptions.md).
 
 ## 1. Purpose
@@ -9,8 +9,8 @@ M3 models payment commitments and projects future liquidity. B1 lays the obligat
 
 | Batch | Tasks | Feature IDs (primary) | Deliverable |
 |-------|-------|----------------------|-------------|
-| **B1** (this PR) | M3-T1, M3-T2 | OBL-01, OBL-14 | ADR 0010–0011; `M3-spec`; installment plan domain + API |
-| **B2** | M3-T3 | OBL-02, OBL-03 | Issued/received cheques |
+| **B1** | M3-T1, M3-T2 | OBL-01, OBL-14 | ADR 0010–0011; `M3-spec`; installment plan domain + API |
+| **B2** (this PR) | M3-T3 | OBL-02, OBL-03 | Issued/received cheques + state machines |
 | **B3** | M3-T4 | OBL-04, OBL-05 | Promissory note, bank guarantee |
 | **B4** | M3-T5 | OBL-06, OBL-13 | Cheque book + bulk series |
 | **B5** | M3-T6 | OBL-07..09 | Bill, subscription, insurance |
@@ -45,7 +45,14 @@ M3 models payment commitments and projects future liquidity. B1 lays the obligat
 
 ### Out of scope (later batches)
 
-- Cheques, notes, guarantees, bills, reminders, forecast API, ra's-giri, full OpenAPI sweep.
+- Notes, guarantees, bills, reminders, forecast API, ra's-giri, full OpenAPI sweep.
+
+## 6. Cheques (B2)
+
+- **`ObligationKind.IssuedCheque`** (payable, OBL-02): `Draft → Issued → Presented → Cleared | Bounced | Cancelled`.
+- **`ObligationKind.ReceivedCheque`** (receivable, OBL-03): `Received → Deposited → Cleared | Bounced`; also `Endorsed` and `Returned` from `Received`.
+- Side table **`obligation_cheque`** (1:1); clearance posts journal + ledger transaction atomically (reuses installment settlement legs).
+- API bases: `/api/v1/ledgers/{ledgerId}/obligations/issued-cheques` and `.../received-cheques`.
 
 ## 5. API (B1)
 
