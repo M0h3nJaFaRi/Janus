@@ -6,7 +6,7 @@ public sealed record InsurancePolicyDetailsDto(
     DateOnly CoverageEndsOn,
     DateOnly PremiumDueOn,
     decimal PremiumAmount,
-    byte Status,
+    InsurancePolicyStatusApi Status,
     DateOnly? PaidOn,
     DateOnly? ClosedOn,
     Guid? JournalEntryId,

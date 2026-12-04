@@ -143,10 +143,12 @@ public static class DependencyInjection
                     [new OpenApiSecuritySchemeReference(IngestionApiKeySecurityId, document)] = []
                 });
 
+            options.OperationFilter<IdempotencyKeyHeaderOperationFilter>();
+            options.OperationFilter<ApiProblemResponsesOperationFilter>();
+
             if (xmlAssembly is not null)
             {
                 var xmlPath = Path.Combine(AppContext.BaseDirectory, $"{xmlAssembly.GetName().Name}.xml");
-
                 if (File.Exists(xmlPath))
                     options.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
             }

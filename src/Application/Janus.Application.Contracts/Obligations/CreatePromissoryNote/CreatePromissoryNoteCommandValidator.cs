@@ -10,6 +10,6 @@ public sealed class CreatePromissoryNoteCommandValidator : AbstractValidator<Cre
         RuleFor(x => x.CurrencyCode).NotEmpty().Length(3);
         RuleFor(x => x.Amount).GreaterThan(0m);
         RuleFor(x => x.CounterpartyName).NotEmpty().MaximumLength(128);
-        RuleFor(x => x.Direction).Must(d => d is 0 or 1);
+        RuleFor(x => x.Direction).IsInEnum();
     }
 }

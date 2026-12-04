@@ -3,6 +3,7 @@ using Common.Application.Cqrs.Abstractions.Queries.Bus;
 using Common.Presentation.Api.Attributes;
 using Common.Presentation.Api.VersionController.V1;
 using Janus.Api.Extensions;
+using Janus.Api.OpenApi;
 using Janus.Application.Contracts.Obligations;
 using Janus.Application.Contracts.Obligations.CreateInsurancePolicy;
 using Janus.Application.Contracts.Obligations.InsurancePolicies;
@@ -11,6 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Janus.Api.Controllers.V1;
 
 [ApiRoute("ledgers/{ledgerId:guid}/obligations/insurance-policies")]
+[Tags(ObligationsApiTags.Obligations)]
 public sealed class LedgerInsurancePolicyObligationsController(ICommandBus commands, IQueryBus queries) : ControllerV1
 {
     [HttpPost]

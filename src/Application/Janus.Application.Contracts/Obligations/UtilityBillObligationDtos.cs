@@ -6,7 +6,7 @@ public sealed record UtilityBillDetailsDto(
     string PaymentId,
     DateOnly DueOn,
     decimal Amount,
-    byte Status,
+    UtilityBillStatusApi Status,
     DateOnly? PaidOn,
     Guid? JournalEntryId,
     Guid? LedgerTransactionId);

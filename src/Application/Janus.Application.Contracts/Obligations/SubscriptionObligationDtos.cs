@@ -2,10 +2,10 @@ namespace Janus.Application.Contracts.Obligations;
 
 public sealed record SubscriptionDetailsDto(
     string ProviderName,
-    ushort BillingIntervalDays,
+    int BillingIntervalDays,
     DateOnly DueOn,
     decimal Amount,
-    byte Status,
+    SubscriptionStatusApi Status,
     DateOnly? PaidOn,
     Guid? JournalEntryId,
     Guid? LedgerTransactionId);

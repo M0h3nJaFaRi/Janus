@@ -10,7 +10,7 @@ internal static class ObligationMapping
         new(
             obligation.Id,
             obligation.LedgerId,
-            (byte)obligation.Direction,
+            obligation.Direction.ToApi(),
             obligation.Title,
             obligation.Memo,
             obligation.ObligationAccountId,
@@ -23,7 +23,7 @@ internal static class ObligationMapping
             installment.SequenceNumber,
             installment.DueOn,
             installment.Amount,
-            (byte)installment.Status,
+            installment.Status.ToApi(),
             installment.PaidOn,
             installment.JournalEntryId,
             installment.LedgerTransactionId);
@@ -63,8 +63,8 @@ internal static class ObligationMapping
             cheque.ChequeNumber,
             cheque.ChequeBookId,
             cheque.ChequeLeafId,
-            cheque.IssuedStatus is null ? null : (byte)cheque.IssuedStatus,
-            cheque.ReceivedStatus is null ? null : (byte)cheque.ReceivedStatus,
+            cheque.IssuedStatus is { } issued ? issued.ToApi() : null,
+            cheque.ReceivedStatus is { } received ? received.ToApi() : null,
             cheque.ClearedOn,
             cheque.JournalEntryId,
             cheque.LedgerTransactionId);
@@ -75,7 +75,7 @@ internal static class ObligationMapping
         return new PromissoryNoteDto(
             obligation.Id,
             obligation.LedgerId,
-            (byte)obligation.Direction,
+            obligation.Direction.ToApi(),
             obligation.Title,
             obligation.Memo,
             obligation.ObligationAccountId,
@@ -102,8 +102,8 @@ internal static class ObligationMapping
             note.Amount,
             note.CounterpartyName,
             note.SerialNumber,
-            note.PayableStatus is null ? null : (byte)note.PayableStatus,
-            note.ReceivableStatus is null ? null : (byte)note.ReceivableStatus,
+            note.PayableStatus is { } payable ? payable.ToApi() : null,
+            note.ReceivableStatus is { } receivable ? receivable.ToApi() : null,
             note.SettledOn,
             note.JournalEntryId,
             note.LedgerTransactionId);
@@ -115,7 +115,7 @@ internal static class ObligationMapping
             guarantee.IssuingBankName,
             guarantee.ExpiresOn,
             guarantee.CollateralMemo,
-            (byte)guarantee.Status,
+            guarantee.Status.ToApi(),
             guarantee.ClosedOn);
 
     public static UtilityBillDto ToUtilityBillDto(this Obligation obligation)
@@ -134,7 +134,7 @@ internal static class ObligationMapping
                 bill.PaymentId,
                 bill.DueOn,
                 bill.Amount,
-                (byte)bill.Status,
+                bill.Status.ToApi(),
                 bill.PaidOn,
                 bill.JournalEntryId,
                 bill.LedgerTransactionId));
@@ -155,7 +155,7 @@ internal static class ObligationMapping
                 subscription.BillingIntervalDays,
                 subscription.DueOn,
                 subscription.Amount,
-                (byte)subscription.Status,
+                subscription.Status.ToApi(),
                 subscription.PaidOn,
                 subscription.JournalEntryId,
                 subscription.LedgerTransactionId));
@@ -177,7 +177,7 @@ internal static class ObligationMapping
                 policy.CoverageEndsOn,
                 policy.PremiumDueOn,
                 policy.PremiumAmount,
-                (byte)policy.Status,
+                policy.Status.ToApi(),
                 policy.PaidOn,
                 policy.ClosedOn,
                 policy.JournalEntryId,

@@ -1,9 +1,11 @@
+using Janus.Application.Contracts.Obligations;
+
 namespace Janus.Application.Contracts.Obligations.CreateInstallmentPlan;
 
 public sealed record InstallmentScheduleLineRequest(DateOnly DueOn, decimal Amount);
 
 public sealed record CreateInstallmentPlanRequest(
-    byte Direction,
+    ObligationDirectionApi Direction,
     string Title,
     ulong ObligationAccountId,
     string CurrencyCode,

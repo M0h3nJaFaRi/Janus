@@ -1,6 +1,6 @@
 # M3 — Obligations & cash flow (specification)
 
-> **Status:** In progress (batch **B6**: M3-T7 multi-stage reminders + notification outbox OBL-10, PLT-07).  
+> **Status:** In progress (batch **B8**: M3-T10 full Obligations API + OpenAPI).  
 > **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M3-obligations-cashflow.md`](../../prompts/M3-obligations-cashflow.md), [ADR 0010](../adr/0010-obligation-hierarchy-and-state-machines.md), [ADR 0011](../adr/0011-cash-flow-forecast-assumptions.md).
 
 ## 1. Purpose
@@ -14,9 +14,9 @@ M3 models payment commitments and projects future liquidity. B1 lays the obligat
 | **B3** | M3-T4 | OBL-04, OBL-05 | Promissory note, bank guarantee |
 | **B4** | M3-T5 | OBL-06, OBL-13 | Cheque book + bulk series |
 | **B5** | M3-T6 | OBL-07..09 | Bill, subscription, insurance |
-| **B6** (this PR) | M3-T7 | OBL-10, PLT-07 | Reminders + notification outbox |
+| **B6** | M3-T7 | OBL-10, PLT-07 | Reminders + notification outbox |
 | **B7** | M3-T8, M3-T9 | OBL-12, OBL-11 | Ra's-giri + forecast engine |
-| **B8** | M3-T10 | — | Full Obligations OpenAPI |
+| **B8** (this PR) | M3-T10 | — | Full Obligations API + OpenAPI polish |
 
 **GitHub milestone:** M3 — Obligations. **Epic:** Part of #7.
 
@@ -45,7 +45,7 @@ M3 models payment commitments and projects future liquidity. B1 lays the obligat
 
 ### Out of scope (later batches)
 
-- Bills, reminders, forecast API, ra's-giri, full OpenAPI sweep.
+- Full OpenAPI sweep (delivered in B8).
 
 ## 6. Cheques (B2)
 
@@ -180,3 +180,38 @@ EF migration: `M3_RemindersNotificationOutbox`.
 - Domain: `RasGiriCalculatorTests`, `CashFlowForecastEngineGoldenTests` (mixed obligations, recurring income, multi-currency via functional delegate).
 
 No new EF tables in B7 (read-side SQL over existing obligation, journal, recurring, and budget tables).
+
+## 12. API and OpenAPI completeness (B8)
+
+### Contracts
+
+- Typed `*Api` enums in `Janus.Application.Contracts.Obligations` for direction and obligation lifecycle statuses (installments, cheques, notes, guarantees, books, bills, subscriptions, insurance).
+- Request bodies for ra's-giri selection and reminder schedules live in Application.Contracts (not controller-nested types).
+
+### HTTP
+
+- All M3 obligation controllers tagged **`Obligations`** (cash-flow forecast tagged **`Cash flow`**).
+- Mutating routes continue to require `Idempotency-Key` (documented in OpenAPI via operation filter).
+
+### OpenAPI
+
+- Operation filters document `Idempotency-Key` on POST/PUT/PATCH/DELETE and standard RFC 7807 problem responses (400, 401, 403, 404, 409, 422, 500).
+- Integration smoke test parses `swagger/v1/swagger.json` and asserts obligation route prefixes, enum schemas, and idempotency header metadata.
+
+### Route index (v1)
+
+| Area | Base route |
+|------|------------|
+| Installment plans | `/api/v1/ledgers/{ledgerId}/obligations/installment-plans` |
+| Issued cheques | `.../obligations/issued-cheques` (+ `/bulk-series`) |
+| Received cheques | `.../obligations/received-cheques` |
+| Promissory notes | `.../obligations/promissory-notes` |
+| Bank guarantees | `.../obligations/bank-guarantees` |
+| Cheque books | `.../obligations/cheque-books` |
+| Utility bills | `.../obligations/utility-bills` |
+| Subscriptions | `.../obligations/subscriptions` |
+| Insurance | `.../obligations/insurance-policies` |
+| Reminders | `.../obligations/{obligationId}/reminders` |
+| Ra's-giri | `.../obligations/ras-giri` |
+| Forecast | `/api/v1/ledgers/{ledgerId}/cash-flow/forecast` |
+| Notification outbox | `.../platform/notification-outbox` |

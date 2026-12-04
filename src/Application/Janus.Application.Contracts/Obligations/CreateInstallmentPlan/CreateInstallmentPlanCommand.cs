@@ -5,7 +5,7 @@ namespace Janus.Application.Contracts.Obligations.CreateInstallmentPlan;
 
 public sealed record CreateInstallmentPlanCommand(
     Guid LedgerId,
-    byte Direction,
+    ObligationDirectionApi Direction,
     string Title,
     ulong ObligationAccountId,
     string CurrencyCode,

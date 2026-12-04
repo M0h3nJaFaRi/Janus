@@ -3,6 +3,7 @@ using Common.Application.Cqrs.Abstractions.Queries.Bus;
 using Common.Presentation.Api.Attributes;
 using Common.Presentation.Api.VersionController.V1;
 using Janus.Api.Extensions;
+using Janus.Api.OpenApi;
 using Janus.Application.Contracts.Obligations.CreateInstallmentPlan;
 using Janus.Application.Contracts.Obligations.GetInstallmentPlan;
 using Janus.Application.Contracts.Obligations.ListInstallmentPlans;
@@ -14,6 +15,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Janus.Api.Controllers.V1;
 
 [ApiRoute("ledgers/{ledgerId:guid}/obligations/installment-plans")]
+[Tags(ObligationsApiTags.Obligations)]
 public sealed class LedgerInstallmentPlanObligationsController(ICommandBus commands, IQueryBus queries) : ControllerV1
 {
     [HttpPost]

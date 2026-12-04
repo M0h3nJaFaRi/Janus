@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 
 namespace Janus.Api.IntegrationTests;
 
@@ -45,5 +46,15 @@ public sealed class ApiSmokeTests : IClassFixture<JanusApiWebApplicationFactory>
         Assert.Contains("/api/v1/ledgers/{ledgerId}/transactions", body, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("/api/v1/platform/currencies", body, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("/api/v1/client/settings/schema", body, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task OpenApi_documents_m3_obligations_surface()
+    {
+        var response = await _client.GetAsync("swagger/v1/swagger.json");
+        response.EnsureSuccessStatusCode();
+        await using var stream = await response.Content.ReadAsStreamAsync();
+        using var document = await JsonDocument.ParseAsync(stream);
+        ObligationsOpenApiAssertions.AssertDocument(document);
     }
 }

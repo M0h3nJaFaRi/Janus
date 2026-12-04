@@ -3,12 +3,14 @@ using Common.Application.Cqrs.Abstractions.Queries.Bus;
 using Common.Presentation.Api.Attributes;
 using Common.Presentation.Api.VersionController.V1;
 using Janus.Api.Extensions;
+using Janus.Api.OpenApi;
 using Janus.Application.Contracts.Obligations.Reminders;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Janus.Api.Controllers.V1;
 
 [ApiRoute("ledgers/{ledgerId:guid}/obligations/{obligationId:guid}/reminders")]
+[Tags(ObligationsApiTags.Obligations)]
 public sealed class LedgerObligationRemindersController(ICommandBus commands, IQueryBus queries) : ControllerV1
 {
     [HttpPut]
@@ -48,5 +50,3 @@ public sealed class LedgerObligationRemindersController(ICommandBus commands, IQ
         return OkResponse(result);
     }
 }
-
-public sealed record PutObligationReminderScheduleRequest(bool IsEnabled, IReadOnlyList<ObligationReminderStageDto> Stages);

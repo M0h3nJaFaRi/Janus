@@ -3,6 +3,7 @@ using Common.Application.Cqrs.Abstractions.Queries.Bus;
 using Common.Presentation.Api.Attributes;
 using Common.Presentation.Api.VersionController.V1;
 using Janus.Api.Extensions;
+using Janus.Api.OpenApi;
 using Janus.Application.Contracts.Obligations;
 using Janus.Application.Contracts.Obligations.CreateSubscription;
 using Janus.Application.Contracts.Obligations.Subscriptions;
@@ -11,6 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Janus.Api.Controllers.V1;
 
 [ApiRoute("ledgers/{ledgerId:guid}/obligations/subscriptions")]
+[Tags(ObligationsApiTags.Obligations)]
 public sealed class LedgerSubscriptionObligationsController(ICommandBus commands, IQueryBus queries) : ControllerV1
 {
     [HttpPost]

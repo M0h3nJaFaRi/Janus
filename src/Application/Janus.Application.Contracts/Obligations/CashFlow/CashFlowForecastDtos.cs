@@ -1,3 +1,5 @@
+using Janus.Application.Contracts.Obligations;
+
 namespace Janus.Application.Contracts.Obligations.CashFlow;
 
 public enum CashFlowCertaintyApi : byte
@@ -12,12 +14,6 @@ public enum CashFlowSourceKindApi : byte
     ObligationSingleDue = 1,
     RecurringOccurrence = 2,
     BudgetEnvelope = 3,
-}
-
-public enum ObligationDirectionApi : byte
-{
-    Payable = 0,
-    Receivable = 1,
 }
 
 public sealed record CashFlowForecastMovementDto(

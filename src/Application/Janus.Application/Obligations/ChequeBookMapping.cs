@@ -17,5 +17,5 @@ internal static class ChequeBookMapping
             book.Leaves.OrderBy(l => l.SequenceNumber).Select(l => l.ToDto()).ToArray());
 
     private static ChequeLeafDto ToDto(this ChequeLeaf leaf) =>
-        new(leaf.Id, leaf.SequenceNumber, leaf.SerialNumber, (byte)leaf.Status, leaf.IssuedChequeObligationId);
+        new(leaf.Id, leaf.SequenceNumber, leaf.SerialNumber, leaf.Status.ToApi(), leaf.IssuedChequeObligationId);
 }

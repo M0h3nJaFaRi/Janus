@@ -6,7 +6,7 @@ public sealed record BankGuaranteeDetailsDto(
     string IssuingBankName,
     DateOnly ExpiresOn,
     string? CollateralMemo,
-    byte Status,
+    BankGuaranteeStatusApi Status,
     DateOnly? ClosedOn);
 
 public sealed record BankGuaranteeDto(
