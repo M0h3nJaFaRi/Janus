@@ -183,6 +183,7 @@ public static class DependencyInjection
         services.AddScoped<ILedgerLiabilityProfileRepository, LedgerLiabilityProfileRepository>();
         services.AddScoped<IBudgetMonthLockRepository, BudgetMonthLockRepository>();
         services.AddScoped<IAssetRepository, AssetRepository>();
+        services.AddScoped<IAssetDepositInterestAccrualRepository, AssetDepositInterestAccrualRepository>();
         services.AddScoped<IObligationRepository, ObligationRepository>();
         services.AddScoped<IChequeBookRepository, ChequeBookRepository>();
         services.AddScoped<IObligationReminderScheduleRepository, ObligationReminderScheduleRepository>();

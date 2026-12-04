@@ -15,6 +15,8 @@ public sealed class Asset : AggregateRoot<Guid>, ILedgerScoped
     private readonly DomainCollection<AssetLot> _lots;
     private readonly DomainCollection<AssetValuation> _valuations;
     private readonly DomainCollection<AssetDisposal> _disposals;
+    private AssetDepreciationSchedule? _depreciationSchedule;
+    private AssetDepositInterestPlan? _depositInterestPlan;
 
     private Asset()
     {
@@ -49,6 +51,12 @@ public sealed class Asset : AggregateRoot<Guid>, ILedgerScoped
 
     /// <summary>FIFO disposals in recorded order.</summary>
     public IReadOnlyList<AssetDisposal> Disposals => _disposals;
+
+    /// <summary>Configured depreciation schedule when present (AST-05).</summary>
+    public AssetDepreciationSchedule? DepreciationSchedule => _depreciationSchedule;
+
+    /// <summary>Deposit interest automation settings when present (AST-06).</summary>
+    public AssetDepositInterestPlan? DepositInterestPlan => _depositInterestPlan;
 
     /// <summary>Creates an asset with an initial purchase lot.</summary>
     public static Asset CreateWithInitialLot(
@@ -207,6 +215,88 @@ public sealed class Asset : AggregateRoot<Guid>, ILedgerScoped
 
     /// <summary>Cumulative realized P&amp;L from all disposals.</summary>
     public decimal TotalRealizedGainLoss() => _disposals.Sum(d => d.TotalRealizedGainLoss);
+
+    /// <summary>Replaces the depreciation schedule with a newly generated row set (AST-05).</summary>
+    public AssetDepreciationSchedule ConfigureDepreciationSchedule(
+        DepreciationMethod method,
+        decimal depreciableBasis,
+        decimal salvageValue,
+        int lifeMonths,
+        decimal decliningBalanceMultiplier,
+        DateOnly startOn,
+        ulong? createdBy = null,
+        DateTimeOffset occurredAtUtc = default)
+    {
+        if (Kind == AssetKind.Deposit)
+            throw new InvalidOperationException("Deposit assets are not depreciated.");
+
+        var rows = DepreciationScheduleGenerator.Generate(
+            method, depreciableBasis, salvageValue, lifeMonths, decliningBalanceMultiplier, startOn);
+
+        var scheduleId = Guid.CreateVersion7();
+        var periods = DepreciationScheduleGenerator.ToEntities(LedgerId, scheduleId, rows, createdBy);
+
+        _depreciationSchedule = AssetDepreciationSchedule.Create(
+            scheduleId,
+            LedgerId,
+            Id,
+            method,
+            depreciableBasis,
+            salvageValue,
+            lifeMonths,
+            decliningBalanceMultiplier,
+            startOn,
+            periods,
+            createdBy);
+
+        Touch(createdBy);
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
+        RaiseDomainEvent(new AssetEditedEvent(LedgerId, Id, at));
+        return _depreciationSchedule;
+    }
+
+    /// <summary>Creates or updates automatic deposit interest settings (AST-06).</summary>
+    public AssetDepositInterestPlan ConfigureDepositInterestPlan(
+        decimal annualNominalRate,
+        byte accrualDayOfMonth,
+        ulong incomeAccountId,
+        DateOnly accruesFrom,
+        bool isActive,
+        ulong? createdBy = null,
+        DateTimeOffset occurredAtUtc = default)
+    {
+        if (Kind != AssetKind.Deposit)
+            throw new InvalidOperationException("Deposit interest applies only to deposit assets.");
+
+        if (_depositInterestPlan is null)
+        {
+            _depositInterestPlan = AssetDepositInterestPlan.Create(
+                Guid.CreateVersion7(),
+                LedgerId,
+                Id,
+                annualNominalRate,
+                accrualDayOfMonth,
+                incomeAccountId,
+                accruesFrom,
+                isActive,
+                createdBy);
+        }
+        else
+        {
+            _depositInterestPlan.Replace(
+                annualNominalRate,
+                accrualDayOfMonth,
+                incomeAccountId,
+                accruesFrom,
+                isActive,
+                createdBy);
+        }
+
+        Touch(createdBy);
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
+        RaiseDomainEvent(new AssetEditedEvent(LedgerId, Id, at));
+        return _depositInterestPlan;
+    }
 
     /// <summary>Updates display metadata.</summary>
     public void Update(string name, string? memo, ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)

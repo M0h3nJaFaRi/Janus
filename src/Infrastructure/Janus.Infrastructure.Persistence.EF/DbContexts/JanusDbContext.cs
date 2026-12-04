@@ -7,6 +7,7 @@ using Janus.Domain.Models.Core.Aggregate.BudgetEnvelopes;
 using Janus.Domain.Models.Core.Aggregate.BudgetGoals;
 using Janus.Domain.Models.Core.Aggregate.BudgetPeriods;
 using Janus.Domain.Models.Core.Aggregate.Assets;
+using Janus.Domain.Models.Core.Aggregate.Assets.Entities;
 using Janus.Domain.Models.Core.Aggregate.Accounts;
 using Janus.Domain.Models.Core.Aggregate.JournalEntries;
 using Janus.Domain.Models.Core.Aggregate.JournalEntries.Entities;
@@ -107,6 +108,8 @@ public sealed class JanusDbContext : BaseDbContext
     public DbSet<BudgetMonthUnlockAudit> BudgetMonthUnlockAudits => Set<BudgetMonthUnlockAudit>();
 
     public DbSet<Asset> Assets => Set<Asset>();
+
+    public DbSet<AssetDepositInterestAccrual> AssetDepositInterestAccruals => Set<AssetDepositInterestAccrual>();
 
     public DbSet<Obligation> Obligations => Set<Obligation>();
 

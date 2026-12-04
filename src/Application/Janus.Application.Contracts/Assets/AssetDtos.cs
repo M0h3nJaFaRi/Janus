@@ -54,4 +54,6 @@ public sealed record AssetDto(
     IReadOnlyList<AssetLotDto> Lots,
     IReadOnlyList<AssetValuationDto> Valuations,
     IReadOnlyList<AssetDisposalDto> Disposals,
-    AssetProfitLossDto? ProfitLossAsOf);
+    AssetProfitLossDto? ProfitLossAsOf,
+    AssetDepreciationScheduleDto? DepreciationSchedule,
+    AssetDepositInterestPlanDto? DepositInterestPlan);
