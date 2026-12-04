@@ -16,4 +16,12 @@ public enum ObligationKind : byte
     /// <summary>Receivable cheque held by the ledger (OBL-03).</summary>
     [Description("چک دریافتی")]
     ReceivedCheque = 3,
+
+    /// <summary>Promissory note payable or receivable (OBL-04).</summary>
+    [Description("سفته")]
+    PromissoryNote = 4,
+
+    /// <summary>Bank guarantee issued by a bank (OBL-05).</summary>
+    [Description("ضمانت‌نامه")]
+    BankGuarantee = 5,
 }

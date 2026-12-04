@@ -66,4 +66,53 @@ internal static class ObligationMapping
             cheque.ClearedOn,
             cheque.JournalEntryId,
             cheque.LedgerTransactionId);
+
+    public static PromissoryNoteDto ToPromissoryNoteDto(this Obligation obligation)
+    {
+        var note = obligation.PromissoryNote ?? throw new InvalidOperationException("Missing promissory-note details.");
+        return new PromissoryNoteDto(
+            obligation.Id,
+            obligation.LedgerId,
+            (byte)obligation.Direction,
+            obligation.Title,
+            obligation.Memo,
+            obligation.ObligationAccountId,
+            obligation.CurrencyCode,
+            note.ToDetailsDto());
+    }
+
+    public static BankGuaranteeDto ToBankGuaranteeDto(this Obligation obligation)
+    {
+        var guarantee = obligation.BankGuarantee ?? throw new InvalidOperationException("Missing bank-guarantee details.");
+        return new BankGuaranteeDto(
+            obligation.Id,
+            obligation.LedgerId,
+            obligation.Title,
+            obligation.Memo,
+            obligation.ObligationAccountId,
+            obligation.CurrencyCode,
+            guarantee.ToDetailsDto());
+    }
+
+    private static PromissoryNoteDetailsDto ToDetailsDto(this ObligationPromissoryNote note) =>
+        new(
+            note.DueOn,
+            note.Amount,
+            note.CounterpartyName,
+            note.SerialNumber,
+            note.PayableStatus is null ? null : (byte)note.PayableStatus,
+            note.ReceivableStatus is null ? null : (byte)note.ReceivableStatus,
+            note.SettledOn,
+            note.JournalEntryId,
+            note.LedgerTransactionId);
+
+    private static BankGuaranteeDetailsDto ToDetailsDto(this ObligationBankGuarantee guarantee) =>
+        new(
+            guarantee.Amount,
+            guarantee.BeneficiaryName,
+            guarantee.IssuingBankName,
+            guarantee.ExpiresOn,
+            guarantee.CollateralMemo,
+            (byte)guarantee.Status,
+            guarantee.ClosedOn);
 }

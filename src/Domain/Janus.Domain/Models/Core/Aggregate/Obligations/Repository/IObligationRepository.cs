@@ -21,5 +21,17 @@ public interface IObligationRepository
 
     Task<IReadOnlyList<Obligation>> ListReceivedChequesAsync(Guid ledgerId, CancellationToken cancellationToken = default);
 
+    Task<Obligation?> GetPromissoryNoteByIdAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default);
+
+    Task<Obligation?> GetPromissoryNoteByIdForUpdateAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Obligation>> ListPromissoryNotesAsync(Guid ledgerId, CancellationToken cancellationToken = default);
+
+    Task<Obligation?> GetBankGuaranteeByIdAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default);
+
+    Task<Obligation?> GetBankGuaranteeByIdForUpdateAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Obligation>> ListBankGuaranteesAsync(Guid ledgerId, CancellationToken cancellationToken = default);
+
     Task AddAsync(Obligation obligation, CancellationToken cancellationToken = default);
 }

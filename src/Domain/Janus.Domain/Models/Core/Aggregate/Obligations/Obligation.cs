@@ -13,6 +13,8 @@ public sealed class Obligation : AggregateRoot<Guid>, ILedgerScoped
 {
     private readonly DomainCollection<ObligationInstallment> _installments;
     private ObligationCheque? _cheque;
+    private ObligationPromissoryNote? _promissoryNote;
+    private ObligationBankGuarantee? _bankGuarantee;
 
     private Obligation()
     {
@@ -45,6 +47,12 @@ public sealed class Obligation : AggregateRoot<Guid>, ILedgerScoped
 
     /// <summary>Cheque details when kind is issued or received cheque.</summary>
     public ObligationCheque? Cheque => _cheque;
+
+    /// <summary>Promissory-note details when kind is promissory note.</summary>
+    public ObligationPromissoryNote? PromissoryNote => _promissoryNote;
+
+    /// <summary>Bank-guarantee details when kind is bank guarantee.</summary>
+    public ObligationBankGuarantee? BankGuarantee => _bankGuarantee;
 
     /// <summary>Creates an installment-plan obligation with an initial schedule.</summary>
     public static Obligation CreateInstallmentPlan(
@@ -119,7 +127,7 @@ public sealed class Obligation : AggregateRoot<Guid>, ILedgerScoped
         ulong? createdBy = null,
         DateTimeOffset occurredAtUtc = default)
     {
-        var obligation = CreateChequeRoot(
+        var obligation = CreateSpecializedRoot(
             id,
             ledgerId,
             ObligationKind.IssuedCheque,
@@ -161,7 +169,7 @@ public sealed class Obligation : AggregateRoot<Guid>, ILedgerScoped
         ulong? createdBy = null,
         DateTimeOffset occurredAtUtc = default)
     {
-        var obligation = CreateChequeRoot(
+        var obligation = CreateSpecializedRoot(
             id,
             ledgerId,
             ObligationKind.ReceivedCheque,
@@ -239,6 +247,188 @@ public sealed class Obligation : AggregateRoot<Guid>, ILedgerScoped
             c => c.RecordClearance(clearedOn, journalEntryId, ledgerTransactionId, occurredAtUtc),
             occurredAtUtc);
 
+    /// <summary>Creates a payable promissory-note obligation in draft.</summary>
+    public static Obligation CreatePayablePromissoryNote(
+        Guid id,
+        Guid ledgerId,
+        string title,
+        ulong obligationAccountId,
+        string currencyCode,
+        DateOnly dueOn,
+        decimal amount,
+        string counterpartyName,
+        string? serialNumber = null,
+        string? memo = null,
+        ulong? createdBy = null,
+        DateTimeOffset occurredAtUtc = default)
+    {
+        var obligation = CreateSpecializedRoot(
+            id,
+            ledgerId,
+            ObligationKind.PromissoryNote,
+            ObligationDirection.Payable,
+            title,
+            obligationAccountId,
+            currencyCode,
+            memo,
+            createdBy,
+            occurredAtUtc);
+
+        var note = ObligationPromissoryNote.CreatePayableDraft(
+            obligation.Id,
+            ledgerId,
+            dueOn,
+            amount,
+            counterpartyName,
+            serialNumber,
+            createdBy,
+            occurredAtUtc);
+        obligation.AttachPromissoryNote(note);
+        return obligation;
+    }
+
+    /// <summary>Creates a receivable promissory-note obligation.</summary>
+    public static Obligation CreateReceivablePromissoryNote(
+        Guid id,
+        Guid ledgerId,
+        string title,
+        ulong obligationAccountId,
+        string currencyCode,
+        DateOnly dueOn,
+        decimal amount,
+        string counterpartyName,
+        string? serialNumber = null,
+        string? memo = null,
+        ulong? createdBy = null,
+        DateTimeOffset occurredAtUtc = default)
+    {
+        var obligation = CreateSpecializedRoot(
+            id,
+            ledgerId,
+            ObligationKind.PromissoryNote,
+            ObligationDirection.Receivable,
+            title,
+            obligationAccountId,
+            currencyCode,
+            memo,
+            createdBy,
+            occurredAtUtc);
+
+        var note = ObligationPromissoryNote.CreateReceivable(
+            obligation.Id,
+            ledgerId,
+            dueOn,
+            amount,
+            counterpartyName,
+            serialNumber,
+            createdBy,
+            occurredAtUtc);
+        obligation.AttachPromissoryNote(note);
+        return obligation;
+    }
+
+    /// <summary>Creates a bank-guarantee obligation in issued status.</summary>
+    public static Obligation CreateBankGuarantee(
+        Guid id,
+        Guid ledgerId,
+        string title,
+        ulong obligationAccountId,
+        string currencyCode,
+        decimal amount,
+        string beneficiaryName,
+        string issuingBankName,
+        DateOnly expiresOn,
+        string? collateralMemo = null,
+        string? memo = null,
+        ulong? createdBy = null,
+        DateTimeOffset occurredAtUtc = default)
+    {
+        var obligation = CreateSpecializedRoot(
+            id,
+            ledgerId,
+            ObligationKind.BankGuarantee,
+            ObligationDirection.Payable,
+            title,
+            obligationAccountId,
+            currencyCode,
+            memo,
+            createdBy,
+            occurredAtUtc);
+
+        var guarantee = ObligationBankGuarantee.CreateIssued(
+            obligation.Id,
+            ledgerId,
+            amount,
+            beneficiaryName,
+            issuingBankName,
+            expiresOn,
+            collateralMemo,
+            createdBy,
+            occurredAtUtc);
+        obligation.AttachBankGuarantee(guarantee);
+        return obligation;
+    }
+
+    /// <summary>Issues a payable promissory note to counterparty.</summary>
+    public void IssuePayablePromissoryNote(DateTimeOffset occurredAtUtc = default) =>
+        MutatePayablePromissoryNote(n => n.TransitionPayable(PayablePromissoryNoteStatus.Issued, occurredAtUtc), occurredAtUtc);
+
+    /// <summary>Marks a payable promissory note as due.</summary>
+    public void MarkPayablePromissoryNoteDue(DateTimeOffset occurredAtUtc = default) =>
+        MutatePayablePromissoryNote(n => n.TransitionPayable(PayablePromissoryNoteStatus.Due, occurredAtUtc), occurredAtUtc);
+
+    /// <summary>Defaults a payable promissory note.</summary>
+    public void DefaultPayablePromissoryNote(DateTimeOffset occurredAtUtc = default) =>
+        MutatePayablePromissoryNote(n => n.TransitionPayable(PayablePromissoryNoteStatus.Defaulted, occurredAtUtc), occurredAtUtc);
+
+    /// <summary>Cancels a payable promissory note.</summary>
+    public void CancelPayablePromissoryNote(DateTimeOffset occurredAtUtc = default) =>
+        MutatePayablePromissoryNote(n => n.TransitionPayable(PayablePromissoryNoteStatus.Cancelled, occurredAtUtc), occurredAtUtc);
+
+    /// <summary>Settles a payable promissory note with ledger links.</summary>
+    public void SettlePayablePromissoryNote(
+        DateOnly settledOn,
+        Guid journalEntryId,
+        Guid ledgerTransactionId,
+        DateTimeOffset occurredAtUtc = default) =>
+        MutatePayablePromissoryNote(
+            n => n.RecordSettlement(settledOn, journalEntryId, ledgerTransactionId, payable: true, occurredAtUtc),
+            occurredAtUtc);
+
+    /// <summary>Marks a receivable promissory note as due.</summary>
+    public void MarkReceivablePromissoryNoteDue(DateTimeOffset occurredAtUtc = default) =>
+        MutateReceivablePromissoryNote(n => n.TransitionReceivable(ReceivablePromissoryNoteStatus.Due, occurredAtUtc), occurredAtUtc);
+
+    /// <summary>Defaults a receivable promissory note.</summary>
+    public void DefaultReceivablePromissoryNote(DateTimeOffset occurredAtUtc = default) =>
+        MutateReceivablePromissoryNote(n => n.TransitionReceivable(ReceivablePromissoryNoteStatus.Defaulted, occurredAtUtc), occurredAtUtc);
+
+    /// <summary>Returns a receivable promissory note to counterparty.</summary>
+    public void ReturnReceivablePromissoryNote(DateTimeOffset occurredAtUtc = default) =>
+        MutateReceivablePromissoryNote(n => n.TransitionReceivable(ReceivablePromissoryNoteStatus.Returned, occurredAtUtc), occurredAtUtc);
+
+    /// <summary>Collects a receivable promissory note with ledger links.</summary>
+    public void CollectReceivablePromissoryNote(
+        DateOnly settledOn,
+        Guid journalEntryId,
+        Guid ledgerTransactionId,
+        DateTimeOffset occurredAtUtc = default) =>
+        MutateReceivablePromissoryNote(
+            n => n.RecordSettlement(settledOn, journalEntryId, ledgerTransactionId, payable: false, occurredAtUtc),
+            occurredAtUtc);
+
+    /// <summary>Activates a bank guarantee.</summary>
+    public void ActivateBankGuarantee(DateTimeOffset occurredAtUtc = default) =>
+        MutateBankGuarantee(g => g.TransitionTo(BankGuaranteeStatus.Active, closedOn: null, occurredAtUtc), occurredAtUtc);
+
+    /// <summary>Expires a bank guarantee.</summary>
+    public void ExpireBankGuarantee(DateOnly expiredOn, DateTimeOffset occurredAtUtc = default) =>
+        MutateBankGuarantee(g => g.TransitionTo(BankGuaranteeStatus.Expired, expiredOn, occurredAtUtc), occurredAtUtc);
+
+    /// <summary>Releases a bank guarantee.</summary>
+    public void ReleaseBankGuarantee(DateOnly releasedOn, DateTimeOffset occurredAtUtc = default) =>
+        MutateBankGuarantee(g => g.TransitionTo(BankGuaranteeStatus.Released, releasedOn, occurredAtUtc), occurredAtUtc);
+
     /// <summary>Marks an installment as due.</summary>
     public void MarkInstallmentDue(Guid installmentId, DateTimeOffset occurredAtUtc = default)
     {
@@ -287,7 +477,7 @@ public sealed class Obligation : AggregateRoot<Guid>, ILedgerScoped
             RaiseDomainEvent(ev);
     }
 
-    private static Obligation CreateChequeRoot(
+    private static Obligation CreateSpecializedRoot(
         Guid id,
         Guid ledgerId,
         ObligationKind kind,
@@ -364,6 +554,81 @@ public sealed class Obligation : AggregateRoot<Guid>, ILedgerScoped
     private void PropagateChequeEvents(ObligationCheque cheque)
     {
         foreach (var ev in cheque.CollectAndClearDomainEvents())
+            RaiseDomainEvent(ev);
+    }
+
+    private void AttachPromissoryNote(ObligationPromissoryNote note)
+    {
+        if (_promissoryNote is not null)
+            throw new InvalidOperationException("Promissory note details already attached.");
+
+        _promissoryNote = note;
+        PropagatePromissoryNoteEvents(note);
+    }
+
+    private void AttachBankGuarantee(ObligationBankGuarantee guarantee)
+    {
+        if (_bankGuarantee is not null)
+            throw new InvalidOperationException("Bank guarantee details already attached.");
+
+        _bankGuarantee = guarantee;
+        PropagateBankGuaranteeEvents(guarantee);
+    }
+
+    private void MutatePayablePromissoryNote(Action<ObligationPromissoryNote> mutate, DateTimeOffset occurredAtUtc)
+    {
+        var note = RequirePayablePromissoryNote();
+        mutate(note);
+        PropagatePromissoryNoteEvents(note);
+        RaiseDomainEvent(new ObligationEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
+    }
+
+    private void MutateReceivablePromissoryNote(Action<ObligationPromissoryNote> mutate, DateTimeOffset occurredAtUtc)
+    {
+        var note = RequireReceivablePromissoryNote();
+        mutate(note);
+        PropagatePromissoryNoteEvents(note);
+        RaiseDomainEvent(new ObligationEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
+    }
+
+    private void MutateBankGuarantee(Action<ObligationBankGuarantee> mutate, DateTimeOffset occurredAtUtc)
+    {
+        var guarantee = RequireBankGuarantee();
+        mutate(guarantee);
+        PropagateBankGuaranteeEvents(guarantee);
+        RaiseDomainEvent(new ObligationEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
+    }
+
+    private ObligationPromissoryNote RequirePayablePromissoryNote()
+    {
+        if (Kind != ObligationKind.PromissoryNote || Direction != ObligationDirection.Payable || _promissoryNote is null)
+            throw new InvalidOperationException("Obligation is not a payable promissory note.");
+        return _promissoryNote;
+    }
+
+    private ObligationPromissoryNote RequireReceivablePromissoryNote()
+    {
+        if (Kind != ObligationKind.PromissoryNote || Direction != ObligationDirection.Receivable || _promissoryNote is null)
+            throw new InvalidOperationException("Obligation is not a receivable promissory note.");
+        return _promissoryNote;
+    }
+
+    private ObligationBankGuarantee RequireBankGuarantee()
+    {
+        if (Kind != ObligationKind.BankGuarantee || _bankGuarantee is null)
+            throw new InvalidOperationException("Obligation is not a bank guarantee.");
+        return _bankGuarantee;
+    }
+
+    private void PropagatePromissoryNoteEvents(ObligationPromissoryNote note)
+    {
+        foreach (var ev in note.CollectAndClearDomainEvents())
+            RaiseDomainEvent(ev);
+    }
+
+    private void PropagateBankGuaranteeEvents(ObligationBankGuarantee guarantee)
+    {
+        foreach (var ev in guarantee.CollectAndClearDomainEvents())
             RaiseDomainEvent(ev);
     }
 

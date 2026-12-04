@@ -67,6 +67,46 @@ internal sealed class ObligationRepository(JanusDbContext dbContext) : IObligati
             .OrderBy(o => o.Title)
             .ToListAsync(cancellationToken);
 
+    private IQueryable<Obligation> PromissoryNotes(Guid ledgerId) =>
+        dbContext.Obligations
+            .Where(o => o.LedgerId == ledgerId && o.Kind == ObligationKind.PromissoryNote);
+
+    public Task<Obligation?> GetPromissoryNoteByIdAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default) =>
+        PromissoryNotes(ledgerId).AsNoTracking()
+            .Include("_promissoryNote")
+            .FirstOrDefaultAsync(o => o.Id == obligationId, cancellationToken);
+
+    public Task<Obligation?> GetPromissoryNoteByIdForUpdateAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default) =>
+        PromissoryNotes(ledgerId)
+            .Include("_promissoryNote")
+            .FirstOrDefaultAsync(o => o.Id == obligationId, cancellationToken);
+
+    public async Task<IReadOnlyList<Obligation>> ListPromissoryNotesAsync(Guid ledgerId, CancellationToken cancellationToken = default) =>
+        await PromissoryNotes(ledgerId).AsNoTracking()
+            .Include("_promissoryNote")
+            .OrderBy(o => o.Title)
+            .ToListAsync(cancellationToken);
+
+    private IQueryable<Obligation> BankGuarantees(Guid ledgerId) =>
+        dbContext.Obligations
+            .Where(o => o.LedgerId == ledgerId && o.Kind == ObligationKind.BankGuarantee);
+
+    public Task<Obligation?> GetBankGuaranteeByIdAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default) =>
+        BankGuarantees(ledgerId).AsNoTracking()
+            .Include("_bankGuarantee")
+            .FirstOrDefaultAsync(o => o.Id == obligationId, cancellationToken);
+
+    public Task<Obligation?> GetBankGuaranteeByIdForUpdateAsync(Guid ledgerId, Guid obligationId, CancellationToken cancellationToken = default) =>
+        BankGuarantees(ledgerId)
+            .Include("_bankGuarantee")
+            .FirstOrDefaultAsync(o => o.Id == obligationId, cancellationToken);
+
+    public async Task<IReadOnlyList<Obligation>> ListBankGuaranteesAsync(Guid ledgerId, CancellationToken cancellationToken = default) =>
+        await BankGuarantees(ledgerId).AsNoTracking()
+            .Include("_bankGuarantee")
+            .OrderBy(o => o.Title)
+            .ToListAsync(cancellationToken);
+
     public async Task AddAsync(Obligation obligation, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(obligation);
