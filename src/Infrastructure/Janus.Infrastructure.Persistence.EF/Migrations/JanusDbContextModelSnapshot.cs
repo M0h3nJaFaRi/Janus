@@ -1014,6 +1014,108 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.ToTable("asset_lot", (string)null);
                 });
 
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Assets.Entities.AssetPreciousMetalProfile", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<byte[]>("AssetId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("asset_id")
+                        .HasColumnOrder(2);
+
+                    b.Property<string>("CoinDenomination")
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("coin_denomination")
+                        .HasColumnOrder(7);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(9)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(10)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(13)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(14)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(8);
+
+                    b.Property<decimal>("MakingChargeAmount")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("making_charge_amount")
+                        .HasColumnOrder(5)
+                        .HasComment("Ojrat capitalized into cost.");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(11)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(12)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<decimal>("PurityKarat")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("purity_karat")
+                        .HasColumnOrder(4)
+                        .HasComment("Karat scale (0,24]; fine weight uses karat/24.");
+
+                    b.Property<decimal>("TaxAmount")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("tax_amount")
+                        .HasColumnOrder(6);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(15)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.Property<decimal>("WeightGrams")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("weight_grams")
+                        .HasColumnOrder(3);
+
+                    b.HasKey("Id")
+                        .HasName("pk_asset_precious_metal_profile");
+
+                    b.HasIndex("AssetId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_asset_precious_metal_profile_asset_id");
+
+                    b.ToTable("asset_precious_metal_profile", (string)null);
+                });
+
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Assets.Entities.AssetValuation", b =>
                 {
                     b.Property<byte[]>("Id")
@@ -5804,6 +5906,16 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .HasConstraintName("fk_asset_lot_asset_id");
                 });
 
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Assets.Entities.AssetPreciousMetalProfile", b =>
+                {
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Assets.Asset", null)
+                        .WithOne("_preciousMetalProfile")
+                        .HasForeignKey("Janus.Domain.Models.Core.Aggregate.Assets.Entities.AssetPreciousMetalProfile", "AssetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_asset_precious_metal_profile_asset_id");
+                });
+
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Assets.Entities.AssetValuation", b =>
                 {
                     b.HasOne("Janus.Domain.Models.Core.Aggregate.Assets.Asset", null)
@@ -6115,6 +6227,8 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.Navigation("_disposals");
 
                     b.Navigation("_lots");
+
+                    b.Navigation("_preciousMetalProfile");
 
                     b.Navigation("_valuations");
                 });

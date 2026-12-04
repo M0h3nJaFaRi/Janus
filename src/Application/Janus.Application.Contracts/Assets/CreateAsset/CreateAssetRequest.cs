@@ -11,4 +11,5 @@ public sealed record CreateAssetRequest(
     decimal UnitCost,
     decimal AcquisitionFees,
     DateOnly AcquiredOn,
-    string? Memo);
+    string? Memo,
+    AssetPreciousMetalProfileInput? PreciousMetalProfile);

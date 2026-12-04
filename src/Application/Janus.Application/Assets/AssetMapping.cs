@@ -15,6 +15,8 @@ internal static class AssetMapping
         AssetKindApi.Investment => AssetKind.Investment,
         AssetKindApi.Property => AssetKind.Property,
         AssetKindApi.Deposit => AssetKind.Deposit,
+        AssetKindApi.Gold => AssetKind.Gold,
+        AssetKindApi.Coin => AssetKind.Coin,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
     };
 
@@ -24,13 +26,17 @@ internal static class AssetMapping
         AssetKind.Investment => AssetKindApi.Investment,
         AssetKind.Property => AssetKindApi.Property,
         AssetKind.Deposit => AssetKindApi.Deposit,
+        AssetKind.Gold => AssetKindApi.Gold,
+        AssetKind.Coin => AssetKindApi.Coin,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
     };
 
     public static AssetDto ToDto(this Asset asset, DateOnly? asOf = null)
     {
         var asOfDate = asOf ?? DateOnly.FromDateTime(DateTime.UtcNow);
-        var cost = AssetCostBasisCalculator.RemainingCostBasis(asset.Lots);
+        var cost = asset.PreciousMetalProfile is null
+            ? AssetCostBasisCalculator.RemainingCostBasis(asset.Lots)
+            : PreciousMetalCostBasisCalculator.TotalCostBasis(asset.Lots, asset.PreciousMetalProfile);
         var valuation = AssetValuationAsOfSelector.Select(asset.Valuations, asOfDate);
         var market = valuation?.MarketValue;
         var realized = asset.TotalRealizedGainLoss();
@@ -50,8 +56,21 @@ internal static class AssetMapping
             asset.Disposals.OrderBy(d => d.DisposedOn).ThenBy(d => d.CreatedAt).Select(d => d.ToDto()).ToArray(),
             valuation is null ? null : plDto,
             asset.DepreciationSchedule?.ToDto(),
-            asset.DepositInterestPlan?.ToDto());
+            asset.DepositInterestPlan?.ToDto(),
+            asset.PreciousMetalProfile?.ToDto(asset.Lots));
     }
+
+    private static AssetPreciousMetalProfileDto ToDto(
+        this AssetPreciousMetalProfile profile,
+        IReadOnlyList<AssetLot> lots) =>
+        new(
+            profile.Id,
+            profile.WeightGrams,
+            profile.PurityKarat,
+            profile.MakingChargeAmount,
+            profile.TaxAmount,
+            profile.CoinDenomination,
+            PreciousMetalCostBasisCalculator.FineWeightGrams(lots, profile.PurityKarat));
 
     public static DepreciationMethod ToDomain(this DepreciationMethodApi method) => method switch
     {

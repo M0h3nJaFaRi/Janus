@@ -16,6 +16,7 @@ internal sealed class AssetRepository(JanusDbContext dbContext) : IAssetReposito
             .Include("_disposals._allocations")
             .Include("_depreciationSchedule._periods")
             .Include("_depositInterestPlan")
+            .Include("_preciousMetalProfile")
             .FirstOrDefaultAsync(a => a.Id == assetId, cancellationToken);
 
     public Task<Asset?> GetByIdForUpdateAsync(Guid ledgerId, Guid assetId, CancellationToken cancellationToken = default) =>
@@ -25,6 +26,7 @@ internal sealed class AssetRepository(JanusDbContext dbContext) : IAssetReposito
             .Include("_disposals._allocations")
             .Include("_depreciationSchedule._periods")
             .Include("_depositInterestPlan")
+            .Include("_preciousMetalProfile")
             .FirstOrDefaultAsync(a => a.Id == assetId, cancellationToken);
 
     public async Task<IReadOnlyList<Asset>> ListForLedgerAsync(Guid ledgerId, CancellationToken cancellationToken = default) =>
@@ -34,6 +36,7 @@ internal sealed class AssetRepository(JanusDbContext dbContext) : IAssetReposito
             .Include("_disposals._allocations")
             .Include("_depreciationSchedule._periods")
             .Include("_depositInterestPlan")
+            .Include("_preciousMetalProfile")
             .OrderBy(a => a.Name)
             .ToListAsync(cancellationToken);
 

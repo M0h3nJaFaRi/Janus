@@ -11,6 +11,7 @@ using Janus.Application.Contracts.Assets.ListAssets;
 using Janus.Application.Contracts.Assets.RecordValuation;
 using Janus.Application.Contracts.Assets.ConfigureDepreciation;
 using Janus.Application.Contracts.Assets.ConfigureDepositInterest;
+using Janus.Application.Contracts.Assets.ConfigurePreciousMetal;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Janus.Api.Controllers.V1;
@@ -58,6 +59,7 @@ public sealed class LedgerAssetsController(ICommandBus commands, IQueryBus queri
                 body.AcquisitionFees,
                 body.AcquiredOn,
                 body.Memo,
+                body.PreciousMetalProfile,
                 idempotencyId),
             cancellationToken).ConfigureAwait(false);
         return CreatedResponse(result);
@@ -165,6 +167,28 @@ public sealed class LedgerAssetsController(ICommandBus commands, IQueryBus queri
                 body.IncomeAccountId,
                 body.AccruesFrom,
                 body.IsActive,
+                idempotencyId),
+            cancellationToken).ConfigureAwait(false);
+        return OkResponse(result);
+    }
+
+    [HttpPut("{assetId:guid}/precious-metal-profile")]
+    public async Task<IActionResult> ConfigurePreciousMetalProfileAsync(
+        [FromRoute] Guid ledgerId,
+        [FromRoute] Guid assetId,
+        [FromBody] ConfigureAssetPreciousMetalProfileRequest body,
+        CancellationToken cancellationToken)
+    {
+        var idempotencyId = HttpContext.RequireIdempotencyId();
+        var result = await commands.SendAsync(
+            new ConfigureAssetPreciousMetalProfileCommand(
+                ledgerId,
+                assetId,
+                body.WeightGrams,
+                body.PurityKarat,
+                body.MakingChargeAmount,
+                body.TaxAmount,
+                body.CoinDenomination,
                 idempotencyId),
             cancellationToken).ConfigureAwait(false);
         return OkResponse(result);

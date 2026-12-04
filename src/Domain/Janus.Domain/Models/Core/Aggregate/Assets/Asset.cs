@@ -17,6 +17,7 @@ public sealed class Asset : AggregateRoot<Guid>, ILedgerScoped
     private readonly DomainCollection<AssetDisposal> _disposals;
     private AssetDepreciationSchedule? _depreciationSchedule;
     private AssetDepositInterestPlan? _depositInterestPlan;
+    private AssetPreciousMetalProfile? _preciousMetalProfile;
 
     private Asset()
     {
@@ -57,6 +58,9 @@ public sealed class Asset : AggregateRoot<Guid>, ILedgerScoped
 
     /// <summary>Deposit interest automation settings when present (AST-06).</summary>
     public AssetDepositInterestPlan? DepositInterestPlan => _depositInterestPlan;
+
+    /// <summary>Gold/coin weight, purity, ojrat, and tax when present (AST-09).</summary>
+    public AssetPreciousMetalProfile? PreciousMetalProfile => _preciousMetalProfile;
 
     /// <summary>Creates an asset with an initial purchase lot.</summary>
     public static Asset CreateWithInitialLot(
@@ -112,6 +116,10 @@ public sealed class Asset : AggregateRoot<Guid>, ILedgerScoped
         asset.RaiseDomainEvent(new AssetCreatedEvent(ledgerId, asset.Id, kind, at));
         return asset;
     }
+
+    /// <summary>Whether <see cref="AssetKind"/> requires a precious-metal profile.</summary>
+    public static bool RequiresPreciousMetalProfile(AssetKind kind) =>
+        kind is AssetKind.Gold or AssetKind.Coin;
 
     /// <summary>Adds another acquisition lot in the asset currency.</summary>
     public AssetLot AddLot(
@@ -296,6 +304,52 @@ public sealed class Asset : AggregateRoot<Guid>, ILedgerScoped
         var at = DomainEventTiming.Resolve(occurredAtUtc);
         RaiseDomainEvent(new AssetEditedEvent(LedgerId, Id, at));
         return _depositInterestPlan;
+    }
+
+    /// <summary>Creates or replaces gold/coin physical attributes (AST-09).</summary>
+    public AssetPreciousMetalProfile ConfigurePreciousMetalProfile(
+        decimal weightGrams,
+        decimal purityKarat,
+        decimal makingChargeAmount,
+        decimal taxAmount,
+        string? coinDenomination,
+        ulong? createdBy = null,
+        DateTimeOffset occurredAtUtc = default)
+    {
+        if (!RequiresPreciousMetalProfile(Kind))
+            throw new InvalidOperationException("Precious metal profile applies only to gold or coin assets.");
+
+        if (Kind == AssetKind.Coin && string.IsNullOrWhiteSpace(coinDenomination))
+            throw new ArgumentException("Coin denomination is required for coin assets.", nameof(coinDenomination));
+
+        if (_preciousMetalProfile is null)
+        {
+            _preciousMetalProfile = AssetPreciousMetalProfile.Create(
+                Guid.CreateVersion7(),
+                LedgerId,
+                Id,
+                weightGrams,
+                purityKarat,
+                makingChargeAmount,
+                taxAmount,
+                coinDenomination,
+                createdBy);
+        }
+        else
+        {
+            _preciousMetalProfile.Replace(
+                weightGrams,
+                purityKarat,
+                makingChargeAmount,
+                taxAmount,
+                coinDenomination,
+                createdBy);
+        }
+
+        Touch(createdBy);
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
+        RaiseDomainEvent(new AssetEditedEvent(LedgerId, Id, at));
+        return _preciousMetalProfile;
     }
 
     /// <summary>Updates display metadata.</summary>
