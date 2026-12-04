@@ -5,6 +5,7 @@ using Janus.Domain.Models.Core.Abstractions;
 using Janus.Domain.Models.Core.Aggregate.Assets.Entities;
 using Janus.Domain.Models.Core.Aggregate.Assets.Enums;
 using Janus.Domain.Models.Core.Aggregate.Assets.Events;
+using Janus.Domain.Models.Core.Services;
 
 namespace Janus.Domain.Models.Core.Aggregate.Assets;
 
@@ -13,11 +14,13 @@ public sealed class Asset : AggregateRoot<Guid>, ILedgerScoped
 {
     private readonly DomainCollection<AssetLot> _lots;
     private readonly DomainCollection<AssetValuation> _valuations;
+    private readonly DomainCollection<AssetDisposal> _disposals;
 
     private Asset()
     {
         _lots = new DomainCollection<AssetLot>();
         _valuations = new DomainCollection<AssetValuation>();
+        _disposals = new DomainCollection<AssetDisposal>();
     }
 
     /// <inheritdoc />
@@ -43,6 +46,9 @@ public sealed class Asset : AggregateRoot<Guid>, ILedgerScoped
 
     /// <summary>Append-only valuation history.</summary>
     public IReadOnlyList<AssetValuation> Valuations => _valuations;
+
+    /// <summary>FIFO disposals in recorded order.</summary>
+    public IReadOnlyList<AssetDisposal> Disposals => _disposals;
 
     /// <summary>Creates an asset with an initial purchase lot.</summary>
     public static Asset CreateWithInitialLot(
@@ -161,6 +167,47 @@ public sealed class Asset : AggregateRoot<Guid>, ILedgerScoped
         return row;
     }
 
+    /// <summary>Records a FIFO disposal and reduces open lot quantities (AST-04).</summary>
+    public AssetDisposal RecordDisposal(
+        DateOnly disposedOn,
+        decimal quantity,
+        decimal grossProceeds,
+        decimal disposalFees,
+        ulong? createdBy = null,
+        DateTimeOffset occurredAtUtc = default)
+    {
+        var netProceeds = grossProceeds - disposalFees;
+        var slices = FifoLotAllocator.Allocate(_lots, quantity, netProceeds);
+
+        foreach (var slice in slices)
+            slice.Lot.ConsumeQuantity(slice.Quantity);
+
+        var disposal = AssetDisposal.Create(
+            Guid.CreateVersion7(),
+            LedgerId,
+            Id,
+            disposedOn,
+            quantity,
+            grossProceeds,
+            disposalFees,
+            CurrencyCode,
+            slices,
+            createdBy,
+            occurredAtUtc);
+
+        _disposals.Add(disposal);
+        foreach (var ev in disposal.CollectAndClearDomainEvents())
+            RaiseDomainEvent(ev);
+
+        Touch(createdBy);
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
+        RaiseDomainEvent(new AssetEditedEvent(LedgerId, Id, at));
+        return disposal;
+    }
+
+    /// <summary>Cumulative realized P&amp;L from all disposals.</summary>
+    public decimal TotalRealizedGainLoss() => _disposals.Sum(d => d.TotalRealizedGainLoss);
+
     /// <summary>Updates display metadata.</summary>
     public void Update(string name, string? memo, ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
     {
@@ -187,5 +234,6 @@ public sealed class Asset : AggregateRoot<Guid>, ILedgerScoped
     {
         _lots = new DomainCollection<AssetLot>();
         _valuations = new DomainCollection<AssetValuation>();
+        _disposals = new DomainCollection<AssetDisposal>();
     }
 }

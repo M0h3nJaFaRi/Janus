@@ -106,6 +106,18 @@ public sealed class AssetLot : Entity<Guid>, ILedgerScoped
         return TotalAcquisitionCost() * ratio;
     }
 
+    /// <summary>Reduces open quantity after a FIFO allocation.</summary>
+    internal void ConsumeQuantity(decimal quantity)
+    {
+        if (quantity <= 0m)
+            throw new ArgumentOutOfRangeException(nameof(quantity));
+
+        if (quantity > RemainingQuantity)
+            throw new InvalidOperationException("Cannot consume more than the lot remaining quantity.");
+
+        RemainingQuantity -= quantity;
+    }
+
     internal IReadOnlyList<IDomainEvent> CollectAndClearDomainEvents()
     {
         var copy = _domainEvents.ToArray();

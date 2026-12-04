@@ -13,18 +13,21 @@ internal sealed class AssetRepository(JanusDbContext dbContext) : IAssetReposito
         ForLedger(ledgerId).AsNoTracking()
             .Include("_lots")
             .Include("_valuations")
+            .Include("_disposals._allocations")
             .FirstOrDefaultAsync(a => a.Id == assetId, cancellationToken);
 
     public Task<Asset?> GetByIdForUpdateAsync(Guid ledgerId, Guid assetId, CancellationToken cancellationToken = default) =>
         ForLedger(ledgerId)
             .Include("_lots")
             .Include("_valuations")
+            .Include("_disposals._allocations")
             .FirstOrDefaultAsync(a => a.Id == assetId, cancellationToken);
 
     public async Task<IReadOnlyList<Asset>> ListForLedgerAsync(Guid ledgerId, CancellationToken cancellationToken = default) =>
         await ForLedger(ledgerId).AsNoTracking()
             .Include("_lots")
             .Include("_valuations")
+            .Include("_disposals._allocations")
             .OrderBy(a => a.Name)
             .ToListAsync(cancellationToken);
 

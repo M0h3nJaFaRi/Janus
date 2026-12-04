@@ -8,6 +8,7 @@ using Janus.Application.Contracts.Assets.AddAssetLot;
 using Janus.Application.Contracts.Assets.CreateAsset;
 using Janus.Application.Contracts.Assets.GetAsset;
 using Janus.Application.Contracts.Assets.ListAssets;
+using Janus.Application.Contracts.Assets.DisposeAsset;
 using Janus.Application.Contracts.Assets.RecordValuation;
 using Janus.Application.Contracts.Persistence;
 using Janus.Application.Ledgers;
@@ -157,5 +158,33 @@ internal sealed class RecordAssetValuationCommandHandler(
         asset.RecordManualValuation(request.EffectiveOn, request.MarketValue, request.Memo);
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return asset.ToDto(request.EffectiveOn);
+    }
+}
+
+internal sealed class DisposeAssetAuthorizationPolicy(
+    ICurrentUserAccessor currentUser,
+    ILedgerMemberRepository members) : IAuthorizationPolicy<DisposeAssetCommand>
+{
+    public Task<AuthorizationResult> AuthorizeAsync(DisposeAssetCommand request, CancellationToken cancellationToken) =>
+        LedgerMembership.RequireRoleAsync(currentUser, members, request.LedgerId, cancellationToken, LedgerMemberRole.Owner, LedgerMemberRole.Editor);
+}
+
+internal sealed class DisposeAssetCommandHandler(
+    IAssetRepository assets,
+    IJanusUnitOfWork unitOfWork) : ICommandHandler<DisposeAssetCommand, AssetDisposalDto>
+{
+    public async Task<AssetDisposalDto> HandleAsync(DisposeAssetCommand request, CancellationToken cancellationToken)
+    {
+        var asset = await assets.GetByIdForUpdateAsync(request.LedgerId, request.AssetId, cancellationToken).ConfigureAwait(false)
+            ?? throw new NotFoundException("Asset", request.AssetId);
+
+        var disposal = asset.RecordDisposal(
+            request.DisposedOn,
+            request.Quantity,
+            request.GrossProceeds,
+            request.DisposalFees);
+
+        await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return disposal.ToDto();
     }
 }

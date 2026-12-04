@@ -1,4 +1,5 @@
 using Janus.Application.Contracts.Assets;
+using Janus.Application.Contracts.Assets.DisposeAsset;
 using Janus.Domain.Models.Core.Aggregate.Assets;
 using Janus.Domain.Models.Core.Aggregate.Assets.Entities;
 using Janus.Domain.Models.Core.Aggregate.Assets.Enums;
@@ -32,7 +33,8 @@ internal static class AssetMapping
         var cost = AssetCostBasisCalculator.RemainingCostBasis(asset.Lots);
         var valuation = AssetValuationAsOfSelector.Select(asset.Valuations, asOfDate);
         var market = valuation?.MarketValue;
-        var pl = AssetProfitLossCalculator.Compute(cost, market);
+        var realized = asset.TotalRealizedGainLoss();
+        var pl = AssetProfitLossCalculator.Compute(cost, market, realized);
         var plDto = new AssetProfitLossDto(pl.CostBasis, pl.MarketValue, pl.UnrealizedGainLoss, pl.RealizedGainLoss);
 
         return new AssetDto(
@@ -45,8 +47,24 @@ internal static class AssetMapping
             asset.CurrencyCode,
             asset.Lots.OrderBy(l => l.SequenceNumber).Select(l => l.ToDto()).ToArray(),
             asset.Valuations.OrderByDescending(v => v.EffectiveOn).ThenByDescending(v => v.CreatedAt).Select(v => v.ToDto()).ToArray(),
+            asset.Disposals.OrderBy(d => d.DisposedOn).ThenBy(d => d.CreatedAt).Select(d => d.ToDto()).ToArray(),
             valuation is null ? null : plDto);
     }
+
+    public static AssetDisposalDto ToDto(this AssetDisposal disposal) =>
+        new(
+            disposal.Id,
+            disposal.DisposedOn,
+            disposal.Quantity,
+            disposal.GrossProceeds,
+            disposal.DisposalFees,
+            disposal.NetProceeds(),
+            disposal.TotalRealizedGainLoss,
+            disposal.CurrencyCode,
+            disposal.Allocations.Select(a => a.ToDto()).ToArray());
+
+    private static AssetDisposalLotAllocationDto ToDto(this AssetDisposalLotAllocation row) =>
+        new(row.Id, row.LotId, row.Quantity, row.AllocatedCostBasis, row.AllocatedProceeds, row.RealizedGainLoss, row.CurrencyCode);
 
     private static AssetLotDto ToDto(this AssetLot lot) =>
         new(lot.Id, lot.SequenceNumber, lot.Quantity, lot.RemainingQuantity, lot.UnitCost, lot.AcquisitionFees, lot.CurrencyCode, lot.AcquiredOn);

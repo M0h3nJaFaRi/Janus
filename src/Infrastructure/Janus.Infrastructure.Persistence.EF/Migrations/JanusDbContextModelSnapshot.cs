@@ -251,6 +251,224 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.ToTable("asset", (string)null);
                 });
 
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Assets.Entities.AssetDisposal", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<byte[]>("AssetId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("asset_id")
+                        .HasColumnOrder(9);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(10)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(11)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency_code")
+                        .HasColumnOrder(6);
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(14)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(15)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<decimal>("DisposalFees")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("disposal_fees")
+                        .HasColumnOrder(5);
+
+                    b.Property<DateOnly>("DisposedOn")
+                        .HasColumnType("DATE")
+                        .HasColumnName("disposed_on")
+                        .HasColumnOrder(2);
+
+                    b.Property<decimal>("GrossProceeds")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("gross_proceeds")
+                        .HasColumnOrder(4);
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(8);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(12)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(13)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("quantity")
+                        .HasColumnOrder(3);
+
+                    b.Property<decimal>("TotalRealizedGainLoss")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("total_realized_gain_loss")
+                        .HasColumnOrder(7);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(16)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_asset_disposal");
+
+                    b.HasIndex("AssetId", "DisposedOn")
+                        .HasDatabaseName("ix_asset_disposal_asset_disposed_on");
+
+                    b.HasIndex("LedgerId", "DisposedOn")
+                        .HasDatabaseName("ix_asset_disposal_ledger_disposed_on");
+
+                    b.ToTable("asset_disposal", (string)null);
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Assets.Entities.AssetDisposalLotAllocation", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<decimal>("AllocatedCostBasis")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("allocated_cost_basis")
+                        .HasColumnOrder(3);
+
+                    b.Property<decimal>("AllocatedProceeds")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("allocated_proceeds")
+                        .HasColumnOrder(4);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(10)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(11)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency_code")
+                        .HasColumnOrder(6);
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(14)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(15)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<byte[]>("DisposalId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("disposal_id")
+                        .HasColumnOrder(8);
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(7);
+
+                    b.Property<byte[]>("LotId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("lot_id")
+                        .HasColumnOrder(9);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(12)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(13)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("quantity")
+                        .HasColumnOrder(2);
+
+                    b.Property<decimal>("RealizedGainLoss")
+                        .HasColumnType("DECIMAL(28,8)")
+                        .HasColumnName("realized_gain_loss")
+                        .HasColumnOrder(5);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(16)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_asset_disposal_lot_allocation");
+
+                    b.HasIndex("LotId")
+                        .HasDatabaseName("ix_asset_disposal_lot_allocation_lot_id");
+
+                    b.HasIndex("DisposalId", "LotId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_asset_disposal_lot_allocation_disposal_lot");
+
+                    b.ToTable("asset_disposal_lot_allocation", (string)null);
+                });
+
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Assets.Entities.AssetLot", b =>
                 {
                     b.Property<byte[]>("Id")
@@ -4812,6 +5030,26 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.Navigation("Parent");
                 });
 
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Assets.Entities.AssetDisposal", b =>
+                {
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Assets.Asset", null)
+                        .WithMany("_disposals")
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_asset_disposal_asset_id");
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Assets.Entities.AssetDisposalLotAllocation", b =>
+                {
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Assets.Entities.AssetDisposal", null)
+                        .WithMany("_allocations")
+                        .HasForeignKey("DisposalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_asset_disposal_lot_allocation_disposal_id");
+                });
+
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Assets.Entities.AssetLot", b =>
                 {
                     b.HasOne("Janus.Domain.Models.Core.Aggregate.Assets.Asset", null)
@@ -5126,9 +5364,16 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Assets.Asset", b =>
                 {
+                    b.Navigation("_disposals");
+
                     b.Navigation("_lots");
 
                     b.Navigation("_valuations");
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Assets.Entities.AssetDisposal", b =>
+                {
+                    b.Navigation("_allocations");
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.ChequeBooks.ChequeBook", b =>

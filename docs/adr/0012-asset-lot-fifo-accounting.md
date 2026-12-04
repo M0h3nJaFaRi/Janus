@@ -29,10 +29,9 @@ M4 tracks capital assets and investment holdings. Purchase cost must support par
 - **`asset_account_id`**: chart asset account (non-liquid investment/property accounts in B1; LED-11 on/off-budget refinement in M4 B7).
 - Initial purchase in B1 creates the asset and the first lot in one aggregate transaction.
 
-### 4. Scope boundary (B1)
+### 4. Scope boundary
 
-- B1 persists lots and cost-basis math foundations; **disposal tables and FIFO allocator** ship in M4 B3 (M4-T3 / AST-04).
-- Domain service **`FifoLotAllocator`** is specified here; implementation and golden vectors accompany disposals.
+- B1 persists lots and cost-basis math foundations; **disposal tables, `FifoLotAllocator`, and golden vectors** ship in M4 B2 (M4-T3 / AST-04).
 
 ## Consequences
 
