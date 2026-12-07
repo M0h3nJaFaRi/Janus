@@ -1,7 +1,5 @@
 using Common.Domain.Core;
-using Common.Domain.Events;
 using Janus.Domain.Models.Core.Abstractions;
-using Janus.Domain.Models.Core.Aggregate.ObligationReminders.Entities.Events;
 using Janus.Domain.Models.Core.Aggregate.PlatformNotifications.Enums;
 
 namespace Janus.Domain.Models.Core.Aggregate.ObligationReminders.Entities;
@@ -52,7 +50,7 @@ public sealed class ObligationReminderStage : Entity<Guid>, ILedgerScoped
     /// <summary>Soft-deletes the stage row.</summary>
     internal void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
     {
-        _ = DomainEventTiming.Resolve(occurredAtUtc);
+        _ = occurredAtUtc;
         MarkAsRemoved(deletedBy);
     }
 

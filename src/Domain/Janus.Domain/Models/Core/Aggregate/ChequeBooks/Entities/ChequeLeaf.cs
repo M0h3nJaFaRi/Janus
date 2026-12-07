@@ -1,6 +1,6 @@
 using Common.Domain.Core;
-using Common.Domain.Events;
 using Janus.Domain.Models.Core.Abstractions;
+using Common.Domain.Events;
 using Janus.Domain.Models.Core.Aggregate.ChequeBooks.Entities.Events;
 using Janus.Domain.Models.Core.Aggregate.ChequeBooks.Enums;
 
