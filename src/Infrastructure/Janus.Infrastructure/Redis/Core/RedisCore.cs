@@ -1,4 +1,3 @@
-using System.Dynamic;
 using StackExchange.Redis;
 using Microsoft.Extensions.Options;
 using Framework.Serialization.Json;
@@ -249,34 +248,39 @@ internal sealed class RedisCore : IRedisCore, IAsyncDisposable
 
     private object ToScriptParameters(IReadOnlyDictionary<string, object?> parameters)
     {
-        IDictionary<string, object?> expando = new ExpandoObject();
+        var bag = new RedisLuaParameterBag();
 
         foreach (var (name, value) in parameters)
         {
             if (string.Equals(name, "key", StringComparison.OrdinalIgnoreCase) && value is string keyValue)
             {
-                expando[name] = ApplyPrefix(keyValue);
+                bag.key = ApplyPrefix(keyValue);
                 continue;
             }
 
-            expando[name] = ConvertParameter(value);
+            switch (name.ToLowerInvariant())
+            {
+                case "now":
+                    bag.now = Convert.ToInt64(value);
+                    break;
+                case "window":
+                    bag.window = Convert.ToInt64(value);
+                    break;
+                case "limit":
+                    bag.limit = Convert.ToInt32(value);
+                    break;
+                case "member":
+                    bag.member = value?.ToString();
+                    break;
+                case "token":
+                    bag.token = value?.ToString();
+                    break;
+                default:
+                    throw new ArgumentException($"Unknown Redis script parameter '{name}'.", nameof(parameters));
+            }
         }
 
-        return expando;
-    }
-
-    private static RedisValue ConvertParameter(object? value)
-    {
-        return value switch
-        {
-            null => RedisValue.Null,
-            string s => s,
-            int i => i,
-            long l => l,
-            double d => d,
-            bool b => b,
-            _ => RedisValue.Unbox(value)
-        };
+        return bag;
     }
 
     #endregion
