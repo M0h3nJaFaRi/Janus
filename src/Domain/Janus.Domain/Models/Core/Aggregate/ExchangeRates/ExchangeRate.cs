@@ -42,7 +42,16 @@ public sealed class ExchangeRate : AggregateRoot<Guid>
     /// </summary>
     public ExchangeRateSource Source { get; private set; }
 
+    /// <summary>
+    /// EF Core materialization only.
+    /// </summary>
     private ExchangeRate()
+    {
+        BaseCurrencyCode = null!;
+        QuoteCurrencyCode = null!;
+    }
+
+    private ExchangeRate(Guid id, ulong? createdBy) : base(id, createdBy)
     {
         BaseCurrencyCode = null!;
         QuoteCurrencyCode = null!;
@@ -62,9 +71,6 @@ public sealed class ExchangeRate : AggregateRoot<Guid>
         ulong? createdBy = null,
         DateTimeOffset occurredAtUtc = default)
     {
-        if (rate <= 0m)
-            throw new ArgumentOutOfRangeException(nameof(rate), "Exchange rate must be positive.");
-
         var baseCode = CurrencyCode.Create(baseCurrencyCode).Value;
         var quoteCode = CurrencyCode.Create(quoteCurrencyCode).Value;
         if (baseCode == quoteCode)
@@ -73,17 +79,33 @@ public sealed class ExchangeRate : AggregateRoot<Guid>
         var at = DomainEventTiming.Resolve(occurredAtUtc);
 
         var row = new ExchangeRate(id, createdBy)
-        {
-            LedgerId = ledgerId,
-            BaseCurrencyCode = baseCode,
-            QuoteCurrencyCode = quoteCode,
-            Rate = rate,
-            EffectiveAtUtc = effectiveAtUtc,
-            Source = source,
-        };
+            .SetLedgerId(ledgerId)
+            .SetBaseCurrencyCode(baseCode)
+            .SetQuoteCurrencyCode(quoteCode)
+            .SetRate(rate)
+            .SetEffectiveAtUtc(effectiveAtUtc)
+            .SetSource(source);
 
         row.RaiseDomainEvent(new ExchangeRateCreatedEvent(ledgerId, row.Id, at));
         return row;
+    }
+
+    /// <summary>
+    /// Applies editable quote fields from <paramref name="input"/>.
+    /// </summary>
+    public void Update(ExchangeRate input, ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        if (!HasChanges(input))
+            return;
+
+        SetRate(input.Rate);
+        SetEffectiveAtUtc(input.EffectiveAtUtc);
+        SetSource(input.Source);
+
+        Touch(modifiedBy);
+        RaiseDomainEvent(new ExchangeRateEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
     }
 
     /// <summary>
@@ -96,12 +118,12 @@ public sealed class ExchangeRate : AggregateRoot<Guid>
         ulong? modifiedBy = null,
         DateTimeOffset occurredAtUtc = default)
     {
-        if (rate <= 0m)
-            throw new ArgumentOutOfRangeException(nameof(rate), "Exchange rate must be positive.");
+        if (Rate == rate && EffectiveAtUtc == effectiveAtUtc && Source == source)
+            return;
 
-        Rate = rate;
-        EffectiveAtUtc = effectiveAtUtc;
-        Source = source;
+        SetRate(rate);
+        SetEffectiveAtUtc(effectiveAtUtc);
+        SetSource(source);
         Touch(modifiedBy);
         RaiseDomainEvent(new ExchangeRateEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
     }
@@ -115,9 +137,49 @@ public sealed class ExchangeRate : AggregateRoot<Guid>
         RaiseDomainEvent(new ExchangeRateDeletedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
     }
 
-    private ExchangeRate(Guid id, ulong? createdBy) : base(id, createdBy)
+    internal ExchangeRate SetLedgerId(Guid? ledgerId)
     {
-        BaseCurrencyCode = null!;
-        QuoteCurrencyCode = null!;
+        LedgerId = ledgerId;
+        return this;
     }
+
+    internal ExchangeRate SetBaseCurrencyCode(string baseCurrencyCode)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(baseCurrencyCode);
+        BaseCurrencyCode = baseCurrencyCode.Trim().ToUpperInvariant();
+        return this;
+    }
+
+    internal ExchangeRate SetQuoteCurrencyCode(string quoteCurrencyCode)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(quoteCurrencyCode);
+        QuoteCurrencyCode = quoteCurrencyCode.Trim().ToUpperInvariant();
+        return this;
+    }
+
+    internal ExchangeRate SetRate(decimal rate)
+    {
+        if (rate <= 0m)
+            throw new ArgumentOutOfRangeException(nameof(rate), "Exchange rate must be positive.");
+
+        Rate = rate;
+        return this;
+    }
+
+    internal ExchangeRate SetEffectiveAtUtc(DateTimeOffset effectiveAtUtc)
+    {
+        EffectiveAtUtc = effectiveAtUtc;
+        return this;
+    }
+
+    internal ExchangeRate SetSource(ExchangeRateSource source)
+    {
+        Source = source;
+        return this;
+    }
+
+    internal bool HasChanges(ExchangeRate input) =>
+        Rate != input.Rate
+        || EffectiveAtUtc != input.EffectiveAtUtc
+        || Source != input.Source;
 }

@@ -25,7 +25,15 @@ public sealed class Currency : AggregateRoot<string>
     /// </summary>
     public bool IsActive { get; private set; }
 
+    /// <summary>
+    /// EF Core materialization only.
+    /// </summary>
     private Currency()
+    {
+        Name = null!;
+    }
+
+    private Currency(string id, ulong? createdBy) : base(id, createdBy)
     {
         Name = null!;
     }
@@ -41,41 +49,32 @@ public sealed class Currency : AggregateRoot<string>
         ulong? createdBy = null,
         DateTimeOffset occurredAtUtc = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        if (decimalPlaces > 8)
-            throw new ArgumentOutOfRangeException(nameof(decimalPlaces), "Decimal places cannot exceed eight.");
-
         var currencyCode = CurrencyCode.Create(code);
         var at = DomainEventTiming.Resolve(occurredAtUtc);
 
         var currency = new Currency(currencyCode.Value, createdBy)
-        {
-            Name = name.Trim(),
-            DecimalPlaces = decimalPlaces,
-            IsActive = isActive,
-        };
+            .SetName(name)
+            .SetDecimalPlaces(decimalPlaces)
+            .SetIsActive(isActive);
 
         currency.RaiseDomainEvent(new CurrencyCreatedEvent(currency.Id, at));
         return currency;
     }
 
     /// <summary>
-    /// Updates display metadata and activation flag.
+    /// Applies editable metadata from <paramref name="input"/>.
     /// </summary>
-    public void UpdateMetadata(
-        string name,
-        byte decimalPlaces,
-        bool isActive,
-        ulong? modifiedBy = null,
-        DateTimeOffset occurredAtUtc = default)
+    public void Update(Currency input, ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        if (decimalPlaces > 8)
-            throw new ArgumentOutOfRangeException(nameof(decimalPlaces), "Decimal places cannot exceed eight.");
+        ArgumentNullException.ThrowIfNull(input);
 
-        Name = name.Trim();
-        DecimalPlaces = decimalPlaces;
-        IsActive = isActive;
+        if (!HasChanges(input))
+            return;
+
+        SetName(input.Name);
+        SetDecimalPlaces(input.DecimalPlaces);
+        SetIsActive(input.IsActive);
+
         Touch(modifiedBy);
         RaiseDomainEvent(new CurrencyEditedEvent(Id, DomainEventTiming.Resolve(occurredAtUtc)));
     }
@@ -89,8 +88,30 @@ public sealed class Currency : AggregateRoot<string>
         RaiseDomainEvent(new CurrencyDeletedEvent(Id, DomainEventTiming.Resolve(occurredAtUtc)));
     }
 
-    private Currency(string id, ulong? createdBy) : base(id, createdBy)
+    internal Currency SetName(string name)
     {
-        Name = null!;
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        Name = name.Trim();
+        return this;
     }
+
+    internal Currency SetDecimalPlaces(byte decimalPlaces)
+    {
+        if (decimalPlaces > 8)
+            throw new ArgumentOutOfRangeException(nameof(decimalPlaces), "Decimal places cannot exceed eight.");
+
+        DecimalPlaces = decimalPlaces;
+        return this;
+    }
+
+    internal Currency SetIsActive(bool isActive)
+    {
+        IsActive = isActive;
+        return this;
+    }
+
+    internal bool HasChanges(Currency input) =>
+        Name != input.Name
+        || DecimalPlaces != input.DecimalPlaces
+        || IsActive != input.IsActive;
 }
