@@ -46,7 +46,12 @@ where TId : notnull
     /// <summary>
     /// Raises a domain event on this aggregate.
     /// </summary>
-    protected void RaiseDomainEvent(IDomainEvent domainEvent)
+    protected void RaiseDomainEvent(IDomainEvent domainEvent) => AddDomainEvent(domainEvent);
+
+    /// <summary>
+    /// Registers a domain event on this aggregate (Architecture Standards naming).
+    /// </summary>
+    protected void AddDomainEvent(IDomainEvent domainEvent)
     {
         ArgumentNullException.ThrowIfNull(domainEvent);
         _domainEvents.Add(domainEvent);
