@@ -134,7 +134,14 @@ internal sealed class UpdateLedgerLiabilityProfileCommandHandler(
                 ?? throw new NotFoundException("TransactionCategory", categoryId);
         }
 
-        profile.Update(request.PaymentReserveEnvelopeId, request.FeesInterestCategoryId);
+        var incoming = LedgerLiabilityProfile.Create(
+            profile.Id,
+            profile.LedgerId,
+            profile.AccountId,
+            profile.Kind,
+            request.PaymentReserveEnvelopeId,
+            request.FeesInterestCategoryId);
+        profile.Update(incoming);
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return profile.ToDto();
     }
@@ -249,7 +256,14 @@ internal sealed class RecordCreditPurchaseCommandHandler(
                 else
                 {
                     var next = CreditPaymentReserveAllocator.ComputeNextAssignedAmount(existingFunding.AssignedAmount, request.Amount);
-                    existingFunding.UpdateAssignedAmount(next);
+                    var fundingIncoming = BudgetEnvelopeFunding.Create(
+                        existingFunding.Id,
+                        existingFunding.LedgerId,
+                        existingFunding.BudgetPeriodId,
+                        existingFunding.BudgetEnvelopeId,
+                        next,
+                        existingFunding.CurrencyCode);
+                    existingFunding.Update(fundingIncoming);
                     reserveAssigned = next;
                 }
             }
