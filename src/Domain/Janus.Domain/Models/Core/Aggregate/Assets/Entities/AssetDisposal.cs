@@ -1,3 +1,4 @@
+using Common.Domain.Collections;
 using Common.Domain.Core;
 using Common.Domain.Events;
 using Janus.Domain.Models.Core.Abstractions;
@@ -9,13 +10,17 @@ namespace Janus.Domain.Models.Core.Aggregate.Assets.Entities;
 /// <summary>Partial or full disposal with FIFO lot allocations (AST-04).</summary>
 public sealed class AssetDisposal : Entity<Guid>, ILedgerScoped
 {
-    private readonly List<AssetDisposalLotAllocation> _allocations = [];
+    private readonly DomainCollection<AssetDisposalLotAllocation> _allocations;
     private readonly List<IDomainEvent> _domainEvents = [];
 
     /// <inheritdoc />
     public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents.AsReadOnly();
 
-    private AssetDisposal() { }
+    private AssetDisposal()
+    {
+        _allocations = new DomainCollection<AssetDisposalLotAllocation>();
+        CurrencyCode = null!;
+    }
 
     /// <inheritdoc />
     public Guid LedgerId { get; private set; }
@@ -36,7 +41,7 @@ public sealed class AssetDisposal : Entity<Guid>, ILedgerScoped
     public decimal DisposalFees { get; private set; }
 
     /// <summary>ISO currency for proceeds fields.</summary>
-    public string CurrencyCode { get; private set; } = null!;
+    public string CurrencyCode { get; private set; }
 
     /// <summary>Sum of slice realized gains and losses.</summary>
     public decimal TotalRealizedGainLoss { get; private set; }
@@ -69,22 +74,15 @@ public sealed class AssetDisposal : Entity<Guid>, ILedgerScoped
         if (disposalFees > grossProceeds)
             throw new InvalidOperationException("Disposal fees cannot exceed gross proceeds.");
 
-        var code = currencyCode.Trim().ToUpperInvariant();
-        if (code.Length != 3)
-            throw new ArgumentException("Currency code must be ISO 4217.", nameof(currencyCode));
-
         var at = DomainEventTiming.Resolve(occurredAtUtc);
-        var net = grossProceeds - disposalFees;
         var disposal = new AssetDisposal(id, createdBy)
-        {
-            LedgerId = ledgerId,
-            AssetId = assetId,
-            DisposedOn = disposedOn,
-            Quantity = quantity,
-            GrossProceeds = grossProceeds,
-            DisposalFees = disposalFees,
-            CurrencyCode = code,
-        };
+            .SetLedgerId(ledgerId)
+            .SetAssetId(assetId)
+            .SetDisposedOn(disposedOn)
+            .SetQuantity(quantity)
+            .SetGrossProceeds(grossProceeds)
+            .SetDisposalFees(disposalFees)
+            .SetCurrencyCode(currencyCode);
 
         foreach (var slice in slices)
         {
@@ -97,14 +95,29 @@ public sealed class AssetDisposal : Entity<Guid>, ILedgerScoped
                 slice.AllocatedCostBasis,
                 slice.AllocatedProceeds,
                 slice.RealizedGainLoss,
-                code,
+                currencyCode,
                 createdBy);
             disposal._allocations.Add(row);
         }
 
         disposal.TotalRealizedGainLoss = disposal._allocations.Sum(a => a.RealizedGainLoss);
-        disposal._domainEvents.Add(new AssetDisposedEvent(ledgerId, assetId, disposal.Id, quantity, disposal.TotalRealizedGainLoss, at));
+        EntityDomainEventSupport.Raise(
+            disposal._domainEvents,
+            new AssetDisposedEvent(ledgerId, assetId, disposal.Id, quantity, disposal.TotalRealizedGainLoss, at));
         return disposal;
+    }
+
+    /// <summary>Soft-deletes the disposal and its lot allocations.</summary>
+    internal void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
+        foreach (var allocation in _allocations)
+            allocation.Delete(deletedBy);
+
+        MarkAsRemoved(deletedBy);
+        EntityDomainEventSupport.Raise(
+            _domainEvents,
+            new AssetDisposalDeletedEvent(LedgerId, AssetId, Id, at));
     }
 
     internal IReadOnlyList<IDomainEvent> CollectAndClearDomainEvents()
@@ -114,5 +127,60 @@ public sealed class AssetDisposal : Entity<Guid>, ILedgerScoped
         return copy;
     }
 
-    private AssetDisposal(Guid id, ulong? createdBy) : base(id, createdBy) { }
+    internal AssetDisposal SetLedgerId(Guid ledgerId)
+    {
+        LedgerId = ledgerId;
+        return this;
+    }
+
+    internal AssetDisposal SetAssetId(Guid assetId)
+    {
+        AssetId = assetId;
+        return this;
+    }
+
+    internal AssetDisposal SetDisposedOn(DateOnly disposedOn)
+    {
+        DisposedOn = disposedOn;
+        return this;
+    }
+
+    internal AssetDisposal SetQuantity(decimal quantity)
+    {
+        if (quantity <= 0m)
+            throw new ArgumentOutOfRangeException(nameof(quantity));
+        Quantity = quantity;
+        return this;
+    }
+
+    internal AssetDisposal SetGrossProceeds(decimal grossProceeds)
+    {
+        if (grossProceeds < 0m)
+            throw new ArgumentOutOfRangeException(nameof(grossProceeds));
+        GrossProceeds = grossProceeds;
+        return this;
+    }
+
+    internal AssetDisposal SetDisposalFees(decimal disposalFees)
+    {
+        if (disposalFees < 0m)
+            throw new ArgumentOutOfRangeException(nameof(disposalFees));
+        DisposalFees = disposalFees;
+        return this;
+    }
+
+    internal AssetDisposal SetCurrencyCode(string currencyCode)
+    {
+        var code = currencyCode.Trim().ToUpperInvariant();
+        if (code.Length != 3)
+            throw new ArgumentException("Currency code must be ISO 4217.", nameof(currencyCode));
+        CurrencyCode = code;
+        return this;
+    }
+
+    private AssetDisposal(Guid id, ulong? createdBy) : base(id, createdBy)
+    {
+        _allocations = new DomainCollection<AssetDisposalLotAllocation>();
+        CurrencyCode = null!;
+    }
 }

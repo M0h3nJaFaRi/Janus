@@ -6,7 +6,10 @@ namespace Janus.Domain.Models.Core.Aggregate.Assets.Entities;
 /// <summary>FIFO link between a disposal and a consumed lot slice.</summary>
 public sealed class AssetDisposalLotAllocation : Entity<Guid>, ILedgerScoped
 {
-    private AssetDisposalLotAllocation() { }
+    private AssetDisposalLotAllocation()
+    {
+        CurrencyCode = null!;
+    }
 
     /// <inheritdoc />
     public Guid LedgerId { get; private set; }
@@ -30,7 +33,7 @@ public sealed class AssetDisposalLotAllocation : Entity<Guid>, ILedgerScoped
     public decimal RealizedGainLoss { get; private set; }
 
     /// <summary>Currency for monetary fields.</summary>
-    public string CurrencyCode { get; private set; } = null!;
+    public string CurrencyCode { get; private set; }
 
     internal static AssetDisposalLotAllocation Create(
         Guid id,
@@ -63,6 +66,9 @@ public sealed class AssetDisposalLotAllocation : Entity<Guid>, ILedgerScoped
             CurrencyCode = code,
         };
     }
+
+    /// <summary>Soft-deletes the allocation slice.</summary>
+    internal void Delete(ulong? deletedBy = null) => MarkAsRemoved(deletedBy);
 
     private AssetDisposalLotAllocation(Guid id, ulong? createdBy) : base(id, createdBy) { }
 }

@@ -80,7 +80,13 @@ internal sealed class UpdateTransactionCategoryCommandHandler(
     if (CategoryHierarchyRules.WouldCreateCycle(request.CategoryId, request.ParentId, parentMap))
       throw new InvalidOperationException("Category reparenting would create a cycle.");
 
-    category.Update(request.Name, request.ParentId, request.SortOrder);
+    var incoming = TransactionCategory.Create(
+      request.CategoryId,
+      request.LedgerId,
+      request.Name,
+      request.ParentId,
+      request.SortOrder);
+    category.Update(incoming);
     await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
     return category.ToDto();

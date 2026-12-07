@@ -1,5 +1,7 @@
 using Common.Domain.Core;
+using Common.Domain.Events;
 using Janus.Domain.Models.Core.Abstractions;
+using Janus.Domain.Models.Core.Aggregate.BudgetGoals.Events;
 
 namespace Janus.Domain.Models.Core.Aggregate.BudgetGoals;
 
@@ -8,7 +10,16 @@ namespace Janus.Domain.Models.Core.Aggregate.BudgetGoals;
 /// </summary>
 public sealed class BudgetGoalPeriodContribution : AggregateRoot<Guid>, ILedgerScoped
 {
-    private BudgetGoalPeriodContribution() { }
+    /// <summary>EF Core materialization only.</summary>
+    private BudgetGoalPeriodContribution()
+    {
+        CurrencyCode = null!;
+    }
+
+    private BudgetGoalPeriodContribution(Guid id, ulong? createdBy) : base(id, createdBy)
+    {
+        CurrencyCode = null!;
+    }
 
     /// <inheritdoc />
     public Guid LedgerId { get; private set; }
@@ -23,7 +34,7 @@ public sealed class BudgetGoalPeriodContribution : AggregateRoot<Guid>, ILedgerS
     public decimal AssignedAmount { get; private set; }
 
     /// <summary>ISO 4217 code.</summary>
-    public string CurrencyCode { get; private set; } = null!;
+    public string CurrencyCode { get; private set; }
 
     /// <summary>
     /// Creates a period contribution row.
@@ -35,31 +46,77 @@ public sealed class BudgetGoalPeriodContribution : AggregateRoot<Guid>, ILedgerS
         Guid budgetSavingsGoalId,
         decimal assignedAmount,
         string currencyCode,
-        ulong? createdBy = null)
+        ulong? createdBy = null,
+        DateTimeOffset occurredAtUtc = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(currencyCode);
-        if (assignedAmount < 0m)
-            throw new ArgumentOutOfRangeException(nameof(assignedAmount));
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
 
-        return new BudgetGoalPeriodContribution(id, createdBy)
-        {
-            LedgerId = ledgerId,
-            BudgetPeriodId = budgetPeriodId,
-            BudgetSavingsGoalId = budgetSavingsGoalId,
-            AssignedAmount = assignedAmount,
-            CurrencyCode = currencyCode.Trim().ToUpperInvariant(),
-        };
+        var contribution = new BudgetGoalPeriodContribution(id, createdBy)
+            .SetLedgerId(ledgerId)
+            .SetBudgetPeriodId(budgetPeriodId)
+            .SetBudgetSavingsGoalId(budgetSavingsGoalId)
+            .SetAssignedAmount(assignedAmount)
+            .SetCurrencyCode(currencyCode);
+
+        contribution.RaiseDomainEvent(new BudgetGoalPeriodContributionCreatedEvent(ledgerId, contribution.Id, at));
+        return contribution;
     }
 
-    /// <summary>Updates the assigned amount.</summary>
-    public void UpdateAssignedAmount(decimal assignedAmount, ulong? modifiedBy = null)
+    /// <summary>Applies editable fields from <paramref name="input"/>.</summary>
+    public void Update(BudgetGoalPeriodContribution input, ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        if (!HasChanges(input))
+            return;
+
+        SetAssignedAmount(input.AssignedAmount);
+
+        Touch(modifiedBy);
+        RaiseDomainEvent(new BudgetGoalPeriodContributionEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
+    }
+
+    /// <summary>Soft-deletes the contribution row.</summary>
+    public void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        MarkAsRemoved(deletedBy);
+        RaiseDomainEvent(new BudgetGoalPeriodContributionDeletedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
+    }
+
+    internal BudgetGoalPeriodContribution SetLedgerId(Guid ledgerId)
+    {
+        LedgerId = ledgerId;
+        return this;
+    }
+
+    internal BudgetGoalPeriodContribution SetBudgetPeriodId(Guid budgetPeriodId)
+    {
+        BudgetPeriodId = budgetPeriodId;
+        return this;
+    }
+
+    internal BudgetGoalPeriodContribution SetBudgetSavingsGoalId(Guid budgetSavingsGoalId)
+    {
+        BudgetSavingsGoalId = budgetSavingsGoalId;
+        return this;
+    }
+
+    internal BudgetGoalPeriodContribution SetAssignedAmount(decimal assignedAmount)
     {
         if (assignedAmount < 0m)
             throw new ArgumentOutOfRangeException(nameof(assignedAmount));
 
         AssignedAmount = assignedAmount;
-        Touch(modifiedBy);
+        return this;
     }
 
-    private BudgetGoalPeriodContribution(Guid id, ulong? createdBy) : base(id, createdBy) { }
+    internal BudgetGoalPeriodContribution SetCurrencyCode(string currencyCode)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(currencyCode);
+        CurrencyCode = currencyCode.Trim().ToUpperInvariant();
+        return this;
+    }
+
+    internal bool HasChanges(BudgetGoalPeriodContribution input) =>
+        AssignedAmount != input.AssignedAmount;
 }

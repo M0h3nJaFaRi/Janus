@@ -10,13 +10,22 @@ namespace Janus.Domain.Models.Core.Aggregate.BudgetEnvelopes;
 /// </summary>
 public sealed class BudgetEnvelope : AggregateRoot<Guid>, ILedgerScoped
 {
-    private BudgetEnvelope() { }
+    /// <summary>EF Core materialization only.</summary>
+    private BudgetEnvelope()
+    {
+        Name = null!;
+    }
+
+    private BudgetEnvelope(Guid id, ulong? createdBy) : base(id, createdBy)
+    {
+        Name = null!;
+    }
 
     /// <inheritdoc />
     public Guid LedgerId { get; private set; }
 
     /// <summary>User-visible envelope label.</summary>
-    public string Name { get; private set; } = null!;
+    public string Name { get; private set; }
 
     /// <summary>Optional ledger category used to roll up expense activity.</summary>
     public Guid? CategoryId { get; private set; }
@@ -36,43 +45,70 @@ public sealed class BudgetEnvelope : AggregateRoot<Guid>, ILedgerScoped
         ulong? createdBy = null,
         DateTimeOffset occurredAtUtc = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-
         var at = DomainEventTiming.Resolve(occurredAtUtc);
+
         var envelope = new BudgetEnvelope(id, createdBy)
-        {
-            LedgerId = ledgerId,
-            Name = name.Trim(),
-            CategoryId = categoryId,
-            SortOrder = sortOrder,
-        };
+            .SetLedgerId(ledgerId)
+            .SetName(name)
+            .SetCategoryId(categoryId)
+            .SetSortOrder(sortOrder);
 
         envelope.RaiseDomainEvent(new BudgetEnvelopeCreatedEvent(ledgerId, envelope.Id, at));
         return envelope;
     }
 
     /// <summary>
-    /// Updates display metadata and optional category link.
+    /// Applies editable fields from <paramref name="input"/>.
     /// </summary>
-    public void Update(string name, Guid? categoryId, int sortOrder, ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
+    public void Update(BudgetEnvelope input, ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        Name = name.Trim();
-        CategoryId = categoryId;
-        SortOrder = sortOrder;
-        Touch(modifiedBy);
+        ArgumentNullException.ThrowIfNull(input);
 
-        var at = DomainEventTiming.Resolve(occurredAtUtc);
-        RaiseDomainEvent(new BudgetEnvelopeEditedEvent(LedgerId, Id, at));
+        if (!HasChanges(input))
+            return;
+
+        SetName(input.Name);
+        SetCategoryId(input.CategoryId);
+        SetSortOrder(input.SortOrder);
+
+        Touch(modifiedBy);
+        RaiseDomainEvent(new BudgetEnvelopeEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
     }
 
     /// <summary>Soft-deletes the envelope.</summary>
     public void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
     {
         MarkAsRemoved(deletedBy);
-        var at = DomainEventTiming.Resolve(occurredAtUtc);
-        RaiseDomainEvent(new BudgetEnvelopeDeletedEvent(LedgerId, Id, at));
+        RaiseDomainEvent(new BudgetEnvelopeDeletedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
     }
 
-    private BudgetEnvelope(Guid id, ulong? createdBy) : base(id, createdBy) { }
+    internal BudgetEnvelope SetLedgerId(Guid ledgerId)
+    {
+        LedgerId = ledgerId;
+        return this;
+    }
+
+    internal BudgetEnvelope SetName(string name)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        Name = name.Trim();
+        return this;
+    }
+
+    internal BudgetEnvelope SetCategoryId(Guid? categoryId)
+    {
+        CategoryId = categoryId;
+        return this;
+    }
+
+    internal BudgetEnvelope SetSortOrder(int sortOrder)
+    {
+        SortOrder = sortOrder;
+        return this;
+    }
+
+    internal bool HasChanges(BudgetEnvelope input) =>
+        Name != input.Name
+        || CategoryId != input.CategoryId
+        || SortOrder != input.SortOrder;
 }

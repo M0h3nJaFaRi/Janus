@@ -38,24 +38,30 @@ public sealed class AssetDepositInterestPlan : Entity<Guid>, ILedgerScoped
         ulong incomeAccountId,
         DateOnly accruesFrom,
         bool isActive = true,
-        ulong? createdBy = null)
+        ulong? createdBy = null) =>
+        new AssetDepositInterestPlan(id, createdBy)
+            .SetLedgerId(ledgerId)
+            .SetAssetId(assetId)
+            .SetAnnualNominalRate(annualNominalRate)
+            .SetAccrualDayOfMonth(accrualDayOfMonth)
+            .SetIncomeAccountId(incomeAccountId)
+            .SetAccruesFrom(accruesFrom)
+            .SetIsActive(isActive);
+
+    /// <summary>Applies editable fields from <paramref name="input"/>.</summary>
+    internal void Update(AssetDepositInterestPlan input, ulong? modifiedBy = null)
     {
-        if (annualNominalRate < 0m)
-            throw new ArgumentOutOfRangeException(nameof(annualNominalRate));
+        ArgumentNullException.ThrowIfNull(input);
 
-        if (accrualDayOfMonth is < 1 or > 28)
-            throw new ArgumentOutOfRangeException(nameof(accrualDayOfMonth));
+        if (!HasChanges(input))
+            return;
 
-        return new AssetDepositInterestPlan(id, createdBy)
-        {
-            LedgerId = ledgerId,
-            AssetId = assetId,
-            AnnualNominalRate = annualNominalRate,
-            AccrualDayOfMonth = accrualDayOfMonth,
-            IncomeAccountId = incomeAccountId,
-            AccruesFrom = accruesFrom,
-            IsActive = isActive,
-        };
+        SetAnnualNominalRate(input.AnnualNominalRate);
+        SetAccrualDayOfMonth(input.AccrualDayOfMonth);
+        SetIncomeAccountId(input.IncomeAccountId);
+        SetAccruesFrom(input.AccruesFrom);
+        SetIsActive(input.IsActive);
+        Touch(modifiedBy);
     }
 
     internal void Replace(
@@ -66,19 +72,74 @@ public sealed class AssetDepositInterestPlan : Entity<Guid>, ILedgerScoped
         bool isActive,
         ulong? modifiedBy = null)
     {
+        var incoming = Create(
+            Id,
+            LedgerId,
+            AssetId,
+            annualNominalRate,
+            accrualDayOfMonth,
+            incomeAccountId,
+            accruesFrom,
+            isActive,
+            modifiedBy);
+        Update(incoming, modifiedBy);
+    }
+
+    /// <summary>Soft-deletes the plan row.</summary>
+    internal void Delete(ulong? deletedBy = null) => MarkAsRemoved(deletedBy);
+
+    internal AssetDepositInterestPlan SetLedgerId(Guid ledgerId)
+    {
+        LedgerId = ledgerId;
+        return this;
+    }
+
+    internal AssetDepositInterestPlan SetAssetId(Guid assetId)
+    {
+        AssetId = assetId;
+        return this;
+    }
+
+    internal AssetDepositInterestPlan SetAnnualNominalRate(decimal annualNominalRate)
+    {
         if (annualNominalRate < 0m)
             throw new ArgumentOutOfRangeException(nameof(annualNominalRate));
+        AnnualNominalRate = annualNominalRate;
+        return this;
+    }
 
+    internal AssetDepositInterestPlan SetAccrualDayOfMonth(byte accrualDayOfMonth)
+    {
         if (accrualDayOfMonth is < 1 or > 28)
             throw new ArgumentOutOfRangeException(nameof(accrualDayOfMonth));
-
-        AnnualNominalRate = annualNominalRate;
         AccrualDayOfMonth = accrualDayOfMonth;
-        IncomeAccountId = incomeAccountId;
-        AccruesFrom = accruesFrom;
-        IsActive = isActive;
-        Touch(modifiedBy);
+        return this;
     }
+
+    internal AssetDepositInterestPlan SetIncomeAccountId(ulong incomeAccountId)
+    {
+        IncomeAccountId = incomeAccountId;
+        return this;
+    }
+
+    internal AssetDepositInterestPlan SetAccruesFrom(DateOnly accruesFrom)
+    {
+        AccruesFrom = accruesFrom;
+        return this;
+    }
+
+    internal AssetDepositInterestPlan SetIsActive(bool isActive)
+    {
+        IsActive = isActive;
+        return this;
+    }
+
+    internal bool HasChanges(AssetDepositInterestPlan input) =>
+        AnnualNominalRate != input.AnnualNominalRate
+        || AccrualDayOfMonth != input.AccrualDayOfMonth
+        || IncomeAccountId != input.IncomeAccountId
+        || AccruesFrom != input.AccruesFrom
+        || IsActive != input.IsActive;
 
     private AssetDepositInterestPlan(Guid id, ulong? createdBy) : base(id, createdBy) { }
 }

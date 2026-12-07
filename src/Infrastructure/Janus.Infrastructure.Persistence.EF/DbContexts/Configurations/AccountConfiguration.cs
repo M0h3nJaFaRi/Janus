@@ -104,13 +104,13 @@ internal sealed class AccountConfiguration : JanusConfiguration<Account, ulong>
 
     protected override void ConfigureRelationships(EntityTypeBuilder<Account> builder)
     {
-        builder.HasOne(x => x.Ledger)
+        builder.HasOne<Ledger>()
                .WithMany()
                .HasForeignKey(x => x.LedgerId)
                .HasConstraintName($"fk_{nameof(Account).ToLowerInvariant()}_ledger_id")
                .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(x => x.Parent)
+        builder.HasOne<Account>()
                .WithMany()
                .HasForeignKey(x => x.ParentId)
                .HasConstraintName($"fk_{nameof(Account).ToLowerInvariant()}_parent_id")

@@ -38,20 +38,30 @@ public sealed class AssetPreciousMetalProfile : Entity<Guid>, ILedgerScoped
         decimal makingChargeAmount,
         decimal taxAmount,
         string? coinDenomination,
-        ulong? createdBy = null)
-    {
-        ValidateMetrics(weightGrams, purityKarat, makingChargeAmount, taxAmount);
+        ulong? createdBy = null) =>
+        new AssetPreciousMetalProfile(id, createdBy)
+            .SetLedgerId(ledgerId)
+            .SetAssetId(assetId)
+            .SetWeightGrams(weightGrams)
+            .SetPurityKarat(purityKarat)
+            .SetMakingChargeAmount(makingChargeAmount)
+            .SetTaxAmount(taxAmount)
+            .SetCoinDenomination(coinDenomination);
 
-        return new AssetPreciousMetalProfile(id, createdBy)
-        {
-            LedgerId = ledgerId,
-            AssetId = assetId,
-            WeightGrams = weightGrams,
-            PurityKarat = purityKarat,
-            MakingChargeAmount = makingChargeAmount,
-            TaxAmount = taxAmount,
-            CoinDenomination = NormalizeCoinDenomination(coinDenomination),
-        };
+    /// <summary>Applies editable fields from <paramref name="input"/>.</summary>
+    internal void Update(AssetPreciousMetalProfile input, ulong? modifiedBy = null)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        if (!HasChanges(input))
+            return;
+
+        SetWeightGrams(input.WeightGrams);
+        SetPurityKarat(input.PurityKarat);
+        SetMakingChargeAmount(input.MakingChargeAmount);
+        SetTaxAmount(input.TaxAmount);
+        SetCoinDenomination(input.CoinDenomination);
+        Touch(modifiedBy);
     }
 
     internal void Replace(
@@ -62,34 +72,78 @@ public sealed class AssetPreciousMetalProfile : Entity<Guid>, ILedgerScoped
         string? coinDenomination,
         ulong? modifiedBy = null)
     {
-        ValidateMetrics(weightGrams, purityKarat, makingChargeAmount, taxAmount);
-
-        WeightGrams = weightGrams;
-        PurityKarat = purityKarat;
-        MakingChargeAmount = makingChargeAmount;
-        TaxAmount = taxAmount;
-        CoinDenomination = NormalizeCoinDenomination(coinDenomination);
-        Touch(modifiedBy);
+        var incoming = Create(
+            Id,
+            LedgerId,
+            AssetId,
+            weightGrams,
+            purityKarat,
+            makingChargeAmount,
+            taxAmount,
+            coinDenomination,
+            modifiedBy);
+        Update(incoming, modifiedBy);
     }
 
-    private static void ValidateMetrics(
-        decimal weightGrams,
-        decimal purityKarat,
-        decimal makingChargeAmount,
-        decimal taxAmount)
+    /// <summary>Soft-deletes the profile row.</summary>
+    internal void Delete(ulong? deletedBy = null) => MarkAsRemoved(deletedBy);
+
+    internal AssetPreciousMetalProfile SetLedgerId(Guid ledgerId)
+    {
+        LedgerId = ledgerId;
+        return this;
+    }
+
+    internal AssetPreciousMetalProfile SetAssetId(Guid assetId)
+    {
+        AssetId = assetId;
+        return this;
+    }
+
+    internal AssetPreciousMetalProfile SetWeightGrams(decimal weightGrams)
     {
         if (weightGrams <= 0m)
             throw new ArgumentOutOfRangeException(nameof(weightGrams), "Weight must be positive.");
+        WeightGrams = weightGrams;
+        return this;
+    }
 
+    internal AssetPreciousMetalProfile SetPurityKarat(decimal purityKarat)
+    {
         if (purityKarat <= 0m || purityKarat > 24m)
             throw new ArgumentOutOfRangeException(nameof(purityKarat), "Purity karat must be in (0, 24].");
+        PurityKarat = purityKarat;
+        return this;
+    }
 
+    internal AssetPreciousMetalProfile SetMakingChargeAmount(decimal makingChargeAmount)
+    {
         if (makingChargeAmount < 0m)
             throw new ArgumentOutOfRangeException(nameof(makingChargeAmount));
+        MakingChargeAmount = makingChargeAmount;
+        return this;
+    }
 
+    internal AssetPreciousMetalProfile SetTaxAmount(decimal taxAmount)
+    {
         if (taxAmount < 0m)
             throw new ArgumentOutOfRangeException(nameof(taxAmount));
+        TaxAmount = taxAmount;
+        return this;
     }
+
+    internal AssetPreciousMetalProfile SetCoinDenomination(string? coinDenomination)
+    {
+        CoinDenomination = NormalizeCoinDenomination(coinDenomination);
+        return this;
+    }
+
+    internal bool HasChanges(AssetPreciousMetalProfile input) =>
+        WeightGrams != input.WeightGrams
+        || PurityKarat != input.PurityKarat
+        || MakingChargeAmount != input.MakingChargeAmount
+        || TaxAmount != input.TaxAmount
+        || CoinDenomination != input.CoinDenomination;
 
     private static string? NormalizeCoinDenomination(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();

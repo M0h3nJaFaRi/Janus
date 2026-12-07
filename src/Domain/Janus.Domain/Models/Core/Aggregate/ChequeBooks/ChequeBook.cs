@@ -18,19 +18,21 @@ public sealed class ChequeBook : AggregateRoot<Guid>, ILedgerScoped
     private ChequeBook()
     {
         _leaves = new DomainCollection<ChequeLeaf>();
+        Title = null!;
+        SerialStart = null!;
     }
 
     /// <inheritdoc />
     public Guid LedgerId { get; private set; }
 
     /// <summary>User-visible book label.</summary>
-    public string Title { get; private set; } = null!;
+    public string Title { get; private set; }
 
     /// <summary>Drawer bank for leaves in this book.</summary>
     public string? BankName { get; private set; }
 
     /// <summary>Serial printed on the first leaf.</summary>
-    public string SerialStart { get; private set; } = null!;
+    public string SerialStart { get; private set; }
 
     /// <summary>Number of leaves generated for this book.</summary>
     public int LeafCount { get; private set; }
@@ -49,9 +51,6 @@ public sealed class ChequeBook : AggregateRoot<Guid>, ILedgerScoped
         ulong? createdBy = null,
         DateTimeOffset occurredAtUtc = default)
     {
-        if (string.IsNullOrWhiteSpace(title))
-            throw new ArgumentException("Title is required.", nameof(title));
-
         if (leafCount is < 1 or > MaxLeafCount)
             throw new ArgumentOutOfRangeException(nameof(leafCount));
 
@@ -59,13 +58,11 @@ public sealed class ChequeBook : AggregateRoot<Guid>, ILedgerScoped
         var at = DomainEventTiming.Resolve(occurredAtUtc);
 
         var book = new ChequeBook(id, createdBy)
-        {
-            LedgerId = ledgerId,
-            Title = title.Trim(),
-            BankName = string.IsNullOrWhiteSpace(bankName) ? null : bankName.Trim(),
-            SerialStart = serialStart.Trim(),
-            LeafCount = leafCount,
-        };
+            .SetLedgerId(ledgerId)
+            .SetTitle(title)
+            .SetBankName(bankName)
+            .SetSerialStart(serialStart)
+            .SetLeafCount(leafCount);
 
         for (var i = 0; i < leafCount; i++)
         {
@@ -81,6 +78,32 @@ public sealed class ChequeBook : AggregateRoot<Guid>, ILedgerScoped
 
         book.RaiseDomainEvent(new ChequeBookCreatedEvent(ledgerId, book.Id, leafCount, at));
         return book;
+    }
+
+    /// <summary>Applies editable metadata from <paramref name="input"/>.</summary>
+    public void Update(ChequeBook input, ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        if (!HasChanges(input))
+            return;
+
+        SetTitle(input.Title);
+        SetBankName(input.BankName);
+
+        Touch(modifiedBy);
+        RaiseDomainEvent(new ChequeBookEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
+    }
+
+    /// <summary>Soft-deletes the book and all leaves.</summary>
+    public void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
+        foreach (var leaf in _leaves)
+            leaf.Delete(deletedBy, at);
+
+        MarkAsRemoved(deletedBy);
+        RaiseDomainEvent(new ChequeBookDeletedEvent(LedgerId, Id, at));
     }
 
     /// <summary>Reserves the next available leaf or a specific leaf for an issued cheque.</summary>
@@ -126,8 +149,50 @@ public sealed class ChequeBook : AggregateRoot<Guid>, ILedgerScoped
         leaf.MarkSpoiled();
     }
 
+    internal ChequeBook SetLedgerId(Guid ledgerId)
+    {
+        LedgerId = ledgerId;
+        return this;
+    }
+
+    internal ChequeBook SetTitle(string title)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+            throw new ArgumentException("Title is required.", nameof(title));
+        Title = title.Trim();
+        return this;
+    }
+
+    internal ChequeBook SetBankName(string? bankName)
+    {
+        BankName = string.IsNullOrWhiteSpace(bankName) ? null : bankName.Trim();
+        return this;
+    }
+
+    internal ChequeBook SetSerialStart(string serialStart)
+    {
+        if (string.IsNullOrWhiteSpace(serialStart))
+            throw new ArgumentException("Serial start is required.", nameof(serialStart));
+        SerialStart = serialStart.Trim();
+        return this;
+    }
+
+    internal ChequeBook SetLeafCount(int leafCount)
+    {
+        if (leafCount is < 1 or > MaxLeafCount)
+            throw new ArgumentOutOfRangeException(nameof(leafCount));
+        LeafCount = leafCount;
+        return this;
+    }
+
+    internal bool HasChanges(ChequeBook input) =>
+        Title != input.Title
+        || BankName != input.BankName;
+
     private ChequeBook(Guid id, ulong? createdBy) : base(id, createdBy)
     {
         _leaves = new DomainCollection<ChequeLeaf>();
+        Title = null!;
+        SerialStart = null!;
     }
 }

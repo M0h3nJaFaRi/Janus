@@ -118,6 +118,14 @@ public sealed class AssetLot : Entity<Guid>, ILedgerScoped
         RemainingQuantity -= quantity;
     }
 
+    /// <summary>Soft-deletes the lot.</summary>
+    internal void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
+        MarkAsRemoved(deletedBy);
+        EntityDomainEventSupport.Raise(_domainEvents, new AssetLotDeletedEvent(LedgerId, AssetId, Id, at));
+    }
+
     internal IReadOnlyList<IDomainEvent> CollectAndClearDomainEvents()
     {
         var copy = _domainEvents.ToArray();

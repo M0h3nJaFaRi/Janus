@@ -104,6 +104,16 @@ public sealed class ObligationInstallment : Entity<Guid>, ILedgerScoped
         LedgerTransactionId = ledgerTransactionId;
     }
 
+    /// <summary>Soft-deletes the installment line.</summary>
+    internal void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
+        MarkAsRemoved(deletedBy);
+        EntityDomainEventSupport.Raise(
+            _domainEvents,
+            new ObligationInstallmentDeletedEvent(LedgerId, ObligationId, Id, at));
+    }
+
     /// <summary>Collects entity events for the parent aggregate dispatcher.</summary>
     internal IReadOnlyList<IDomainEvent> CollectAndClearDomainEvents()
     {

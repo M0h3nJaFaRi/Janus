@@ -108,7 +108,20 @@ internal sealed class UpdateBudgetSavingsGoalCommandHandler(
         var goal = await goals.GetByIdForUpdateAsync(request.LedgerId, request.GoalId, cancellationToken).ConfigureAwait(false)
             ?? throw new NotFoundException("BudgetSavingsGoal", request.GoalId);
 
-        goal.Update(request.Name, request.TargetAmount, request.TargetDate, request.Priority, request.SortOrder, request.MonthlyContributionCap);
+        var incoming = BudgetSavingsGoal.Create(
+            goal.Id,
+            request.LedgerId,
+            goal.Kind,
+            request.Name,
+            request.TargetAmount,
+            goal.CurrencyCode,
+            goal.SavedAmount,
+            request.TargetDate,
+            request.Priority,
+            request.SortOrder,
+            request.MonthlyContributionCap,
+            goal.GoalTemplateId);
+        goal.Update(incoming);
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return goal.ToDto(BudgetGoalHandlers.TodayUtc());
     }
@@ -154,7 +167,20 @@ internal sealed class AdjustBudgetSavingsGoalSavedCommandHandler(
         var goal = await goals.GetByIdForUpdateAsync(request.LedgerId, request.GoalId, cancellationToken).ConfigureAwait(false)
             ?? throw new NotFoundException("BudgetSavingsGoal", request.GoalId);
 
-        goal.SetSavedAmount(request.SavedAmount);
+        var incoming = BudgetSavingsGoal.Create(
+            goal.Id,
+            request.LedgerId,
+            goal.Kind,
+            goal.Name,
+            goal.TargetAmount,
+            goal.CurrencyCode,
+            request.SavedAmount,
+            goal.TargetDate,
+            goal.Priority,
+            goal.SortOrder,
+            goal.MonthlyContributionCap,
+            goal.GoalTemplateId);
+        goal.Update(incoming);
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return goal.ToDto(BudgetGoalHandlers.TodayUtc());
     }

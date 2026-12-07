@@ -57,12 +57,6 @@ internal sealed class LedgerTransactionCategorySplitConfiguration : JanusConfigu
 
     protected override void ConfigureRelationships(EntityTypeBuilder<LedgerTransactionCategorySplit> builder)
     {
-        builder.HasOne<LedgerTransaction>()
-            .WithMany()
-            .HasForeignKey(x => x.LedgerTransactionId)
-            .HasConstraintName("fk_ledger_transaction_category_split_transaction_id")
-            .OnDelete(DeleteBehavior.Cascade);
-
         builder.HasOne<TransactionCategory>()
             .WithMany()
             .HasForeignKey(x => x.CategoryId)
@@ -78,5 +72,8 @@ internal sealed class LedgerTransactionCategorySplitConfiguration : JanusConfigu
             .HasDatabaseName("ix_ledger_transaction_category_split_ledger_id_category_id");
     }
 
-    protected override void ConfigureIgnoredProperties(EntityTypeBuilder<LedgerTransactionCategorySplit> builder) { }
+    protected override void ConfigureIgnoredProperties(EntityTypeBuilder<LedgerTransactionCategorySplit> builder)
+    {
+        builder.Ignore(x => x.DomainEvents);
+    }
 }

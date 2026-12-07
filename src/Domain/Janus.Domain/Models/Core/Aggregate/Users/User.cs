@@ -1,7 +1,7 @@
 using Common.Domain.Core;
+using Common.Domain.Events;
 using Janus.Domain.Models.Core.Aggregate.Users.Enums;
 using Janus.Domain.Models.Core.Aggregate.Users.Events;
-using Common.Domain.Events;
 
 namespace Janus.Domain.Models.Core.Aggregate.Users;
 
@@ -49,15 +49,15 @@ public sealed class User : AggregateRoot<Guid>
         PreferredLocale = null!;
     }
 
+    private User(Guid id) : base(id)
+    {
+        DisplayName = null!;
+        PreferredLocale = null!;
+    }
+
     /// <summary>
     /// Creates a new platform user.
     /// </summary>
-    /// <param name="id">User identifier.</param>
-    /// <param name="displayName">Display name.</param>
-    /// <param name="email">Optional email.</param>
-    /// <param name="phone">Optional phone.</param>
-    /// <param name="preferredLocale">Locale; defaults to fa-IR when omitted.</param>
-    /// <param name="occurredAtUtc">UTC time for the created event.</param>
     public static User Create(
         Guid id,
         string displayName,
@@ -66,34 +66,44 @@ public sealed class User : AggregateRoot<Guid>
         string preferredLocale = "fa-IR",
         DateTimeOffset occurredAtUtc = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(displayName);
-
-        var locale = string.IsNullOrWhiteSpace(preferredLocale) ? "fa-IR" : preferredLocale.Trim();
         var at = DomainEventTiming.Resolve(occurredAtUtc);
 
         var user = new User(id)
-        {
-            DisplayName = displayName.Trim(),
-            Email = NormalizeOptional(email),
-            Phone = NormalizeOptional(phone),
-            PreferredLocale = locale,
-            AppLockMode = AppLockMode.None,
-            HideAmountsEnabled = false,
-        };
+            .SetDisplayName(displayName)
+            .SetEmail(email)
+            .SetPhone(phone)
+            .SetPreferredLocale(preferredLocale)
+            .SetAppLockMode(AppLockMode.None)
+            .SetHideAmountsEnabled(false);
 
         user.RaiseDomainEvent(new UserCreatedEvent(user.Id, at));
         return user;
     }
 
     /// <summary>
+    /// Applies editable fields from <paramref name="input"/>.
+    /// </summary>
+    public void Update(User input, ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        if (!HasChanges(input))
+            return;
+
+        SetDisplayName(input.DisplayName);
+        SetEmail(input.Email);
+        SetPhone(input.Phone);
+        SetPreferredLocale(input.PreferredLocale);
+        SetAppLockMode(input.AppLockMode);
+        SetHideAmountsEnabled(input.HideAmountsEnabled);
+
+        Touch(modifiedBy);
+        RaiseDomainEvent(new UserEditedEvent(Id, DomainEventTiming.Resolve(occurredAtUtc)));
+    }
+
+    /// <summary>
     /// Updates profile fields.
     /// </summary>
-    /// <param name="displayName">New display name.</param>
-    /// <param name="email">New email.</param>
-    /// <param name="phone">New phone.</param>
-    /// <param name="preferredLocale">New locale.</param>
-    /// <param name="modifiedBy">Actor snowflake id when known.</param>
-    /// <param name="occurredAtUtc">UTC time for the edited event.</param>
     public void UpdateProfile(
         string displayName,
         string? email,
@@ -102,14 +112,24 @@ public sealed class User : AggregateRoot<Guid>
         ulong? modifiedBy = null,
         DateTimeOffset occurredAtUtc = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(displayName);
+        var normalizedLocale = string.IsNullOrWhiteSpace(preferredLocale) ? "fa-IR" : preferredLocale.Trim();
+        var normalizedEmail = NormalizeOptional(email);
+        var normalizedPhone = NormalizeOptional(phone);
+        var normalizedName = displayName.Trim();
 
-        DisplayName = displayName.Trim();
-        Email = NormalizeOptional(email);
-        Phone = NormalizeOptional(phone);
-        PreferredLocale = string.IsNullOrWhiteSpace(preferredLocale) ? "fa-IR" : preferredLocale.Trim();
+        if (DisplayName == normalizedName
+            && Email == normalizedEmail
+            && Phone == normalizedPhone
+            && PreferredLocale == normalizedLocale)
+        {
+            return;
+        }
+
+        SetDisplayName(displayName);
+        SetEmail(email);
+        SetPhone(phone);
+        SetPreferredLocale(preferredLocale);
         Touch(modifiedBy);
-
         RaiseDomainEvent(new UserEditedEvent(Id, DomainEventTiming.Resolve(occurredAtUtc)));
     }
 
@@ -122,8 +142,11 @@ public sealed class User : AggregateRoot<Guid>
         ulong? modifiedBy = null,
         DateTimeOffset occurredAtUtc = default)
     {
-        AppLockMode = appLockMode;
-        HideAmountsEnabled = hideAmountsEnabled;
+        if (AppLockMode == appLockMode && HideAmountsEnabled == hideAmountsEnabled)
+            return;
+
+        SetAppLockMode(appLockMode);
+        SetHideAmountsEnabled(hideAmountsEnabled);
         Touch(modifiedBy);
         RaiseDomainEvent(new UserEditedEvent(Id, DomainEventTiming.Resolve(occurredAtUtc)));
     }
@@ -131,19 +154,56 @@ public sealed class User : AggregateRoot<Guid>
     /// <summary>
     /// Soft-deletes the user.
     /// </summary>
-    /// <param name="deletedBy">Actor snowflake id when known.</param>
-    /// <param name="occurredAtUtc">UTC time for the deleted event.</param>
     public void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
     {
         MarkAsRemoved(deletedBy);
         RaiseDomainEvent(new UserDeletedEvent(Id, DomainEventTiming.Resolve(occurredAtUtc)));
     }
 
-    private User(Guid id) : base(id)
+    internal User SetDisplayName(string displayName)
     {
-        DisplayName = null!;
-        PreferredLocale = null!;
+        ArgumentException.ThrowIfNullOrWhiteSpace(displayName);
+        DisplayName = displayName.Trim();
+        return this;
     }
+
+    internal User SetEmail(string? email)
+    {
+        Email = NormalizeOptional(email);
+        return this;
+    }
+
+    internal User SetPhone(string? phone)
+    {
+        Phone = NormalizeOptional(phone);
+        return this;
+    }
+
+    internal User SetPreferredLocale(string preferredLocale)
+    {
+        PreferredLocale = string.IsNullOrWhiteSpace(preferredLocale) ? "fa-IR" : preferredLocale.Trim();
+        return this;
+    }
+
+    internal User SetAppLockMode(AppLockMode appLockMode)
+    {
+        AppLockMode = appLockMode;
+        return this;
+    }
+
+    internal User SetHideAmountsEnabled(bool hideAmountsEnabled)
+    {
+        HideAmountsEnabled = hideAmountsEnabled;
+        return this;
+    }
+
+    internal bool HasChanges(User input) =>
+        DisplayName != input.DisplayName
+        || Email != input.Email
+        || Phone != input.Phone
+        || PreferredLocale != input.PreferredLocale
+        || AppLockMode != input.AppLockMode
+        || HideAmountsEnabled != input.HideAmountsEnabled;
 
     private static string? NormalizeOptional(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();

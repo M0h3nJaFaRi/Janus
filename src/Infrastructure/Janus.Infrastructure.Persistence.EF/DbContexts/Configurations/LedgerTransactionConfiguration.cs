@@ -104,6 +104,18 @@ internal sealed class LedgerTransactionConfiguration : JanusConfiguration<Ledger
       .HasForeignKey(x => x.JournalEntryId)
       .HasConstraintName("fk_ledger_transaction_journal_entry_id")
       .OnDelete(DeleteBehavior.Restrict);
+
+    builder.HasMany<LedgerTransactionCategorySplit>("_categorySplits")
+      .WithOne()
+      .HasForeignKey(x => x.LedgerTransactionId)
+      .HasConstraintName("fk_ledger_transaction_category_split_transaction_id")
+      .OnDelete(DeleteBehavior.Cascade);
+
+    builder.HasMany<LedgerTransactionTagLink>("_tagLinks")
+      .WithOne()
+      .HasForeignKey(x => x.LedgerTransactionId)
+      .HasConstraintName("fk_ledger_transaction_tag_link_transaction_id")
+      .OnDelete(DeleteBehavior.Cascade);
   }
 
   protected override void ConfigureIndexes(EntityTypeBuilder<LedgerTransaction> builder)
@@ -116,6 +128,8 @@ internal sealed class LedgerTransactionConfiguration : JanusConfiguration<Ledger
 
   protected override void ConfigureIgnoredProperties(EntityTypeBuilder<LedgerTransaction> builder)
   {
+    builder.Ignore(x => x.CategorySplits);
+    builder.Ignore(x => x.TagLinks);
     builder.Ignore(x => x.DomainEvents);
   }
 }

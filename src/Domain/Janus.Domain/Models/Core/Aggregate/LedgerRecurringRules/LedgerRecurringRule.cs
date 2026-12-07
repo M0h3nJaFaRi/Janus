@@ -10,13 +10,17 @@ namespace Janus.Domain.Models.Core.Aggregate.LedgerRecurringRules;
 /// <summary>Recurring transaction template and schedule (LED-10).</summary>
 public sealed class LedgerRecurringRule : AggregateRoot<Guid>, ILedgerScoped
 {
-    private LedgerRecurringRule() { }
+    private LedgerRecurringRule()
+    {
+        Name = null!;
+        CurrencyCode = null!;
+    }
 
     /// <inheritdoc />
     public Guid LedgerId { get; private set; }
 
     /// <summary>User-facing label.</summary>
-    public string Name { get; private set; } = null!;
+    public string Name { get; private set; }
 
     /// <summary>Rule lifecycle.</summary>
     public LedgerRecurringRuleStatus Status { get; private set; }
@@ -28,7 +32,7 @@ public sealed class LedgerRecurringRule : AggregateRoot<Guid>, ILedgerScoped
     public decimal Amount { get; private set; }
 
     /// <summary>ISO 4217 code.</summary>
-    public string CurrencyCode { get; private set; } = null!;
+    public string CurrencyCode { get; private set; }
 
     /// <summary>Liquid or primary account id.</summary>
     public ulong PrimaryAccountId { get; private set; }
@@ -99,93 +103,99 @@ public sealed class LedgerRecurringRule : AggregateRoot<Guid>, ILedgerScoped
 
         var at = DomainEventTiming.Resolve(occurredAtUtc);
         var rule = new LedgerRecurringRule(id, createdBy)
-        {
-            LedgerId = ledgerId,
-            Name = name.Trim(),
-            Status = LedgerRecurringRuleStatus.Active,
-            TransactionKind = transactionKind,
-            Amount = amount,
-            CurrencyCode = currencyCode.Trim().ToUpperInvariant(),
-            PrimaryAccountId = primaryAccountId,
-            CounterAccountId = counterAccountId,
-            Memo = string.IsNullOrWhiteSpace(memo) ? null : memo.Trim(),
-            CategoryId = categoryId,
-            ExchangeRate = exchangeRate,
-            ScheduleStartOn = scheduleStartOn,
-            ScheduleEndOn = scheduleEndOn,
-            Frequency = frequency,
-            Interval = interval,
-            DayOfWeek = dayOfWeek,
-            DayOfMonth = dayOfMonth,
-            MonthOfYear = monthOfYear,
-        };
+            .SetLedgerId(ledgerId)
+            .SetName(name)
+            .SetStatus(LedgerRecurringRuleStatus.Active)
+            .SetTransactionKind(transactionKind)
+            .SetAmount(amount)
+            .SetCurrencyCode(currencyCode)
+            .SetPrimaryAccountId(primaryAccountId)
+            .SetCounterAccountId(counterAccountId)
+            .SetMemo(memo)
+            .SetCategoryId(categoryId)
+            .SetExchangeRate(exchangeRate)
+            .SetScheduleStartOn(scheduleStartOn)
+            .SetScheduleEndOn(scheduleEndOn)
+            .SetFrequency(frequency)
+            .SetInterval(interval)
+            .SetDayOfWeek(dayOfWeek)
+            .SetDayOfMonth(dayOfMonth)
+            .SetMonthOfYear(monthOfYear);
 
         rule.RaiseDomainEvent(new LedgerRecurringRuleCreatedEvent(ledgerId, id, at));
         return rule;
     }
 
-    /// <summary>Updates editable template and schedule fields.</summary>
-    public void Update(
-        string name,
-        decimal amount,
-        string? memo,
-        Guid? categoryId,
-        decimal? exchangeRate,
-        DateOnly scheduleStartOn,
-        DateOnly? scheduleEndOn,
-        LedgerRecurringFrequency frequency,
-        ushort interval,
-        DayOfWeek? dayOfWeek,
-        byte? dayOfMonth,
-        byte? monthOfYear,
-        DateTimeOffset occurredAtUtc = default)
+    /// <summary>Applies editable template and schedule fields from <paramref name="input"/>.</summary>
+    public void Update(LedgerRecurringRule input, ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
     {
-        ValidateSchedule(frequency, interval, scheduleStartOn, scheduleEndOn, dayOfWeek, dayOfMonth, monthOfYear);
-        if (amount <= 0m)
-            throw new ArgumentOutOfRangeException(nameof(amount));
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentNullException.ThrowIfNull(input);
 
-        Name = name.Trim();
-        Amount = amount;
-        Memo = string.IsNullOrWhiteSpace(memo) ? null : memo.Trim();
-        CategoryId = categoryId;
-        ExchangeRate = exchangeRate;
-        ScheduleStartOn = scheduleStartOn;
-        ScheduleEndOn = scheduleEndOn;
-        Frequency = frequency;
-        Interval = interval;
-        DayOfWeek = dayOfWeek;
-        DayOfMonth = dayOfMonth;
-        MonthOfYear = monthOfYear;
+        if (!HasChanges(input))
+            return;
 
-        var at = DomainEventTiming.Resolve(occurredAtUtc);
-        RaiseDomainEvent(new LedgerRecurringRuleEditedEvent(LedgerId, Id, at));
+        ValidateSchedule(
+            input.Frequency,
+            input.Interval,
+            input.ScheduleStartOn,
+            input.ScheduleEndOn,
+            input.DayOfWeek,
+            input.DayOfMonth,
+            input.MonthOfYear);
+
+        SetName(input.Name);
+        SetAmount(input.Amount);
+        SetMemo(input.Memo);
+        SetCategoryId(input.CategoryId);
+        SetExchangeRate(input.ExchangeRate);
+        SetScheduleStartOn(input.ScheduleStartOn);
+        SetScheduleEndOn(input.ScheduleEndOn);
+        SetFrequency(input.Frequency);
+        SetInterval(input.Interval);
+        SetDayOfWeek(input.DayOfWeek);
+        SetDayOfMonth(input.DayOfMonth);
+        SetMonthOfYear(input.MonthOfYear);
+
+        Touch(modifiedBy);
+        RaiseDomainEvent(new LedgerRecurringRuleEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
     }
 
     /// <summary>Pauses materialization.</summary>
-    public void Pause(DateTimeOffset occurredAtUtc = default)
+    public void Pause(ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
     {
         if (Status == LedgerRecurringRuleStatus.Ended)
             throw new InvalidOperationException("Ended rules cannot be paused.");
 
-        Status = LedgerRecurringRuleStatus.Paused;
+        if (Status == LedgerRecurringRuleStatus.Paused)
+            return;
+
+        SetStatus(LedgerRecurringRuleStatus.Paused);
+        Touch(modifiedBy);
         RaiseDomainEvent(new LedgerRecurringRuleEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
     }
 
     /// <summary>Resumes materialization.</summary>
-    public void Resume(DateTimeOffset occurredAtUtc = default)
+    public void Resume(ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
     {
         if (Status == LedgerRecurringRuleStatus.Ended)
             throw new InvalidOperationException("Ended rules cannot be resumed.");
 
-        Status = LedgerRecurringRuleStatus.Active;
+        if (Status == LedgerRecurringRuleStatus.Active)
+            return;
+
+        SetStatus(LedgerRecurringRuleStatus.Active);
+        Touch(modifiedBy);
         RaiseDomainEvent(new LedgerRecurringRuleEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
     }
 
     /// <summary>Ends the rule permanently.</summary>
-    public void End(DateTimeOffset occurredAtUtc = default)
+    public void End(ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
     {
-        Status = LedgerRecurringRuleStatus.Ended;
+        if (Status == LedgerRecurringRuleStatus.Ended)
+            return;
+
+        SetStatus(LedgerRecurringRuleStatus.Ended);
+        Touch(modifiedBy);
         RaiseDomainEvent(new LedgerRecurringRuleEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
     }
 
@@ -196,6 +206,134 @@ public sealed class LedgerRecurringRule : AggregateRoot<Guid>, ILedgerScoped
         var at = DomainEventTiming.Resolve(occurredAtUtc);
         RaiseDomainEvent(new LedgerRecurringRuleDeletedEvent(LedgerId, Id, at));
     }
+
+    internal LedgerRecurringRule SetLedgerId(Guid ledgerId)
+    {
+        LedgerId = ledgerId;
+        return this;
+    }
+
+    internal LedgerRecurringRule SetName(string name)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        Name = name.Trim();
+        return this;
+    }
+
+    internal LedgerRecurringRule SetStatus(LedgerRecurringRuleStatus status)
+    {
+        Status = status;
+        return this;
+    }
+
+    internal LedgerRecurringRule SetTransactionKind(LedgerTransactionKind transactionKind)
+    {
+        TransactionKind = transactionKind;
+        return this;
+    }
+
+    internal LedgerRecurringRule SetAmount(decimal amount)
+    {
+        if (amount <= 0m)
+            throw new ArgumentOutOfRangeException(nameof(amount));
+        Amount = amount;
+        return this;
+    }
+
+    internal LedgerRecurringRule SetCurrencyCode(string currencyCode)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(currencyCode);
+        CurrencyCode = currencyCode.Trim().ToUpperInvariant();
+        return this;
+    }
+
+    internal LedgerRecurringRule SetPrimaryAccountId(ulong primaryAccountId)
+    {
+        PrimaryAccountId = primaryAccountId;
+        return this;
+    }
+
+    internal LedgerRecurringRule SetCounterAccountId(ulong counterAccountId)
+    {
+        CounterAccountId = counterAccountId;
+        return this;
+    }
+
+    internal LedgerRecurringRule SetMemo(string? memo)
+    {
+        Memo = string.IsNullOrWhiteSpace(memo) ? null : memo.Trim();
+        return this;
+    }
+
+    internal LedgerRecurringRule SetCategoryId(Guid? categoryId)
+    {
+        CategoryId = categoryId;
+        return this;
+    }
+
+    internal LedgerRecurringRule SetExchangeRate(decimal? exchangeRate)
+    {
+        ExchangeRate = exchangeRate;
+        return this;
+    }
+
+    internal LedgerRecurringRule SetScheduleStartOn(DateOnly scheduleStartOn)
+    {
+        ScheduleStartOn = scheduleStartOn;
+        return this;
+    }
+
+    internal LedgerRecurringRule SetScheduleEndOn(DateOnly? scheduleEndOn)
+    {
+        ScheduleEndOn = scheduleEndOn;
+        return this;
+    }
+
+    internal LedgerRecurringRule SetFrequency(LedgerRecurringFrequency frequency)
+    {
+        Frequency = frequency;
+        return this;
+    }
+
+    internal LedgerRecurringRule SetInterval(ushort interval)
+    {
+        if (interval < 1)
+            throw new ArgumentOutOfRangeException(nameof(interval));
+        Interval = interval;
+        return this;
+    }
+
+    internal LedgerRecurringRule SetDayOfWeek(DayOfWeek? dayOfWeek)
+    {
+        DayOfWeek = dayOfWeek;
+        return this;
+    }
+
+    internal LedgerRecurringRule SetDayOfMonth(byte? dayOfMonth)
+    {
+        DayOfMonth = dayOfMonth;
+        return this;
+    }
+
+    internal LedgerRecurringRule SetMonthOfYear(byte? monthOfYear)
+    {
+        MonthOfYear = monthOfYear;
+        return this;
+    }
+
+    internal bool HasChanges(LedgerRecurringRule input) =>
+        Name != input.Name
+        || Amount != input.Amount
+        || Memo != input.Memo
+        || CategoryId != input.CategoryId
+        || ExchangeRate != input.ExchangeRate
+        || ScheduleStartOn != input.ScheduleStartOn
+        || ScheduleEndOn != input.ScheduleEndOn
+        || Frequency != input.Frequency
+        || Interval != input.Interval
+        || DayOfWeek != input.DayOfWeek
+        || DayOfMonth != input.DayOfMonth
+        || MonthOfYear != input.MonthOfYear;
 
     private static void ValidateSchedule(
         LedgerRecurringFrequency frequency,
@@ -227,5 +365,9 @@ public sealed class LedgerRecurringRule : AggregateRoot<Guid>, ILedgerScoped
         }
     }
 
-    private LedgerRecurringRule(Guid id, ulong? createdBy) : base(id, createdBy) { }
+    private LedgerRecurringRule(Guid id, ulong? createdBy) : base(id, createdBy)
+    {
+        Name = null!;
+        CurrencyCode = null!;
+    }
 }

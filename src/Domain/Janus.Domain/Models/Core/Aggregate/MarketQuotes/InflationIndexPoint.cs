@@ -1,5 +1,7 @@
 using Common.Domain.Core;
+using Common.Domain.Events;
 using Janus.Domain.Models.Core.Aggregate.MarketQuotes.Enums;
+using Janus.Domain.Models.Core.Aggregate.MarketQuotes.Events;
 
 namespace Janus.Domain.Models.Core.Aggregate.MarketQuotes;
 
@@ -18,7 +20,14 @@ public sealed class InflationIndexPoint : AggregateRoot<Guid>
   /// <summary>Provenance.</summary>
   public MarketQuoteSource Source { get; private set; }
 
+    /// <summary>
+    /// EF Core materialization only.
+    /// </summary>
   private InflationIndexPoint()
+  {
+  }
+
+  private InflationIndexPoint(Guid id, ulong? createdBy) : base(id, createdBy)
   {
   }
 
@@ -32,19 +41,72 @@ public sealed class InflationIndexPoint : AggregateRoot<Guid>
       ulong? createdBy = null,
       DateTimeOffset occurredAtUtc = default)
   {
+    var at = DomainEventTiming.Resolve(occurredAtUtc);
+
+    var point = new InflationIndexPoint(id, createdBy)
+        .SetLedgerId(ledgerId)
+        .SetEffectiveOn(effectiveOn)
+        .SetIndexValue(indexValue)
+        .SetSource(source);
+
+    point.RaiseDomainEvent(new InflationIndexPointCreatedEvent(point.LedgerId, point.Id, at));
+    return point;
+  }
+
+  /// <summary>
+  /// Applies editable fields from <paramref name="input"/>.
+  /// </summary>
+  public void Update(InflationIndexPoint input, ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
+  {
+    ArgumentNullException.ThrowIfNull(input);
+
+    if (!HasChanges(input))
+      return;
+
+    SetEffectiveOn(input.EffectiveOn);
+    SetIndexValue(input.IndexValue);
+    SetSource(input.Source);
+
+    Touch(modifiedBy);
+    RaiseDomainEvent(new InflationIndexPointEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
+  }
+
+  /// <summary>Soft-deletes the index point.</summary>
+  public void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
+  {
+    MarkAsRemoved(deletedBy);
+    RaiseDomainEvent(new InflationIndexPointDeletedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
+  }
+
+  internal InflationIndexPoint SetLedgerId(Guid? ledgerId)
+  {
+    LedgerId = ledgerId;
+    return this;
+  }
+
+  internal InflationIndexPoint SetEffectiveOn(DateOnly effectiveOn)
+  {
+    EffectiveOn = effectiveOn;
+    return this;
+  }
+
+  internal InflationIndexPoint SetIndexValue(decimal indexValue)
+  {
     if (indexValue <= 0m)
       throw new ArgumentOutOfRangeException(nameof(indexValue));
 
-    return new InflationIndexPoint(id, createdBy)
-    {
-      LedgerId = ledgerId,
-      EffectiveOn = effectiveOn,
-      IndexValue = indexValue,
-      Source = source,
-    };
+    IndexValue = indexValue;
+    return this;
   }
 
-  private InflationIndexPoint(Guid id, ulong? createdBy) : base(id, createdBy)
+  internal InflationIndexPoint SetSource(MarketQuoteSource source)
   {
+    Source = source;
+    return this;
   }
+
+  internal bool HasChanges(InflationIndexPoint input) =>
+      EffectiveOn != input.EffectiveOn
+      || IndexValue != input.IndexValue
+      || Source != input.Source;
 }

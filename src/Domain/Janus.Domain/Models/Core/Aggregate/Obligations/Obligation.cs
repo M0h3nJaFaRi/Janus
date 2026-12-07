@@ -22,6 +22,8 @@ public sealed class Obligation : AggregateRoot<Guid>, ILedgerScoped
     private Obligation()
     {
         _installments = new DomainCollection<ObligationInstallment>();
+        Title = null!;
+        CurrencyCode = null!;
     }
 
     /// <inheritdoc />
@@ -34,7 +36,7 @@ public sealed class Obligation : AggregateRoot<Guid>, ILedgerScoped
     public ObligationDirection Direction { get; private set; }
 
     /// <summary>User-visible title.</summary>
-    public string Title { get; private set; } = null!;
+    public string Title { get; private set; }
 
     /// <summary>Optional notes.</summary>
     public string? Memo { get; private set; }
@@ -43,7 +45,7 @@ public sealed class Obligation : AggregateRoot<Guid>, ILedgerScoped
     public ulong ObligationAccountId { get; private set; }
 
     /// <summary>ISO 4217 currency for installment amounts.</summary>
-    public string CurrencyCode { get; private set; } = null!;
+    public string CurrencyCode { get; private set; }
 
     /// <summary>Installment lines ordered by sequence.</summary>
     public IReadOnlyList<ObligationInstallment> Installments => _installments;
@@ -91,15 +93,13 @@ public sealed class Obligation : AggregateRoot<Guid>, ILedgerScoped
 
         var at = DomainEventTiming.Resolve(occurredAtUtc);
         var obligation = new Obligation(id, createdBy)
-        {
-            LedgerId = ledgerId,
-            Kind = ObligationKind.InstallmentPlan,
-            Direction = direction,
-            Title = title.Trim(),
-            Memo = string.IsNullOrWhiteSpace(memo) ? null : memo.Trim(),
-            ObligationAccountId = obligationAccountId,
-            CurrencyCode = code,
-        };
+            .SetLedgerId(ledgerId)
+            .SetKind(ObligationKind.InstallmentPlan)
+            .SetDirection(direction)
+            .SetTitle(title)
+            .SetMemo(memo)
+            .SetObligationAccountId(obligationAccountId)
+            .SetCurrencyCode(currencyCode);
 
         var sequence = 1;
         foreach (var (dueOn, amount) in schedule)
@@ -699,28 +699,160 @@ public sealed class Obligation : AggregateRoot<Guid>, ILedgerScoped
         ulong? createdBy,
         DateTimeOffset occurredAtUtc)
     {
-        if (string.IsNullOrWhiteSpace(title))
-            throw new ArgumentException("Title is required.", nameof(title));
-
-        var code = currencyCode.Trim().ToUpperInvariant();
-        if (code.Length != 3)
-            throw new ArgumentException("Currency code must be ISO 4217.", nameof(currencyCode));
-
         var at = DomainEventTiming.Resolve(occurredAtUtc);
         var obligation = new Obligation(id, createdBy)
-        {
-            LedgerId = ledgerId,
-            Kind = kind,
-            Direction = direction,
-            Title = title.Trim(),
-            Memo = string.IsNullOrWhiteSpace(memo) ? null : memo.Trim(),
-            ObligationAccountId = obligationAccountId,
-            CurrencyCode = code,
-        };
+            .SetLedgerId(ledgerId)
+            .SetKind(kind)
+            .SetDirection(direction)
+            .SetTitle(title)
+            .SetMemo(memo)
+            .SetObligationAccountId(obligationAccountId)
+            .SetCurrencyCode(currencyCode);
 
         obligation.RaiseDomainEvent(new ObligationCreatedEvent(ledgerId, obligation.Id, kind, direction, at));
         return obligation;
     }
+
+    /// <summary>Factory for <see cref="Update"/> input on the obligation root.</summary>
+    public static Obligation Create(
+        Guid id,
+        Guid ledgerId,
+        ObligationKind kind,
+        ObligationDirection direction,
+        string title,
+        ulong obligationAccountId,
+        string currencyCode,
+        string? memo = null,
+        ulong? createdBy = null,
+        DateTimeOffset occurredAtUtc = default) =>
+        CreateSpecializedRoot(
+            id,
+            ledgerId,
+            kind,
+            direction,
+            title,
+            obligationAccountId,
+            currencyCode,
+            memo,
+            createdBy,
+            occurredAtUtc);
+
+    /// <summary>Applies editable root fields from <paramref name="input"/>.</summary>
+    public void Update(Obligation input, ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        if (!HasChanges(input))
+            return;
+
+        SetTitle(input.Title);
+        SetMemo(input.Memo);
+
+        Touch(modifiedBy);
+        RaiseDomainEvent(new ObligationEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
+    }
+
+    /// <summary>Soft-deletes the obligation and owned child rows.</summary>
+    public void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
+
+        foreach (var installment in _installments)
+        {
+            installment.Delete(deletedBy, at);
+            PropagateInstallmentEvents(installment);
+        }
+
+        if (_cheque is not null)
+        {
+            _cheque.Delete(deletedBy, at);
+            PropagateChequeEvents(_cheque);
+        }
+
+        if (_promissoryNote is not null)
+        {
+            _promissoryNote.Delete(deletedBy, at);
+            PropagatePromissoryNoteEvents(_promissoryNote);
+        }
+
+        if (_bankGuarantee is not null)
+        {
+            _bankGuarantee.Delete(deletedBy, at);
+            PropagateBankGuaranteeEvents(_bankGuarantee);
+        }
+
+        if (_utilityBill is not null)
+        {
+            _utilityBill.Delete(deletedBy, at);
+            PropagateUtilityBillEvents(_utilityBill);
+        }
+
+        if (_subscription is not null)
+        {
+            _subscription.Delete(deletedBy, at);
+            PropagateSubscriptionEvents(_subscription);
+        }
+
+        if (_insurancePolicy is not null)
+        {
+            _insurancePolicy.Delete(deletedBy, at);
+            PropagateInsurancePolicyEvents(_insurancePolicy);
+        }
+
+        MarkAsRemoved(deletedBy);
+        RaiseDomainEvent(new ObligationDeletedEvent(LedgerId, Id, at));
+    }
+
+    internal Obligation SetLedgerId(Guid ledgerId)
+    {
+        LedgerId = ledgerId;
+        return this;
+    }
+
+    internal Obligation SetKind(ObligationKind kind)
+    {
+        Kind = kind;
+        return this;
+    }
+
+    internal Obligation SetDirection(ObligationDirection direction)
+    {
+        Direction = direction;
+        return this;
+    }
+
+    internal Obligation SetTitle(string title)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+            throw new ArgumentException("Title is required.", nameof(title));
+        Title = title.Trim();
+        return this;
+    }
+
+    internal Obligation SetMemo(string? memo)
+    {
+        Memo = string.IsNullOrWhiteSpace(memo) ? null : memo.Trim();
+        return this;
+    }
+
+    internal Obligation SetObligationAccountId(ulong obligationAccountId)
+    {
+        ObligationAccountId = obligationAccountId;
+        return this;
+    }
+
+    internal Obligation SetCurrencyCode(string currencyCode)
+    {
+        var code = currencyCode.Trim().ToUpperInvariant();
+        if (code.Length != 3)
+            throw new ArgumentException("Currency code must be ISO 4217.", nameof(currencyCode));
+        CurrencyCode = code;
+        return this;
+    }
+
+    internal bool HasChanges(Obligation input) =>
+        Title != input.Title
+        || Memo != input.Memo;
 
     private void AttachCheque(ObligationCheque cheque, DateTimeOffset occurredAtUtc)
     {
@@ -935,5 +1067,7 @@ public sealed class Obligation : AggregateRoot<Guid>, ILedgerScoped
     private Obligation(Guid id, ulong? createdBy) : base(id, createdBy)
     {
         _installments = new DomainCollection<ObligationInstallment>();
+        Title = null!;
+        CurrencyCode = null!;
     }
 }

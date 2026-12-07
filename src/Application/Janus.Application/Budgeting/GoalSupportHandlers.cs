@@ -93,7 +93,13 @@ internal sealed class UpdateBudgetRoundUpRuleCommandHandler(
         }
         else
         {
-            row.Update(request.IsEnabled, request.RoundUpIncrement, request.DestinationGoalId);
+            var incoming = BudgetRoundUpRule.Create(
+                request.LedgerId,
+                request.LedgerId,
+                request.IsEnabled,
+                request.RoundUpIncrement,
+                request.DestinationGoalId);
+            row.Update(incoming);
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -186,10 +192,30 @@ internal sealed class ConfigureEmergencyFundCommandHandler(
         }
         else if (goal is not null)
         {
-            goal.Update(goal.Name, targetAmount, goal.TargetDate, goal.Priority, goal.SortOrder, goal.MonthlyContributionCap);
+            var goalIncoming = BudgetSavingsGoal.Create(
+                goal.Id,
+                request.LedgerId,
+                goal.Kind,
+                goal.Name,
+                targetAmount,
+                goal.CurrencyCode,
+                goal.SavedAmount,
+                goal.TargetDate,
+                goal.Priority,
+                goal.SortOrder,
+                goal.MonthlyContributionCap,
+                goal.GoalTemplateId);
+            goal.Update(goalIncoming);
         }
 
-        settingsRow.ConfigureEmergencyFund(request.MonthlyBaseline, request.TargetMonths, goal?.Id);
+        var settingsIncoming = BudgetLedgerSettings.Create(
+            request.LedgerId,
+            request.LedgerId,
+            settingsRow.CalendarKind,
+            request.MonthlyBaseline,
+            request.TargetMonths,
+            goal?.Id);
+        settingsRow.Update(settingsIncoming);
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         return new EmergencyFundStatusDto(
@@ -266,7 +292,14 @@ internal sealed class ApplyGoalPoolAllocationCommandHandler(
             }
             else
             {
-                existing.UpdateAssignedAmount(existing.AssignedAmount + line.AssignedAmount);
+                var incoming = BudgetGoalPeriodContribution.Create(
+                    existing.Id,
+                    existing.LedgerId,
+                    existing.BudgetPeriodId,
+                    existing.BudgetSavingsGoalId,
+                    existing.AssignedAmount + line.AssignedAmount,
+                    existing.CurrencyCode);
+                existing.Update(incoming);
             }
         }
 
@@ -334,7 +367,16 @@ internal sealed class CopyBudgetPeriodWithRolloverCommandHandler(
             }
             else
             {
-                existing.Update(src.PlannedAmount, src.RolloverPolicy, carry);
+                var incoming = BudgetCategoryAllocation.Create(
+                    existing.Id,
+                    existing.LedgerId,
+                    existing.BudgetPeriodId,
+                    existing.CategoryId,
+                    src.PlannedAmount,
+                    existing.CurrencyCode,
+                    src.RolloverPolicy,
+                    carry);
+                existing.Update(incoming);
                 targetRows.Add(existing);
             }
         }

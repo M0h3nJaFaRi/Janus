@@ -126,9 +126,15 @@ internal sealed class UpdateLedgerRecurringRuleCommandHandler(
                 ?? throw new NotFoundException("TransactionCategory", categoryId);
         }
 
-        rule.Update(
+        var incoming = LedgerRecurringRule.Create(
+            rule.Id,
+            rule.LedgerId,
             request.Name,
+            rule.TransactionKind,
             request.Amount,
+            rule.CurrencyCode,
+            rule.PrimaryAccountId,
+            rule.CounterAccountId,
             request.Memo,
             request.CategoryId,
             request.ExchangeRate,
@@ -139,6 +145,7 @@ internal sealed class UpdateLedgerRecurringRuleCommandHandler(
             request.DayOfWeek,
             request.DayOfMonth,
             request.MonthOfYear);
+        rule.Update(incoming);
 
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return rule.ToDto();

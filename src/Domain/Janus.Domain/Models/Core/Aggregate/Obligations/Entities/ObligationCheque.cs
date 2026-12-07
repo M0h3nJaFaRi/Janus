@@ -179,6 +179,13 @@ public sealed class ObligationCheque : Entity<Guid>, ILedgerScoped
     }
 
     /// <summary>Collects entity events for the parent aggregate dispatcher.</summary>
+    internal void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
+        MarkAsRemoved(deletedBy);
+        EntityDomainEventSupport.Raise(_domainEvents, new ObligationChequeDeletedEvent(LedgerId, ObligationId, at));
+    }
+
     internal IReadOnlyList<IDomainEvent> CollectAndClearDomainEvents()
     {
         if (_domainEvents.Count == 0)

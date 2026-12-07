@@ -12,11 +12,10 @@ internal sealed class LedgerTransactionClassificationRepository(JanusDbContext d
         IReadOnlyList<LedgerTransactionCategorySplit> splits,
         CancellationToken cancellationToken = default)
     {
-        var existing = await dbContext.LedgerTransactionCategorySplits
-            .Where(s => s.LedgerId == ledgerId && s.LedgerTransactionId == ledgerTransactionId)
-            .ToListAsync(cancellationToken);
-        dbContext.LedgerTransactionCategorySplits.RemoveRange(existing);
-        await dbContext.LedgerTransactionCategorySplits.AddRangeAsync(splits, cancellationToken);
+        var transaction = await LoadForUpdateAsync(ledgerId, ledgerTransactionId, cancellationToken).ConfigureAwait(false)
+            ?? throw new InvalidOperationException("Ledger transaction was not found for classification update.");
+
+        transaction.ReplaceCategorySplits(splits);
     }
 
     public async Task ReplaceTagsAsync(
@@ -25,11 +24,10 @@ internal sealed class LedgerTransactionClassificationRepository(JanusDbContext d
         IReadOnlyList<LedgerTransactionTagLink> links,
         CancellationToken cancellationToken = default)
     {
-        var existing = await dbContext.LedgerTransactionTagLinks
-            .Where(l => l.LedgerId == ledgerId && l.LedgerTransactionId == ledgerTransactionId)
-            .ToListAsync(cancellationToken);
-        dbContext.LedgerTransactionTagLinks.RemoveRange(existing);
-        await dbContext.LedgerTransactionTagLinks.AddRangeAsync(links, cancellationToken);
+        var transaction = await LoadForUpdateAsync(ledgerId, ledgerTransactionId, cancellationToken).ConfigureAwait(false)
+            ?? throw new InvalidOperationException("Ledger transaction was not found for classification update.");
+
+        transaction.ReplaceTagLinks(links);
     }
 
     public async Task<IReadOnlyList<LedgerTransactionCategorySplit>> GetSplitsAsync(
@@ -48,4 +46,13 @@ internal sealed class LedgerTransactionClassificationRepository(JanusDbContext d
             .Where(l => l.LedgerId == ledgerId && l.LedgerTransactionId == ledgerTransactionId)
             .Select(l => l.TagId)
             .ToListAsync(cancellationToken);
+
+    private Task<LedgerTransaction?> LoadForUpdateAsync(
+        Guid ledgerId,
+        Guid ledgerTransactionId,
+        CancellationToken cancellationToken) =>
+        dbContext.LedgerTransactions
+            .Include("_categorySplits")
+            .Include("_tagLinks")
+            .FirstOrDefaultAsync(t => t.LedgerId == ledgerId && t.Id == ledgerTransactionId, cancellationToken);
 }

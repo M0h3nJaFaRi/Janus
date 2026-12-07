@@ -47,5 +47,12 @@ public sealed class ObligationReminderStage : Entity<Guid>, ILedgerScoped
         };
     }
 
+    /// <summary>Soft-deletes the stage row.</summary>
+    internal void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        _ = occurredAtUtc;
+        MarkAsRemoved(deletedBy);
+    }
+
     private ObligationReminderStage(Guid id, ulong? createdBy) : base(id, createdBy) { }
 }

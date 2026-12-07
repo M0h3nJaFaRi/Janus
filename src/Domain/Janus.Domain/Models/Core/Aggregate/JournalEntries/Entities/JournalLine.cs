@@ -130,10 +130,25 @@ public sealed class JournalLine : Entity<Guid>, ILedgerScoped
     }
 
     /// <summary>
-    /// Returns and clears pending domain events for dispatch.
+    /// Soft-deletes this line (draft entries only; caller enforces immutability).
     /// </summary>
-    public IReadOnlyCollection<IDomainEvent> DequeueDomainEvents() =>
-        EntityDomainEventSupport.Dequeue(_domainEvents);
+    public void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        MarkAsRemoved(deletedBy);
+        EntityDomainEventSupport.Raise(
+            _domainEvents,
+            new JournalLineDeletedEvent(LedgerId, JournalEntryId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
+    }
+
+    /// <summary>
+    /// Returns and clears pending domain events for promotion to the aggregate root.
+    /// </summary>
+    internal IReadOnlyList<IDomainEvent> CollectAndClearDomainEvents()
+    {
+        var copy = _domainEvents.ToArray();
+        _domainEvents.Clear();
+        return copy;
+    }
 
     private JournalLine(Guid id, ulong? createdBy) : base(id, createdBy)
     {

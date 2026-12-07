@@ -45,29 +45,62 @@ public sealed class ObligationReminderSchedule : AggregateRoot<Guid>, ILedgerSco
     {
         var at = DomainEventTiming.Resolve(occurredAtUtc);
         var schedule = new ObligationReminderSchedule(id, createdBy)
-        {
-            LedgerId = ledgerId,
-            ObligationId = obligationId,
-            IsEnabled = isEnabled,
-        };
+            .SetLedgerId(ledgerId)
+            .SetObligationId(obligationId)
+            .SetIsEnabled(isEnabled);
 
-        schedule.ReplaceStagesInternal(stages);
+        schedule.ReplaceStagesInternal(stages, createdBy);
         schedule.RaiseDomainEvent(new ObligationReminderScheduleCreatedEvent(ledgerId, id, obligationId, at));
         return schedule;
+    }
+
+    /// <summary>Applies editable fields from <paramref name="input"/>.</summary>
+    public void Update(ObligationReminderSchedule input, ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        if (!HasChanges(input))
+            return;
+
+        SetIsEnabled(input.IsEnabled);
+        if (StagesDiffer(input.Stages))
+        {
+            var tuples = input.Stages
+                .Select(s => (s.DaysBeforeDue, s.Channel, (TimeOnly?)s.LocalFireTime))
+                .ToArray();
+            ReplaceStagesInternal(tuples, modifiedBy, softDeleteRemoved: true);
+        }
+
+        Touch(modifiedBy);
+        RaiseDomainEvent(new ObligationReminderScheduleEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
     }
 
     /// <summary>Replaces all stages and toggles enabled flag.</summary>
     public void ReplaceStages(
         IReadOnlyList<(int DaysBeforeDue, NotificationChannel Channel, TimeOnly? LocalFireTime)> stages,
         bool isEnabled,
+        ulong? modifiedBy = null,
         DateTimeOffset occurredAtUtc = default)
     {
-        IsEnabled = isEnabled;
-        ReplaceStagesInternal(stages);
-        RaiseDomainEvent(new ObligationReminderScheduleEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
+        var incoming = Create(Id, LedgerId, ObligationId, stages, isEnabled, modifiedBy, occurredAtUtc);
+        Update(incoming, modifiedBy, occurredAtUtc);
     }
 
-    private void ReplaceStagesInternal(IReadOnlyList<(int DaysBeforeDue, NotificationChannel Channel, TimeOnly? LocalFireTime)> stages)
+    /// <summary>Soft-deletes the schedule and stages.</summary>
+    public void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
+        foreach (var stage in _stages)
+            stage.Delete(deletedBy, at);
+
+        MarkAsRemoved(deletedBy);
+        RaiseDomainEvent(new ObligationReminderScheduleDeletedEvent(LedgerId, Id, at));
+    }
+
+    private void ReplaceStagesInternal(
+        IReadOnlyList<(int DaysBeforeDue, NotificationChannel Channel, TimeOnly? LocalFireTime)> stages,
+        ulong? createdBy = null,
+        bool softDeleteRemoved = false)
     {
         if (stages is null || stages.Count == 0)
             throw new ArgumentException("At least one reminder stage is required.", nameof(stages));
@@ -75,7 +108,17 @@ public sealed class ObligationReminderSchedule : AggregateRoot<Guid>, ILedgerSco
         if (stages.Count > MaxStages)
             throw new ArgumentOutOfRangeException(nameof(stages));
 
-        _stages.Clear();
+        if (softDeleteRemoved)
+        {
+            foreach (var existing in _stages.ToArray())
+                existing.Delete(createdBy);
+            _stages.Clear();
+        }
+        else
+        {
+            _stages.Clear();
+        }
+
         foreach (var (daysBeforeDue, channel, localFireTime) in stages.OrderByDescending(s => s.DaysBeforeDue))
         {
             var stage = ObligationReminderStage.Create(
@@ -85,10 +128,52 @@ public sealed class ObligationReminderSchedule : AggregateRoot<Guid>, ILedgerSco
                 daysBeforeDue,
                 channel,
                 localFireTime ?? ReminderFireTimeCalculator.DefaultLocalFireTime,
-                CreatedBy);
+                createdBy);
             _stages.Add(stage);
         }
     }
 
-    private ObligationReminderSchedule(Guid id, ulong? createdBy) : base(id, createdBy) { }
+    internal ObligationReminderSchedule SetLedgerId(Guid ledgerId)
+    {
+        LedgerId = ledgerId;
+        return this;
+    }
+
+    internal ObligationReminderSchedule SetObligationId(Guid obligationId)
+    {
+        ObligationId = obligationId;
+        return this;
+    }
+
+    internal ObligationReminderSchedule SetIsEnabled(bool isEnabled)
+    {
+        IsEnabled = isEnabled;
+        return this;
+    }
+
+    internal bool HasChanges(ObligationReminderSchedule input) =>
+        IsEnabled != input.IsEnabled || StagesDiffer(input.Stages);
+
+    private bool StagesDiffer(IReadOnlyList<ObligationReminderStage> other)
+    {
+        if (_stages.Count != other.Count)
+            return true;
+
+        var left = _stages.OrderByDescending(s => s.DaysBeforeDue).ThenBy(s => s.Channel).ToArray();
+        var right = other.OrderByDescending(s => s.DaysBeforeDue).ThenBy(s => s.Channel).ToArray();
+        for (var i = 0; i < left.Length; i++)
+        {
+            if (left[i].DaysBeforeDue != right[i].DaysBeforeDue
+                || left[i].Channel != right[i].Channel
+                || left[i].LocalFireTime != right[i].LocalFireTime)
+                return true;
+        }
+
+        return false;
+    }
+
+    private ObligationReminderSchedule(Guid id, ulong? createdBy) : base(id, createdBy)
+    {
+        _stages = new DomainCollection<ObligationReminderStage>();
+    }
 }

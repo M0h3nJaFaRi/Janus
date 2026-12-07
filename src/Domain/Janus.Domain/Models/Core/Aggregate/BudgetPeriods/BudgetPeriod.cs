@@ -12,7 +12,10 @@ namespace Janus.Domain.Models.Core.Aggregate.BudgetPeriods;
 /// </summary>
 public sealed class BudgetPeriod : AggregateRoot<Guid>, ILedgerScoped
 {
+    /// <summary>EF Core materialization only.</summary>
     private BudgetPeriod() { }
+
+    private BudgetPeriod(Guid id, ulong? createdBy) : base(id, createdBy) { }
 
     /// <inheritdoc />
     public Guid LedgerId { get; private set; }
@@ -60,14 +63,12 @@ public sealed class BudgetPeriod : AggregateRoot<Guid>, ILedgerScoped
         var at = DomainEventTiming.Resolve(occurredAtUtc);
 
         var period = new BudgetPeriod(id, createdBy)
-        {
-            LedgerId = ledgerId,
-            CalendarKind = BudgetPeriodCalendarKind.Jalali,
-            JalaliYear = jalaliYear,
-            JalaliMonth = jalaliMonth,
-            StartOn = bounds.StartInclusive,
-            EndOn = bounds.EndInclusive,
-        };
+            .SetLedgerId(ledgerId)
+            .SetCalendarKind(BudgetPeriodCalendarKind.Jalali)
+            .SetJalaliYear(jalaliYear)
+            .SetJalaliMonth(jalaliMonth)
+            .SetStartOn(bounds.StartInclusive)
+            .SetEndOn(bounds.EndInclusive);
 
         period.RaiseDomainEvent(new BudgetPeriodCreatedEvent(ledgerId, period.Id, at));
         return period;
@@ -79,5 +80,39 @@ public sealed class BudgetPeriod : AggregateRoot<Guid>, ILedgerScoped
     public bool Contains(DateOnly date) =>
         JalaliBudgetPeriodBoundaries.Contains(date, new JalaliBudgetPeriodBoundaries.PeriodBounds(StartOn, EndOn));
 
-    private BudgetPeriod(Guid id, ulong? createdBy) : base(id, createdBy) { }
+    internal BudgetPeriod SetLedgerId(Guid ledgerId)
+    {
+        LedgerId = ledgerId;
+        return this;
+    }
+
+    internal BudgetPeriod SetCalendarKind(BudgetPeriodCalendarKind calendarKind)
+    {
+        CalendarKind = calendarKind;
+        return this;
+    }
+
+    internal BudgetPeriod SetJalaliYear(int jalaliYear)
+    {
+        JalaliYear = jalaliYear;
+        return this;
+    }
+
+    internal BudgetPeriod SetJalaliMonth(int jalaliMonth)
+    {
+        JalaliMonth = jalaliMonth;
+        return this;
+    }
+
+    internal BudgetPeriod SetStartOn(DateOnly startOn)
+    {
+        StartOn = startOn;
+        return this;
+    }
+
+    internal BudgetPeriod SetEndOn(DateOnly endOn)
+    {
+        EndOn = endOn;
+        return this;
+    }
 }

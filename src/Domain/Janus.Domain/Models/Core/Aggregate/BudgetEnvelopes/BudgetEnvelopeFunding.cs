@@ -1,5 +1,7 @@
 using Common.Domain.Core;
+using Common.Domain.Events;
 using Janus.Domain.Models.Core.Abstractions;
+using Janus.Domain.Models.Core.Aggregate.BudgetEnvelopes.Events;
 
 namespace Janus.Domain.Models.Core.Aggregate.BudgetEnvelopes;
 
@@ -8,7 +10,16 @@ namespace Janus.Domain.Models.Core.Aggregate.BudgetEnvelopes;
 /// </summary>
 public sealed class BudgetEnvelopeFunding : AggregateRoot<Guid>, ILedgerScoped
 {
-    private BudgetEnvelopeFunding() { }
+    /// <summary>EF Core materialization only.</summary>
+    private BudgetEnvelopeFunding()
+    {
+        CurrencyCode = null!;
+    }
+
+    private BudgetEnvelopeFunding(Guid id, ulong? createdBy) : base(id, createdBy)
+    {
+        CurrencyCode = null!;
+    }
 
     /// <inheritdoc />
     public Guid LedgerId { get; private set; }
@@ -23,7 +34,7 @@ public sealed class BudgetEnvelopeFunding : AggregateRoot<Guid>, ILedgerScoped
     public decimal AssignedAmount { get; private set; }
 
     /// <summary>ISO 4217 code for <see cref="AssignedAmount"/>.</summary>
-    public string CurrencyCode { get; private set; } = null!;
+    public string CurrencyCode { get; private set; }
 
     /// <summary>
     /// Creates funding for an envelope in a period.
@@ -35,41 +46,79 @@ public sealed class BudgetEnvelopeFunding : AggregateRoot<Guid>, ILedgerScoped
         Guid budgetEnvelopeId,
         decimal assignedAmount,
         string currencyCode,
-        ulong? createdBy = null)
+        ulong? createdBy = null,
+        DateTimeOffset occurredAtUtc = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(currencyCode);
-        if (assignedAmount < 0m)
-            throw new ArgumentOutOfRangeException(nameof(assignedAmount), "Assigned amount cannot be negative.");
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
 
-        return new BudgetEnvelopeFunding(id, createdBy)
-        {
-            LedgerId = ledgerId,
-            BudgetPeriodId = budgetPeriodId,
-            BudgetEnvelopeId = budgetEnvelopeId,
-            AssignedAmount = assignedAmount,
-            CurrencyCode = currencyCode.Trim().ToUpperInvariant(),
-        };
+        var funding = new BudgetEnvelopeFunding(id, createdBy)
+            .SetLedgerId(ledgerId)
+            .SetBudgetPeriodId(budgetPeriodId)
+            .SetBudgetEnvelopeId(budgetEnvelopeId)
+            .SetAssignedAmount(assignedAmount)
+            .SetCurrencyCode(currencyCode);
+
+        funding.RaiseDomainEvent(new BudgetEnvelopeFundingCreatedEvent(ledgerId, funding.Id, at));
+        return funding;
     }
 
-    /// <summary>Updates the assigned amount.</summary>
-    public void UpdateAssignedAmount(decimal assignedAmount, ulong? modifiedBy = null)
+    /// <summary>
+    /// Applies editable fields from <paramref name="input"/>.
+    /// </summary>
+    public void Update(BudgetEnvelopeFunding input, ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        if (!HasChanges(input))
+            return;
+
+        SetAssignedAmount(input.AssignedAmount);
+
+        Touch(modifiedBy);
+        RaiseDomainEvent(new BudgetEnvelopeFundingEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
+    }
+
+    /// <summary>Soft-deletes envelope funding.</summary>
+    public void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        MarkAsRemoved(deletedBy);
+        RaiseDomainEvent(new BudgetEnvelopeFundingDeletedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
+    }
+
+    internal BudgetEnvelopeFunding SetLedgerId(Guid ledgerId)
+    {
+        LedgerId = ledgerId;
+        return this;
+    }
+
+    internal BudgetEnvelopeFunding SetBudgetPeriodId(Guid budgetPeriodId)
+    {
+        BudgetPeriodId = budgetPeriodId;
+        return this;
+    }
+
+    internal BudgetEnvelopeFunding SetBudgetEnvelopeId(Guid budgetEnvelopeId)
+    {
+        BudgetEnvelopeId = budgetEnvelopeId;
+        return this;
+    }
+
+    internal BudgetEnvelopeFunding SetAssignedAmount(decimal assignedAmount)
     {
         if (assignedAmount < 0m)
             throw new ArgumentOutOfRangeException(nameof(assignedAmount), "Assigned amount cannot be negative.");
 
         AssignedAmount = assignedAmount;
-        Touch(modifiedBy);
+        return this;
     }
 
-    /// <summary>Increases assigned amount (payment reserve on credit purchase).</summary>
-    public void IncreaseAssignedAmount(decimal delta, ulong? modifiedBy = null)
+    internal BudgetEnvelopeFunding SetCurrencyCode(string currencyCode)
     {
-        if (delta < 0m)
-            throw new ArgumentOutOfRangeException(nameof(delta), "Delta cannot be negative.");
-
-        AssignedAmount += delta;
-        Touch(modifiedBy);
+        ArgumentException.ThrowIfNullOrWhiteSpace(currencyCode);
+        CurrencyCode = currencyCode.Trim().ToUpperInvariant();
+        return this;
     }
 
-    private BudgetEnvelopeFunding(Guid id, ulong? createdBy) : base(id, createdBy) { }
+    internal bool HasChanges(BudgetEnvelopeFunding input) =>
+        AssignedAmount != input.AssignedAmount;
 }
