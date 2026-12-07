@@ -77,7 +77,14 @@ internal sealed class UpdateBudgetLedgerSettingsCommandHandler(
         }
         else
         {
-            row.SetCalendarKind(request.CalendarKind.ToDomain());
+            var incoming = BudgetLedgerSettings.Create(
+                request.LedgerId,
+                request.LedgerId,
+                request.CalendarKind.ToDomain(),
+                row.EmergencyFundMonthlyBaseline,
+                row.EmergencyFundTargetMonths,
+                row.EmergencyFundGoalId);
+            row.Update(incoming);
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -209,7 +216,16 @@ internal sealed class UpsertBudgetCategoryAllocationCommandHandler(
             return row.ToDto();
         }
 
-        existing.Update(request.PlannedAmount, request.RolloverPolicy.ToDomain(), request.RolloverCarryIn);
+        var incoming = BudgetCategoryAllocation.Create(
+            existing.Id,
+            existing.LedgerId,
+            existing.BudgetPeriodId,
+            existing.CategoryId,
+            request.PlannedAmount,
+            existing.CurrencyCode,
+            request.RolloverPolicy.ToDomain(),
+            request.RolloverCarryIn);
+        existing.Update(incoming);
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return existing.ToDto();
     }

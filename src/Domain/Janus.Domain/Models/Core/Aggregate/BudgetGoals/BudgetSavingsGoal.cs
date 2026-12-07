@@ -11,7 +11,18 @@ namespace Janus.Domain.Models.Core.Aggregate.BudgetGoals;
 /// </summary>
 public sealed class BudgetSavingsGoal : AggregateRoot<Guid>, ILedgerScoped
 {
-    private BudgetSavingsGoal() { }
+    /// <summary>EF Core materialization only.</summary>
+    private BudgetSavingsGoal()
+    {
+        Name = null!;
+        CurrencyCode = null!;
+    }
+
+    private BudgetSavingsGoal(Guid id, ulong? createdBy) : base(id, createdBy)
+    {
+        Name = null!;
+        CurrencyCode = null!;
+    }
 
     /// <inheritdoc />
     public Guid LedgerId { get; private set; }
@@ -20,7 +31,7 @@ public sealed class BudgetSavingsGoal : AggregateRoot<Guid>, ILedgerScoped
     public BudgetSavingsGoalKind Kind { get; private set; }
 
     /// <summary>Display name.</summary>
-    public string Name { get; private set; } = null!;
+    public string Name { get; private set; }
 
     /// <summary>Target balance.</summary>
     public decimal TargetAmount { get; private set; }
@@ -29,7 +40,7 @@ public sealed class BudgetSavingsGoal : AggregateRoot<Guid>, ILedgerScoped
     public decimal SavedAmount { get; private set; }
 
     /// <summary>ISO 4217 code.</summary>
-    public string CurrencyCode { get; private set; } = null!;
+    public string CurrencyCode { get; private set; }
 
     /// <summary>Optional target date for sinking funds.</summary>
     public DateOnly? TargetDate { get; private set; }
@@ -65,72 +76,47 @@ public sealed class BudgetSavingsGoal : AggregateRoot<Guid>, ILedgerScoped
         ulong? createdBy = null,
         DateTimeOffset occurredAtUtc = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        ArgumentException.ThrowIfNullOrWhiteSpace(currencyCode);
-        if (targetAmount < 0m || savedAmount < 0m)
-            throw new ArgumentOutOfRangeException(nameof(targetAmount));
-
-        if (kind == BudgetSavingsGoalKind.SinkingFund && targetDate is null)
-            throw new ArgumentException("Sinking fund goals require a target date.", nameof(targetDate));
+        ValidateSinkingFundTargetDate(kind, targetDate);
 
         var at = DomainEventTiming.Resolve(occurredAtUtc);
+
         var goal = new BudgetSavingsGoal(id, createdBy)
-        {
-            LedgerId = ledgerId,
-            Kind = kind,
-            Name = name.Trim(),
-            TargetAmount = targetAmount,
-            SavedAmount = savedAmount,
-            CurrencyCode = currencyCode.Trim().ToUpperInvariant(),
-            TargetDate = targetDate,
-            Priority = priority,
-            SortOrder = sortOrder,
-            MonthlyContributionCap = monthlyContributionCap,
-            GoalTemplateId = goalTemplateId,
-        };
+            .SetLedgerId(ledgerId)
+            .SetKind(kind)
+            .SetName(name)
+            .SetTargetAmount(targetAmount)
+            .SetSavedAmount(savedAmount)
+            .SetCurrencyCode(currencyCode)
+            .SetTargetDate(targetDate)
+            .SetPriority(priority)
+            .SetSortOrder(sortOrder)
+            .SetMonthlyContributionCap(monthlyContributionCap)
+            .SetGoalTemplateId(goalTemplateId);
 
         goal.RaiseDomainEvent(new BudgetSavingsGoalCreatedEvent(ledgerId, goal.Id, at));
         return goal;
     }
 
-    /// <summary>Updates editable fields.</summary>
-    public void Update(
-        string name,
-        decimal targetAmount,
-        DateOnly? targetDate,
-        int priority,
-        int sortOrder,
-        decimal? monthlyContributionCap,
-        ulong? modifiedBy = null,
-        DateTimeOffset occurredAtUtc = default)
+    /// <summary>Applies editable fields from <paramref name="input"/>.</summary>
+    public void Update(BudgetSavingsGoal input, ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        if (targetAmount < 0m)
-            throw new ArgumentOutOfRangeException(nameof(targetAmount));
+        ArgumentNullException.ThrowIfNull(input);
 
-        if (Kind == BudgetSavingsGoalKind.SinkingFund && targetDate is null)
-            throw new ArgumentException("Sinking fund goals require a target date.");
+        ValidateSinkingFundTargetDate(Kind, input.TargetDate);
 
-        Name = name.Trim();
-        TargetAmount = targetAmount;
-        TargetDate = targetDate;
-        Priority = priority;
-        SortOrder = sortOrder;
-        MonthlyContributionCap = monthlyContributionCap;
+        if (!HasChanges(input))
+            return;
+
+        SetName(input.Name);
+        SetTargetAmount(input.TargetAmount);
+        SetSavedAmount(input.SavedAmount);
+        SetTargetDate(input.TargetDate);
+        SetPriority(input.Priority);
+        SetSortOrder(input.SortOrder);
+        SetMonthlyContributionCap(input.MonthlyContributionCap);
+
         Touch(modifiedBy);
-
-        var at = DomainEventTiming.Resolve(occurredAtUtc);
-        RaiseDomainEvent(new BudgetSavingsGoalEditedEvent(LedgerId, Id, at));
-    }
-
-    /// <summary>Adjusts saved balance (contributions or withdrawals).</summary>
-    public void SetSavedAmount(decimal savedAmount, ulong? modifiedBy = null)
-    {
-        if (savedAmount < 0m)
-            throw new ArgumentOutOfRangeException(nameof(savedAmount));
-
-        SavedAmount = savedAmount;
-        Touch(modifiedBy);
+        RaiseDomainEvent(new BudgetSavingsGoalEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
     }
 
     /// <summary>Remaining amount until target is met.</summary>
@@ -140,9 +126,95 @@ public sealed class BudgetSavingsGoal : AggregateRoot<Guid>, ILedgerScoped
     public void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
     {
         MarkAsRemoved(deletedBy);
-        var at = DomainEventTiming.Resolve(occurredAtUtc);
-        RaiseDomainEvent(new BudgetSavingsGoalDeletedEvent(LedgerId, Id, at));
+        RaiseDomainEvent(new BudgetSavingsGoalDeletedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
     }
 
-    private BudgetSavingsGoal(Guid id, ulong? createdBy) : base(id, createdBy) { }
+    private static void ValidateSinkingFundTargetDate(BudgetSavingsGoalKind kind, DateOnly? targetDate)
+    {
+        if (kind == BudgetSavingsGoalKind.SinkingFund && targetDate is null)
+            throw new ArgumentException("Sinking fund goals require a target date.", nameof(targetDate));
+    }
+
+    internal BudgetSavingsGoal SetLedgerId(Guid ledgerId)
+    {
+        LedgerId = ledgerId;
+        return this;
+    }
+
+    internal BudgetSavingsGoal SetKind(BudgetSavingsGoalKind kind)
+    {
+        Kind = kind;
+        return this;
+    }
+
+    internal BudgetSavingsGoal SetName(string name)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        Name = name.Trim();
+        return this;
+    }
+
+    internal BudgetSavingsGoal SetTargetAmount(decimal targetAmount)
+    {
+        if (targetAmount < 0m)
+            throw new ArgumentOutOfRangeException(nameof(targetAmount));
+
+        TargetAmount = targetAmount;
+        return this;
+    }
+
+    internal BudgetSavingsGoal SetSavedAmount(decimal savedAmount)
+    {
+        if (savedAmount < 0m)
+            throw new ArgumentOutOfRangeException(nameof(savedAmount));
+
+        SavedAmount = savedAmount;
+        return this;
+    }
+
+    internal BudgetSavingsGoal SetCurrencyCode(string currencyCode)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(currencyCode);
+        CurrencyCode = currencyCode.Trim().ToUpperInvariant();
+        return this;
+    }
+
+    internal BudgetSavingsGoal SetTargetDate(DateOnly? targetDate)
+    {
+        TargetDate = targetDate;
+        return this;
+    }
+
+    internal BudgetSavingsGoal SetPriority(int priority)
+    {
+        Priority = priority;
+        return this;
+    }
+
+    internal BudgetSavingsGoal SetSortOrder(int sortOrder)
+    {
+        SortOrder = sortOrder;
+        return this;
+    }
+
+    internal BudgetSavingsGoal SetMonthlyContributionCap(decimal? monthlyContributionCap)
+    {
+        MonthlyContributionCap = monthlyContributionCap;
+        return this;
+    }
+
+    internal BudgetSavingsGoal SetGoalTemplateId(Guid? goalTemplateId)
+    {
+        GoalTemplateId = goalTemplateId;
+        return this;
+    }
+
+    internal bool HasChanges(BudgetSavingsGoal input) =>
+        Name != input.Name
+        || TargetAmount != input.TargetAmount
+        || SavedAmount != input.SavedAmount
+        || TargetDate != input.TargetDate
+        || Priority != input.Priority
+        || SortOrder != input.SortOrder
+        || MonthlyContributionCap != input.MonthlyContributionCap;
 }

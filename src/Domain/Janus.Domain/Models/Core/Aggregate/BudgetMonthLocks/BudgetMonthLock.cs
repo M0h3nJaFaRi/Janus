@@ -11,7 +11,10 @@ namespace Janus.Domain.Models.Core.Aggregate.BudgetMonthLocks;
 /// </summary>
 public sealed class BudgetMonthLock : AggregateRoot<Guid>, ILedgerScoped
 {
+    /// <summary>EF Core materialization only.</summary>
     private BudgetMonthLock() { }
+
+    private BudgetMonthLock(Guid id, ulong? createdBy) : base(id, createdBy) { }
 
     /// <inheritdoc />
     public Guid LedgerId { get; private set; }
@@ -39,12 +42,11 @@ public sealed class BudgetMonthLock : AggregateRoot<Guid>, ILedgerScoped
         DateTimeOffset occurredAtUtc = default)
     {
         var at = DomainEventTiming.Resolve(occurredAtUtc);
+
         var row = new BudgetMonthLock(id, createdBy)
-        {
-            LedgerId = ledgerId,
-            BudgetPeriodId = budgetPeriodId,
-            Status = BudgetMonthLockStatus.Open,
-        };
+            .SetLedgerId(ledgerId)
+            .SetBudgetPeriodId(budgetPeriodId)
+            .SetStatus(BudgetMonthLockStatus.Open);
 
         row.RaiseDomainEvent(new BudgetMonthLockCreatedEvent(ledgerId, row.Id, budgetPeriodId, at));
         return row;
@@ -56,12 +58,13 @@ public sealed class BudgetMonthLock : AggregateRoot<Guid>, ILedgerScoped
         if (Status == BudgetMonthLockStatus.Locked)
             throw new InvalidOperationException("Budget period is already locked.");
 
-        Status = BudgetMonthLockStatus.Locked;
-        LockedAtUtc = DomainEventTiming.Resolve(occurredAtUtc);
-        UnlockedAtUtc = null;
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
+        SetStatus(BudgetMonthLockStatus.Locked);
+        SetLockedAtUtc(at);
+        SetUnlockedAtUtc(null);
         Touch(lockedBy);
 
-        RaiseDomainEvent(new BudgetMonthLockedEvent(LedgerId, Id, BudgetPeriodId, LockedAtUtc.Value));
+        RaiseDomainEvent(new BudgetMonthLockedEvent(LedgerId, Id, BudgetPeriodId, at));
     }
 
     /// <summary>Reopens the period after an audited unlock (postings allowed again).</summary>
@@ -72,15 +75,44 @@ public sealed class BudgetMonthLock : AggregateRoot<Guid>, ILedgerScoped
         if (Status != BudgetMonthLockStatus.Locked)
             throw new InvalidOperationException("Budget period is not locked.");
 
-        Status = BudgetMonthLockStatus.Open;
-        UnlockedAtUtc = DomainEventTiming.Resolve(occurredAtUtc);
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
+        SetStatus(BudgetMonthLockStatus.Open);
+        SetUnlockedAtUtc(at);
         Touch(unlockedBy);
 
-        RaiseDomainEvent(new BudgetMonthUnlockedEvent(LedgerId, Id, BudgetPeriodId, reason.Trim(), UnlockedAtUtc.Value));
+        RaiseDomainEvent(new BudgetMonthUnlockedEvent(LedgerId, Id, BudgetPeriodId, reason.Trim(), at));
     }
 
     /// <summary>Whether postings dated in the period should be rejected.</summary>
     public bool BlocksPostings => Status == BudgetMonthLockStatus.Locked;
 
-    private BudgetMonthLock(Guid id, ulong? createdBy) : base(id, createdBy) { }
+    internal BudgetMonthLock SetLedgerId(Guid ledgerId)
+    {
+        LedgerId = ledgerId;
+        return this;
+    }
+
+    internal BudgetMonthLock SetBudgetPeriodId(Guid budgetPeriodId)
+    {
+        BudgetPeriodId = budgetPeriodId;
+        return this;
+    }
+
+    internal BudgetMonthLock SetStatus(BudgetMonthLockStatus status)
+    {
+        Status = status;
+        return this;
+    }
+
+    internal BudgetMonthLock SetLockedAtUtc(DateTimeOffset? lockedAtUtc)
+    {
+        LockedAtUtc = lockedAtUtc;
+        return this;
+    }
+
+    internal BudgetMonthLock SetUnlockedAtUtc(DateTimeOffset? unlockedAtUtc)
+    {
+        UnlockedAtUtc = unlockedAtUtc;
+        return this;
+    }
 }

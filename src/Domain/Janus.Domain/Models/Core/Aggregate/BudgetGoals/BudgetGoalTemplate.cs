@@ -11,13 +11,22 @@ namespace Janus.Domain.Models.Core.Aggregate.BudgetGoals;
 /// </summary>
 public sealed class BudgetGoalTemplate : AggregateRoot<Guid>, ILedgerScoped
 {
-    private BudgetGoalTemplate() { }
+    /// <summary>EF Core materialization only.</summary>
+    private BudgetGoalTemplate()
+    {
+        Name = null!;
+    }
+
+    private BudgetGoalTemplate(Guid id, ulong? createdBy) : base(id, createdBy)
+    {
+        Name = null!;
+    }
 
     /// <inheritdoc />
     public Guid LedgerId { get; private set; }
 
     /// <summary>Template label.</summary>
-    public string Name { get; private set; } = null!;
+    public string Name { get; private set; }
 
     /// <summary>Default goal kind when instantiated.</summary>
     public BudgetSavingsGoalKind Kind { get; private set; }
@@ -45,57 +54,89 @@ public sealed class BudgetGoalTemplate : AggregateRoot<Guid>, ILedgerScoped
         ulong? createdBy = null,
         DateTimeOffset occurredAtUtc = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        if (defaultTargetAmount < 0m)
-            throw new ArgumentOutOfRangeException(nameof(defaultTargetAmount));
-
         var at = DomainEventTiming.Resolve(occurredAtUtc);
+
         var template = new BudgetGoalTemplate(id, createdBy)
-        {
-            LedgerId = ledgerId,
-            Name = name.Trim(),
-            Kind = kind,
-            DefaultTargetAmount = defaultTargetAmount,
-            DefaultPriority = defaultPriority,
-            SortOrder = sortOrder,
-        };
+            .SetLedgerId(ledgerId)
+            .SetName(name)
+            .SetKind(kind)
+            .SetDefaultTargetAmount(defaultTargetAmount)
+            .SetDefaultPriority(defaultPriority)
+            .SetSortOrder(sortOrder);
 
         template.RaiseDomainEvent(new BudgetGoalTemplateCreatedEvent(ledgerId, template.Id, at));
         return template;
     }
 
-    /// <summary>Updates template defaults.</summary>
-    public void Update(
-        string name,
-        BudgetSavingsGoalKind kind,
-        decimal defaultTargetAmount,
-        int defaultPriority,
-        int sortOrder,
-        ulong? modifiedBy = null,
-        DateTimeOffset occurredAtUtc = default)
+    /// <summary>Applies editable fields from <paramref name="input"/>.</summary>
+    public void Update(BudgetGoalTemplate input, ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        if (defaultTargetAmount < 0m)
-            throw new ArgumentOutOfRangeException(nameof(defaultTargetAmount));
+        ArgumentNullException.ThrowIfNull(input);
 
-        Name = name.Trim();
-        Kind = kind;
-        DefaultTargetAmount = defaultTargetAmount;
-        DefaultPriority = defaultPriority;
-        SortOrder = sortOrder;
+        if (!HasChanges(input))
+            return;
+
+        SetName(input.Name);
+        SetKind(input.Kind);
+        SetDefaultTargetAmount(input.DefaultTargetAmount);
+        SetDefaultPriority(input.DefaultPriority);
+        SetSortOrder(input.SortOrder);
+
         Touch(modifiedBy);
-
-        var at = DomainEventTiming.Resolve(occurredAtUtc);
-        RaiseDomainEvent(new BudgetGoalTemplateEditedEvent(LedgerId, Id, at));
+        RaiseDomainEvent(new BudgetGoalTemplateEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
     }
 
     /// <summary>Soft-deletes the template.</summary>
     public void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
     {
         MarkAsRemoved(deletedBy);
-        var at = DomainEventTiming.Resolve(occurredAtUtc);
-        RaiseDomainEvent(new BudgetGoalTemplateDeletedEvent(LedgerId, Id, at));
+        RaiseDomainEvent(new BudgetGoalTemplateDeletedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
     }
 
-    private BudgetGoalTemplate(Guid id, ulong? createdBy) : base(id, createdBy) { }
+    internal BudgetGoalTemplate SetLedgerId(Guid ledgerId)
+    {
+        LedgerId = ledgerId;
+        return this;
+    }
+
+    internal BudgetGoalTemplate SetName(string name)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        Name = name.Trim();
+        return this;
+    }
+
+    internal BudgetGoalTemplate SetKind(BudgetSavingsGoalKind kind)
+    {
+        Kind = kind;
+        return this;
+    }
+
+    internal BudgetGoalTemplate SetDefaultTargetAmount(decimal defaultTargetAmount)
+    {
+        if (defaultTargetAmount < 0m)
+            throw new ArgumentOutOfRangeException(nameof(defaultTargetAmount));
+
+        DefaultTargetAmount = defaultTargetAmount;
+        return this;
+    }
+
+    internal BudgetGoalTemplate SetDefaultPriority(int defaultPriority)
+    {
+        DefaultPriority = defaultPriority;
+        return this;
+    }
+
+    internal BudgetGoalTemplate SetSortOrder(int sortOrder)
+    {
+        SortOrder = sortOrder;
+        return this;
+    }
+
+    internal bool HasChanges(BudgetGoalTemplate input) =>
+        Name != input.Name
+        || Kind != input.Kind
+        || DefaultTargetAmount != input.DefaultTargetAmount
+        || DefaultPriority != input.DefaultPriority
+        || SortOrder != input.SortOrder;
 }

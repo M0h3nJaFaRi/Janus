@@ -112,7 +112,13 @@ internal sealed class UpdateBudgetEnvelopeCommandHandler(
         if (duplicate is not null && duplicate.Id != envelope.Id)
             throw new InvalidOperationException("An envelope with this name already exists.");
 
-        envelope.Update(request.Name, request.CategoryId, request.SortOrder);
+        var incoming = BudgetEnvelope.Create(
+            envelope.Id,
+            request.LedgerId,
+            request.Name,
+            request.CategoryId,
+            request.SortOrder);
+        envelope.Update(incoming);
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return envelope.ToDto();
     }
@@ -186,7 +192,14 @@ internal sealed class UpsertBudgetEnvelopeFundingCommandHandler(
             return row.ToDto();
         }
 
-        existing.UpdateAssignedAmount(request.AssignedAmount);
+        var incoming = BudgetEnvelopeFunding.Create(
+            existing.Id,
+            existing.LedgerId,
+            existing.BudgetPeriodId,
+            existing.BudgetEnvelopeId,
+            request.AssignedAmount,
+            existing.CurrencyCode);
+        existing.Update(incoming);
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return existing.ToDto();
     }
