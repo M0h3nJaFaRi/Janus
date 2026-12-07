@@ -97,7 +97,7 @@ internal static class RecurringOccurrencePoster
             await classification.ReplaceSplitsAsync(rule.LedgerId, facade.Id, [split], cancellationToken).ConfigureAwait(false);
         }
 
-        occurrence.MarkPosted(facade.Id, at);
+        occurrence.MarkPosted(facade.Id, occurredAtUtc: at);
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         return facade.Id;

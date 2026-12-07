@@ -17,7 +17,10 @@ internal sealed class LedgerTransactionRepository(JanusDbContext dbContext) : IL
       .FirstOrDefaultAsync(t => t.LedgerId == ledgerId && t.Id == transactionId, cancellationToken);
 
   public Task<LedgerTransaction?> GetByIdForUpdateAsync(Guid ledgerId, Guid transactionId, CancellationToken cancellationToken = default) =>
-    dbContext.LedgerTransactions.FirstOrDefaultAsync(t => t.LedgerId == ledgerId && t.Id == transactionId, cancellationToken);
+    dbContext.LedgerTransactions
+      .Include("_categorySplits")
+      .Include("_tagLinks")
+      .FirstOrDefaultAsync(t => t.LedgerId == ledgerId && t.Id == transactionId, cancellationToken);
 
   public async Task<IReadOnlyList<LedgerTransaction>> ListForLedgerAsync(Guid ledgerId, CancellationToken cancellationToken = default) =>
     await dbContext.LedgerTransactions.AsNoTracking()

@@ -55,20 +55,32 @@ public sealed class LedgerLiabilityProfile : AggregateRoot<Guid>, ILedgerScoped
         return profile;
     }
 
-    /// <summary>Updates reserve envelope and fee category links.</summary>
-    public void Update(
-        Guid? paymentReserveEnvelopeId,
-        Guid? feesInterestCategoryId,
-        ulong? modifiedBy = null,
-        DateTimeOffset occurredAtUtc = default)
+    /// <summary>Applies editable links from <paramref name="input"/>.</summary>
+    public void Update(LedgerLiabilityProfile input, ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
     {
-        PaymentReserveEnvelopeId = paymentReserveEnvelopeId;
-        FeesInterestCategoryId = feesInterestCategoryId;
+        ArgumentNullException.ThrowIfNull(input);
+
+        if (!HasChanges(input))
+            return;
+
+        PaymentReserveEnvelopeId = input.PaymentReserveEnvelopeId;
+        FeesInterestCategoryId = input.FeesInterestCategoryId;
         Touch(modifiedBy);
 
         var at = DomainEventTiming.Resolve(occurredAtUtc);
         RaiseDomainEvent(new LedgerLiabilityProfileEditedEvent(LedgerId, Id, at));
     }
+
+    /// <summary>Soft-deletes the liability profile.</summary>
+    public void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        MarkAsRemoved(deletedBy);
+        RaiseDomainEvent(new LedgerLiabilityProfileDeletedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
+    }
+
+    internal bool HasChanges(LedgerLiabilityProfile input) =>
+        PaymentReserveEnvelopeId != input.PaymentReserveEnvelopeId
+        || FeesInterestCategoryId != input.FeesInterestCategoryId;
 
     private LedgerLiabilityProfile(Guid id, ulong? createdBy) : base(id, createdBy) { }
 }

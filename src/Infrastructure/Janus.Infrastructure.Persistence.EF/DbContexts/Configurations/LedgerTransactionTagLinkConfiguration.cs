@@ -51,12 +51,6 @@ internal sealed class LedgerTransactionTagLinkConfiguration : JanusConfiguration
 
     protected override void ConfigureRelationships(EntityTypeBuilder<LedgerTransactionTagLink> builder)
     {
-        builder.HasOne<LedgerTransaction>()
-            .WithMany()
-            .HasForeignKey(x => x.LedgerTransactionId)
-            .HasConstraintName("fk_ledger_transaction_tag_link_transaction_id")
-            .OnDelete(DeleteBehavior.Cascade);
-
         builder.HasOne<TransactionTag>()
             .WithMany()
             .HasForeignKey(x => x.TagId)
@@ -71,5 +65,8 @@ internal sealed class LedgerTransactionTagLinkConfiguration : JanusConfiguration
             .HasDatabaseName("ux_ledger_transaction_tag_link_transaction_tag");
     }
 
-    protected override void ConfigureIgnoredProperties(EntityTypeBuilder<LedgerTransactionTagLink> builder) { }
+    protected override void ConfigureIgnoredProperties(EntityTypeBuilder<LedgerTransactionTagLink> builder)
+    {
+        builder.Ignore(x => x.DomainEvents);
+    }
 }

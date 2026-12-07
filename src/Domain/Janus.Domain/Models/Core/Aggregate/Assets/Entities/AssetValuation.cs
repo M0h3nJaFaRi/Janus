@@ -72,6 +72,14 @@ public sealed class AssetValuation : Entity<Guid>, ILedgerScoped
         return row;
     }
 
+    /// <summary>Soft-deletes the valuation row.</summary>
+    internal void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
+        MarkAsRemoved(deletedBy);
+        EntityDomainEventSupport.Raise(_domainEvents, new AssetValuationDeletedEvent(LedgerId, AssetId, Id, at));
+    }
+
     internal IReadOnlyList<IDomainEvent> CollectAndClearDomainEvents()
     {
         var copy = _domainEvents.ToArray();

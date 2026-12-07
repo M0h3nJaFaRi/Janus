@@ -67,7 +67,7 @@ internal static class DepositInterestAccrualPoster
         await journalEntries.AddAsync(posting.Entry, cancellationToken).ConfigureAwait(false);
         await transactions.AddAsync(facade, cancellationToken).ConfigureAwait(false);
 
-        accrual.MarkPosted(facade.Id, at);
+        accrual.MarkPosted(facade.Id, occurredAtUtc: at);
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return facade.Id;
     }

@@ -24,13 +24,15 @@ public sealed class Asset : AggregateRoot<Guid>, ILedgerScoped
         _lots = new DomainCollection<AssetLot>();
         _valuations = new DomainCollection<AssetValuation>();
         _disposals = new DomainCollection<AssetDisposal>();
+        Name = null!;
+        CurrencyCode = null!;
     }
 
     /// <inheritdoc />
     public Guid LedgerId { get; private set; }
 
     /// <summary>User-visible label.</summary>
-    public string Name { get; private set; } = null!;
+    public string Name { get; private set; }
 
     /// <summary>Optional notes.</summary>
     public string? Memo { get; private set; }
@@ -42,7 +44,7 @@ public sealed class Asset : AggregateRoot<Guid>, ILedgerScoped
     public ulong AssetAccountId { get; private set; }
 
     /// <summary>Default ISO currency for lots and valuations.</summary>
-    public string CurrencyCode { get; private set; } = null!;
+    public string CurrencyCode { get; private set; }
 
     /// <summary>Acquisition lots ordered by sequence.</summary>
     public IReadOnlyList<AssetLot> Lots => _lots;
@@ -78,23 +80,14 @@ public sealed class Asset : AggregateRoot<Guid>, ILedgerScoped
         ulong? createdBy = null,
         DateTimeOffset occurredAtUtc = default)
     {
-        if (string.IsNullOrWhiteSpace(name))
-            throw new ArgumentException("Name is required.", nameof(name));
-
-        var code = currencyCode.Trim().ToUpperInvariant();
-        if (code.Length != 3)
-            throw new ArgumentException("Currency code must be ISO 4217.", nameof(currencyCode));
-
         var at = DomainEventTiming.Resolve(occurredAtUtc);
         var asset = new Asset(id, createdBy)
-        {
-            LedgerId = ledgerId,
-            Name = name.Trim(),
-            Memo = string.IsNullOrWhiteSpace(memo) ? null : memo.Trim(),
-            Kind = kind,
-            AssetAccountId = assetAccountId,
-            CurrencyCode = code,
-        };
+            .SetLedgerId(ledgerId)
+            .SetName(name)
+            .SetMemo(memo)
+            .SetKind(kind)
+            .SetAssetAccountId(assetAccountId)
+            .SetCurrencyCode(currencyCode);
 
         var lot = AssetLot.Create(
             Guid.CreateVersion7(),
@@ -104,7 +97,7 @@ public sealed class Asset : AggregateRoot<Guid>, ILedgerScoped
             quantity,
             unitCost,
             acquisitionFees,
-            code,
+            currencyCode,
             acquiredOn,
             createdBy,
             at);
@@ -112,6 +105,31 @@ public sealed class Asset : AggregateRoot<Guid>, ILedgerScoped
         asset._lots.Add(lot);
         foreach (var ev in lot.CollectAndClearDomainEvents())
             asset.RaiseDomainEvent(ev);
+
+        asset.RaiseDomainEvent(new AssetCreatedEvent(ledgerId, asset.Id, kind, at));
+        return asset;
+    }
+
+    /// <summary>Factory for <see cref="Update"/> input (raises a created event on the throwaway instance).</summary>
+    public static Asset Create(
+        Guid id,
+        Guid ledgerId,
+        string name,
+        AssetKind kind,
+        ulong assetAccountId,
+        string currencyCode,
+        string? memo = null,
+        ulong? createdBy = null,
+        DateTimeOffset occurredAtUtc = default)
+    {
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
+        var asset = new Asset(id, createdBy)
+            .SetLedgerId(ledgerId)
+            .SetName(name)
+            .SetMemo(memo)
+            .SetKind(kind)
+            .SetAssetAccountId(assetAccountId)
+            .SetCurrencyCode(currencyCode);
 
         asset.RaiseDomainEvent(new AssetCreatedEvent(ledgerId, asset.Id, kind, at));
         return asset;
@@ -352,32 +370,106 @@ public sealed class Asset : AggregateRoot<Guid>, ILedgerScoped
         return _preciousMetalProfile;
     }
 
-    /// <summary>Updates display metadata.</summary>
-    public void Update(string name, string? memo, ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
+    /// <summary>Applies editable fields from <paramref name="input"/>.</summary>
+    public void Update(Asset input, ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        if (!HasChanges(input))
+            return;
+
+        SetName(input.Name);
+        SetMemo(input.Memo);
+
+        Touch(modifiedBy);
+        RaiseDomainEvent(new AssetEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
+    }
+
+    /// <summary>Soft-deletes the asset register row and owned child rows.</summary>
+    public void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
+
+        foreach (var lot in _lots)
+        {
+            lot.Delete(deletedBy, at);
+            foreach (var ev in lot.CollectAndClearDomainEvents())
+                RaiseDomainEvent(ev);
+        }
+
+        foreach (var valuation in _valuations)
+        {
+            valuation.Delete(deletedBy, at);
+            foreach (var ev in valuation.CollectAndClearDomainEvents())
+                RaiseDomainEvent(ev);
+        }
+
+        foreach (var disposal in _disposals)
+        {
+            disposal.Delete(deletedBy, at);
+            foreach (var ev in disposal.CollectAndClearDomainEvents())
+                RaiseDomainEvent(ev);
+        }
+
+        _depreciationSchedule?.Delete(deletedBy);
+        _depositInterestPlan?.Delete(deletedBy);
+        _preciousMetalProfile?.Delete(deletedBy);
+
+        MarkAsRemoved(deletedBy);
+        RaiseDomainEvent(new AssetDeletedEvent(LedgerId, Id, at));
+    }
+
+    internal Asset SetLedgerId(Guid ledgerId)
+    {
+        LedgerId = ledgerId;
+        return this;
+    }
+
+    internal Asset SetName(string name)
     {
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException("Name is required.", nameof(name));
-
         Name = name.Trim();
-        Memo = string.IsNullOrWhiteSpace(memo) ? null : memo.Trim();
-        Touch(modifiedBy);
-
-        var at = DomainEventTiming.Resolve(occurredAtUtc);
-        RaiseDomainEvent(new AssetEditedEvent(LedgerId, Id, at));
+        return this;
     }
 
-    /// <summary>Soft-deletes the asset register row.</summary>
-    public void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
+    internal Asset SetMemo(string? memo)
     {
-        MarkAsRemoved(deletedBy);
-        var at = DomainEventTiming.Resolve(occurredAtUtc);
-        RaiseDomainEvent(new AssetDeletedEvent(LedgerId, Id, at));
+        Memo = string.IsNullOrWhiteSpace(memo) ? null : memo.Trim();
+        return this;
     }
+
+    internal Asset SetKind(AssetKind kind)
+    {
+        Kind = kind;
+        return this;
+    }
+
+    internal Asset SetAssetAccountId(ulong assetAccountId)
+    {
+        AssetAccountId = assetAccountId;
+        return this;
+    }
+
+    internal Asset SetCurrencyCode(string currencyCode)
+    {
+        var code = currencyCode.Trim().ToUpperInvariant();
+        if (code.Length != 3)
+            throw new ArgumentException("Currency code must be ISO 4217.", nameof(currencyCode));
+        CurrencyCode = code;
+        return this;
+    }
+
+    internal bool HasChanges(Asset input) =>
+        Name != input.Name
+        || Memo != input.Memo;
 
     private Asset(Guid id, ulong? createdBy) : base(id, createdBy)
     {
         _lots = new DomainCollection<AssetLot>();
         _valuations = new DomainCollection<AssetValuation>();
         _disposals = new DomainCollection<AssetDisposal>();
+        Name = null!;
+        CurrencyCode = null!;
     }
 }

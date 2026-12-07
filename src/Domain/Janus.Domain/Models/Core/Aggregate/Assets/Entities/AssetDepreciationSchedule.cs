@@ -1,3 +1,4 @@
+using Common.Domain.Collections;
 using Common.Domain.Core;
 using Janus.Domain.Models.Core.Abstractions;
 using Janus.Domain.Models.Core.Aggregate.Assets.Enums;
@@ -7,9 +8,12 @@ namespace Janus.Domain.Models.Core.Aggregate.Assets.Entities;
 /// <summary>Deterministic depreciation schedule for a capital asset (AST-05).</summary>
 public sealed class AssetDepreciationSchedule : Entity<Guid>, ILedgerScoped
 {
-    private readonly List<AssetDepreciationPeriod> _periods = [];
+    private readonly DomainCollection<AssetDepreciationPeriod> _periods;
 
-    private AssetDepreciationSchedule() { }
+    private AssetDepreciationSchedule()
+    {
+        _periods = new DomainCollection<AssetDepreciationPeriod>();
+    }
 
     /// <inheritdoc />
     public Guid LedgerId { get; private set; }
@@ -64,16 +68,14 @@ public sealed class AssetDepreciationSchedule : Entity<Guid>, ILedgerScoped
             throw new ArgumentOutOfRangeException(nameof(decliningBalanceMultiplier));
 
         var schedule = new AssetDepreciationSchedule(id, createdBy)
-        {
-            LedgerId = ledgerId,
-            AssetId = assetId,
-            Method = method,
-            DepreciableBasis = depreciableBasis,
-            SalvageValue = salvageValue,
-            LifeMonths = lifeMonths,
-            DecliningBalanceMultiplier = method == DepreciationMethod.DecliningBalance ? decliningBalanceMultiplier : 0m,
-            StartOn = startOn,
-        };
+            .SetLedgerId(ledgerId)
+            .SetAssetId(assetId)
+            .SetMethod(method)
+            .SetDepreciableBasis(depreciableBasis)
+            .SetSalvageValue(salvageValue)
+            .SetLifeMonths(lifeMonths)
+            .SetDecliningBalanceMultiplier(method == DepreciationMethod.DecliningBalance ? decliningBalanceMultiplier : 0m)
+            .SetStartOn(startOn);
 
         foreach (var period in periods)
             schedule._periods.Add(period);
@@ -81,5 +83,71 @@ public sealed class AssetDepreciationSchedule : Entity<Guid>, ILedgerScoped
         return schedule;
     }
 
-    private AssetDepreciationSchedule(Guid id, ulong? createdBy) : base(id, createdBy) { }
+    /// <summary>Soft-deletes the schedule and period rows.</summary>
+    internal void Delete(ulong? deletedBy = null)
+    {
+        foreach (var period in _periods)
+            period.Delete(deletedBy);
+
+        MarkAsRemoved(deletedBy);
+    }
+
+    internal AssetDepreciationSchedule SetLedgerId(Guid ledgerId)
+    {
+        LedgerId = ledgerId;
+        return this;
+    }
+
+    internal AssetDepreciationSchedule SetAssetId(Guid assetId)
+    {
+        AssetId = assetId;
+        return this;
+    }
+
+    internal AssetDepreciationSchedule SetMethod(DepreciationMethod method)
+    {
+        Method = method;
+        return this;
+    }
+
+    internal AssetDepreciationSchedule SetDepreciableBasis(decimal depreciableBasis)
+    {
+        if (depreciableBasis < 0m)
+            throw new ArgumentOutOfRangeException(nameof(depreciableBasis));
+        DepreciableBasis = depreciableBasis;
+        return this;
+    }
+
+    internal AssetDepreciationSchedule SetSalvageValue(decimal salvageValue)
+    {
+        if (salvageValue < 0m)
+            throw new ArgumentOutOfRangeException(nameof(salvageValue));
+        SalvageValue = salvageValue;
+        return this;
+    }
+
+    internal AssetDepreciationSchedule SetLifeMonths(int lifeMonths)
+    {
+        if (lifeMonths < 1)
+            throw new ArgumentOutOfRangeException(nameof(lifeMonths));
+        LifeMonths = lifeMonths;
+        return this;
+    }
+
+    internal AssetDepreciationSchedule SetDecliningBalanceMultiplier(decimal decliningBalanceMultiplier)
+    {
+        DecliningBalanceMultiplier = decliningBalanceMultiplier;
+        return this;
+    }
+
+    internal AssetDepreciationSchedule SetStartOn(DateOnly startOn)
+    {
+        StartOn = startOn;
+        return this;
+    }
+
+    private AssetDepreciationSchedule(Guid id, ulong? createdBy) : base(id, createdBy)
+    {
+        _periods = new DomainCollection<AssetDepreciationPeriod>();
+    }
 }

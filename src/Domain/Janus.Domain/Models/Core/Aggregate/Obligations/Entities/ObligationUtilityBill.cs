@@ -102,6 +102,13 @@ public sealed class ObligationUtilityBill : Entity<Guid>, ILedgerScoped
         LedgerTransactionId = ledgerTransactionId;
     }
 
+    internal void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
+        MarkAsRemoved(deletedBy);
+        EntityDomainEventSupport.Raise(_domainEvents, new ObligationUtilityBillDeletedEvent(LedgerId, ObligationId, at));
+    }
+
     internal IReadOnlyList<IDomainEvent> CollectAndClearDomainEvents()
     {
         if (_domainEvents.Count == 0)

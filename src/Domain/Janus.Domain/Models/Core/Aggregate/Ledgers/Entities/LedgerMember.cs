@@ -93,10 +93,14 @@ public sealed class LedgerMember : Entity<Guid>, ILedgerScoped
     }
 
     /// <summary>
-    /// Returns and clears pending domain events for dispatch.
+    /// Returns and clears pending domain events for promotion to the aggregate root.
     /// </summary>
-    public IReadOnlyCollection<IDomainEvent> DequeueDomainEvents() =>
-        EntityDomainEventSupport.Dequeue(_domainEvents);
+    internal IReadOnlyList<IDomainEvent> CollectAndClearDomainEvents()
+    {
+        var copy = _domainEvents.ToArray();
+        _domainEvents.Clear();
+        return copy;
+    }
 
     private LedgerMember(Guid id, ulong? createdBy) : base(id, createdBy) { }
 }

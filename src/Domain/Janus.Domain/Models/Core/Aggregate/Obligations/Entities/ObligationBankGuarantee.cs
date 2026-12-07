@@ -93,6 +93,13 @@ public sealed class ObligationBankGuarantee : Entity<Guid>, ILedgerScoped
         RecordEdited(occurredAtUtc);
     }
 
+    internal void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
+        MarkAsRemoved(deletedBy);
+        EntityDomainEventSupport.Raise(_domainEvents, new ObligationBankGuaranteeDeletedEvent(LedgerId, ObligationId, at));
+    }
+
     internal IReadOnlyList<IDomainEvent> CollectAndClearDomainEvents()
     {
         if (_domainEvents.Count == 0)

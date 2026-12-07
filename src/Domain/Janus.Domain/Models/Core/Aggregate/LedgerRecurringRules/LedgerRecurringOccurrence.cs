@@ -60,7 +60,12 @@ public sealed class LedgerRecurringOccurrence : AggregateRoot<Guid>, ILedgerScop
     }
 
     /// <summary>Applies user overrides while still pending.</summary>
-    public void ApplyOverrides(decimal? amountOverride, DateOnly? occurredOnOverride, string? memoOverride, DateTimeOffset occurredAtUtc = default)
+    public void ApplyOverrides(
+        decimal? amountOverride,
+        DateOnly? occurredOnOverride,
+        string? memoOverride,
+        ulong? modifiedBy = null,
+        DateTimeOffset occurredAtUtc = default)
     {
         if (Status != LedgerRecurringOccurrenceStatus.Pending)
             throw new InvalidOperationException("Only pending occurrences can be edited.");
@@ -68,32 +73,49 @@ public sealed class LedgerRecurringOccurrence : AggregateRoot<Guid>, ILedgerScop
         if (amountOverride is <= 0m)
             throw new ArgumentOutOfRangeException(nameof(amountOverride));
 
+        var trimmedMemo = string.IsNullOrWhiteSpace(memoOverride) ? null : memoOverride.Trim();
+        if (AmountOverride == amountOverride && OccurredOnOverride == occurredOnOverride && MemoOverride == trimmedMemo)
+            return;
+
         AmountOverride = amountOverride;
         OccurredOnOverride = occurredOnOverride;
-        MemoOverride = string.IsNullOrWhiteSpace(memoOverride) ? null : memoOverride.Trim();
+        MemoOverride = trimmedMemo;
+        Touch(modifiedBy);
 
         RaiseDomainEvent(new LedgerRecurringOccurrenceEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
     }
 
     /// <summary>Marks the occurrence skipped by the user.</summary>
-    public void Skip(DateTimeOffset occurredAtUtc = default)
+    public void Skip(ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
     {
         if (Status == LedgerRecurringOccurrenceStatus.Posted)
             throw new InvalidOperationException("Posted occurrences cannot be skipped.");
 
+        if (Status == LedgerRecurringOccurrenceStatus.Skipped)
+            return;
+
         Status = LedgerRecurringOccurrenceStatus.Skipped;
+        Touch(modifiedBy);
         RaiseDomainEvent(new LedgerRecurringOccurrenceEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
     }
 
     /// <summary>Marks the occurrence posted and links the ledger transaction.</summary>
-    public void MarkPosted(Guid ledgerTransactionId, DateTimeOffset occurredAtUtc = default)
+    public void MarkPosted(Guid ledgerTransactionId, ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
     {
         if (Status == LedgerRecurringOccurrenceStatus.Skipped)
             throw new InvalidOperationException("Skipped occurrences cannot be posted.");
 
         Status = LedgerRecurringOccurrenceStatus.Posted;
         LedgerTransactionId = ledgerTransactionId;
+        Touch(modifiedBy);
         RaiseDomainEvent(new LedgerRecurringOccurrenceEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
+    }
+
+    /// <summary>Soft-deletes the occurrence.</summary>
+    public void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        MarkAsRemoved(deletedBy);
+        RaiseDomainEvent(new LedgerRecurringOccurrenceDeletedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
     }
 
     /// <summary>Effective posting amount.</summary>

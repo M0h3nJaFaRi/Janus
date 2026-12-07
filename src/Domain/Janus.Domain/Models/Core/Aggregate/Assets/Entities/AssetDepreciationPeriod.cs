@@ -50,5 +50,8 @@ public sealed class AssetDepreciationPeriod : Entity<Guid>, ILedgerScoped
             ClosingBookValue = closingBookValue,
         };
 
+    /// <summary>Soft-deletes the period row.</summary>
+    internal void Delete(ulong? deletedBy = null) => MarkAsRemoved(deletedBy);
+
     private AssetDepreciationPeriod(Guid id, ulong? createdBy) : base(id, createdBy) { }
 }

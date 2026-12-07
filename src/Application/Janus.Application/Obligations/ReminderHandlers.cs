@@ -82,7 +82,14 @@ internal sealed class PutObligationReminderScheduleCommandHandler(
         else
         {
             schedule = existing;
-            schedule.ReplaceStages(stages, request.IsEnabled, clock.UtcNow);
+            var incoming = ObligationReminderSchedule.Create(
+                existing.Id,
+                request.LedgerId,
+                request.ObligationId,
+                stages,
+                request.IsEnabled,
+                occurredAtUtc: clock.UtcNow);
+            schedule.Update(incoming, occurredAtUtc: clock.UtcNow);
         }
 
         await ObligationReminderTriggerRefresh.RefreshAsync(schedule, obligation, triggers, clock, cancellationToken).ConfigureAwait(false);

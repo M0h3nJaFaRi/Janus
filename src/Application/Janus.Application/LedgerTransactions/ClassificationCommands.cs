@@ -30,7 +30,6 @@ internal sealed class SetLedgerTransactionClassificationCommandHandler(
   ILedgerTransactionRepository transactions,
   ITransactionCategoryRepository categories,
   ITransactionTagRepository tags,
-  ILedgerTransactionClassificationRepository classification,
   IJanusUnitOfWork unitOfWork) : ICommandHandler<SetLedgerTransactionClassificationCommand, LedgerTransactionClassificationDto>
 {
   public async Task<LedgerTransactionClassificationDto> HandleAsync(
@@ -71,10 +70,7 @@ internal sealed class SetLedgerTransactionClassificationCommandHandler(
         request.LedgerTransactionId,
         tagId)).ToList();
 
-    await classification.ReplaceSplitsAsync(request.LedgerId, request.LedgerTransactionId, splitEntities, cancellationToken)
-      .ConfigureAwait(false);
-    await classification.ReplaceTagsAsync(request.LedgerId, request.LedgerTransactionId, tagLinks, cancellationToken)
-      .ConfigureAwait(false);
+    txn.ReplaceClassification(splitEntities, tagLinks);
     await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
     return new LedgerTransactionClassificationDto(

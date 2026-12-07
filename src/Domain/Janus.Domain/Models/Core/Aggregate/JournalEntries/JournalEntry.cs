@@ -110,6 +110,9 @@ public sealed class JournalEntry : AggregateRoot<Guid>, ILedgerScoped
             occurredAtUtc);
 
         _lines.Add(line);
+        foreach (var ev in line.CollectAndClearDomainEvents())
+            RaiseDomainEvent(ev);
+
         RaiseDomainEvent(new JournalEntryEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
         return line;
     }
@@ -137,8 +140,17 @@ public sealed class JournalEntry : AggregateRoot<Guid>, ILedgerScoped
     public void DeleteDraft(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
     {
         EnsureDraft();
+
+        var at = DomainEventTiming.Resolve(occurredAtUtc);
+        foreach (var line in _lines)
+        {
+            line.Delete(deletedBy, at);
+            foreach (var ev in line.CollectAndClearDomainEvents())
+                RaiseDomainEvent(ev);
+        }
+
         MarkAsRemoved(deletedBy);
-        RaiseDomainEvent(new JournalEntryDeletedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
+        RaiseDomainEvent(new JournalEntryDeletedEvent(LedgerId, Id, at));
     }
 
     /// <summary>
@@ -184,6 +196,8 @@ public sealed class JournalEntry : AggregateRoot<Guid>, ILedgerScoped
                 createdBy,
                 occurredAtUtc);
             reversal._lines.Add(reversalLine);
+            foreach (var ev in reversalLine.CollectAndClearDomainEvents())
+                reversal.RaiseDomainEvent(ev);
             index++;
         }
 

@@ -117,5 +117,12 @@ public sealed class ObligationReminderTrigger : AggregateRoot<Guid>, ILedgerScop
         RaiseDomainEvent(new ObligationReminderTriggerEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
     }
 
+    /// <summary>Soft-deletes the trigger row.</summary>
+    public void Delete(ulong? deletedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        MarkAsRemoved(deletedBy);
+        RaiseDomainEvent(new ObligationReminderTriggerDeletedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
+    }
+
     private ObligationReminderTrigger(Guid id, ulong? createdBy) : base(id, createdBy) { }
 }
