@@ -117,9 +117,9 @@ public static class DependencyInjection
                 options.AddSecurityDefinition(DevUserSecurityId, new OpenApiSecurityScheme
                 {
                     Name = "X-User-Id",
+                    Description = "Development only. User id (GUID from Users table). Requires Infrastructure:Acl:DevAuthEnabled.",
                     Type = SecuritySchemeType.ApiKey,
                     In = ParameterLocation.Header,
-                    Description = "Development-only user id (snowflake). Requires Infrastructure:Acl:DevAuthEnabled.",
                 });
 
             if (swaggerOptions.IncludeIngestionApiKey)
