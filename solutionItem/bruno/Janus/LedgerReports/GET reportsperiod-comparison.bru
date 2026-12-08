@@ -1,0 +1,22 @@
+meta {
+  name: GET reportsperiod-comparison
+  type: http
+  seq: 76
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/reports/period-comparison
+  body: none
+  auth: inherit
+}
+
+docs {
+GET reportsperiod-comparison
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **periodIds** (query): 
+- **currencyCode** (query): 
+
+}

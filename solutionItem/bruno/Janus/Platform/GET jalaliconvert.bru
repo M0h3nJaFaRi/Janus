@@ -1,0 +1,24 @@
+meta {
+  name: GET jalaliconvert
+  type: http
+  seq: 175
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/platform/jalali/convert
+  body: none
+  auth: inherit
+}
+
+docs {
+GET jalaliconvert
+
+
+Parameters:
+- **direction** (query): 
+- **gregorianDate** (query): 
+- **jalaliYear** (query): 
+- **jalaliMonth** (query): 
+- **jalaliDay** (query): 
+
+}

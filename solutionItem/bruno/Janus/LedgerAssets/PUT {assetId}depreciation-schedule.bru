@@ -1,0 +1,22 @@
+meta {
+  name: PUT {assetId}depreciation-schedule
+  type: http
+  seq: 16
+}
+
+put {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/assets/{{assetId}}/depreciation-schedule
+  body: none
+  auth: inherit
+}
+
+docs {
+PUT {assetId}depreciation-schedule
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **assetId** (path): Asset id within the ledger.
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

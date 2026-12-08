@@ -1,0 +1,36 @@
+meta {
+  name: Register platform user
+  type: http
+  seq: 181
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/users/register
+  body: json
+{
+  "displayName": "string",
+  "email": "string",
+  "phone": "string",
+  "preferredLocale": "string"
+}
+auth: inherit
+}
+
+docs {
+Creates a new user (IDN-01). No session required; use API key only. Returns profile including 'id' for Development 'X-User-Id'.
+
+
+
+Body:
+- **displayName**: Name shown in the product UI.
+- **email**: Unique email (optional if phone is set).
+- **phone**: E.164 phone (optional if email is set).
+- **preferredLocale**: BCP-47 locale: fa-IR or en-US.
+}
+
+script:post-response {
+  if (res.status === 201) {
+    const id = res.body?.data?.id;
+    if (id) { bru.setVar('userId', id); }
+  }
+}

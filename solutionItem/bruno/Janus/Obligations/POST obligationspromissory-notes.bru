@@ -1,0 +1,21 @@
+meta {
+  name: POST obligationspromissory-notes
+  type: http
+  seq: 143
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/obligations/promissory-notes
+  body: none
+  auth: inherit
+}
+
+docs {
+POST obligationspromissory-notes
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

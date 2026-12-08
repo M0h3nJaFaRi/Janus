@@ -1,0 +1,22 @@
+meta {
+  name: GET assets{assetId}
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/assets/{{assetId}}
+  body: none
+  auth: inherit
+}
+
+docs {
+GET assets{assetId}
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **assetId** (path): Asset id within the ledger.
+- **asOf** (query): 
+
+}

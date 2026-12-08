@@ -1,0 +1,24 @@
+meta {
+  name: GET spending-by-categoryexport
+  type: http
+  seq: 83
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/reports/spending-by-category/export
+  body: none
+  auth: inherit
+}
+
+docs {
+GET spending-by-categoryexport
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **from** (query): 
+- **to** (query): 
+- **currencyCode** (query): 
+- **format** (query): 
+
+}

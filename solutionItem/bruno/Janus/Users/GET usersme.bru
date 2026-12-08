@@ -1,0 +1,24 @@
+meta {
+  name: GET usersme
+  type: http
+  seq: 179
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/users/me
+  body: none
+  auth: inherit
+}
+
+docs {
+GET usersme
+
+
+}
+
+script:post-response {
+  if (res.status === 200) {
+    const id = res.body?.data?.id;
+    if (id) { bru.setVar('userId', id); }
+  }
+}

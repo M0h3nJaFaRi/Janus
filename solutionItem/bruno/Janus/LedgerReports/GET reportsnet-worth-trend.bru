@@ -1,0 +1,22 @@
+meta {
+  name: GET reportsnet-worth-trend
+  type: http
+  seq: 79
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/reports/net-worth-trend
+  body: none
+  auth: inherit
+}
+
+docs {
+GET reportsnet-worth-trend
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **from** (query): 
+- **to** (query): 
+
+}

@@ -1,0 +1,21 @@
+meta {
+  name: GET localizationenums
+  type: http
+  seq: 178
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/platform/localization/enums
+  body: none
+  auth: inherit
+}
+
+docs {
+GET localizationenums
+
+
+Parameters:
+- **types** (query): 
+- **locale** (query): 
+
+}

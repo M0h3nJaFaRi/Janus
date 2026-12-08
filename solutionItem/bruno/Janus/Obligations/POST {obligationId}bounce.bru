@@ -1,0 +1,22 @@
+meta {
+  name: POST {obligationId}bounce
+  type: http
+  seq: 158
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/obligations/received-cheques/{{obligationId}}/bounce
+  body: none
+  auth: inherit
+}
+
+docs {
+POST {obligationId}bounce
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **obligationId** (path): Obligation id within the ledger.
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

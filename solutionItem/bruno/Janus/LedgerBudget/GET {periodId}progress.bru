@@ -1,0 +1,21 @@
+meta {
+  name: GET {periodId}progress
+  type: http
+  seq: 29
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/budget/periods/{{periodId}}/progress
+  body: none
+  auth: inherit
+}
+
+docs {
+GET {periodId}progress
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **periodId** (path): 
+
+}

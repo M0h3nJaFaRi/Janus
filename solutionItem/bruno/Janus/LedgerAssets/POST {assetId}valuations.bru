@@ -1,0 +1,22 @@
+meta {
+  name: POST {assetId}valuations
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/assets/{{assetId}}/valuations
+  body: none
+  auth: inherit
+}
+
+docs {
+POST {assetId}valuations
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **assetId** (path): Asset id within the ledger.
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

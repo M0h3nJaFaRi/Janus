@@ -1,0 +1,21 @@
+meta {
+  name: GET reportsasset-profit-loss
+  type: http
+  seq: 78
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/reports/asset-profit-loss
+  body: none
+  auth: inherit
+}
+
+docs {
+GET reportsasset-profit-loss
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **asOf** (query): 
+
+}

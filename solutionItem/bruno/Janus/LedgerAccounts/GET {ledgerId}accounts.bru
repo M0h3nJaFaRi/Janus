@@ -1,0 +1,20 @@
+meta {
+  name: GET {ledgerId}accounts
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/accounts
+  body: none
+  auth: inherit
+}
+
+docs {
+GET {ledgerId}accounts
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+
+}

@@ -1,0 +1,21 @@
+meta {
+  name: GET transactions{transactionId}
+  type: http
+  seq: 99
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/transactions/{{transactionId}}
+  body: none
+  auth: inherit
+}
+
+docs {
+GET transactions{transactionId}
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **transactionId** (path): Ledger transaction id.
+
+}

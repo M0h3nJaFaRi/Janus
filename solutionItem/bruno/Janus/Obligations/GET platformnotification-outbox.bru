@@ -1,0 +1,21 @@
+meta {
+  name: GET platformnotification-outbox
+  type: http
+  seq: 136
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/platform/notification-outbox
+  body: none
+  auth: inherit
+}
+
+docs {
+GET platformnotification-outbox
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **take** (query): 
+
+}

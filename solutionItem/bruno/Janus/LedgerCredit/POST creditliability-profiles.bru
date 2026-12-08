@@ -1,0 +1,21 @@
+meta {
+  name: POST creditliability-profiles
+  type: http
+  seq: 54
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/credit/liability-profiles
+  body: none
+  auth: inherit
+}
+
+docs {
+POST creditliability-profiles
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

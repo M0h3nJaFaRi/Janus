@@ -1,0 +1,22 @@
+meta {
+  name: GET reportsas-of
+  type: http
+  seq: 81
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/reports/as-of
+  body: none
+  auth: inherit
+}
+
+docs {
+GET reportsas-of
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **asOf** (query): 
+- **inflationBaseOn** (query): 
+
+}

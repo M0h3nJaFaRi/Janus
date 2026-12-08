@@ -1,0 +1,22 @@
+meta {
+  name: PATCH occurrences{occurrenceId}
+  type: http
+  seq: 74
+}
+
+patch {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/recurring/occurrences/{{occurrenceId}}
+  body: none
+  auth: inherit
+}
+
+docs {
+PATCH occurrences{occurrenceId}
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **occurrenceId** (path): 
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

@@ -1,0 +1,20 @@
+meta {
+  name: GET obligationsbank-guarantees
+  type: http
+  seq: 104
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/obligations/bank-guarantees
+  body: none
+  auth: inherit
+}
+
+docs {
+GET obligationsbank-guarantees
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+
+}

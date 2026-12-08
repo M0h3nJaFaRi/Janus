@@ -1,0 +1,17 @@
+meta {
+  name: GET settingsme
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/client/settings/me
+  body: none
+  auth: inherit
+}
+
+docs {
+GET settingsme
+
+
+}

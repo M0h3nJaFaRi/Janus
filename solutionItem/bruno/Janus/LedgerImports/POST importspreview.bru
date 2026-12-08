@@ -1,0 +1,21 @@
+meta {
+  name: POST importspreview
+  type: http
+  seq: 61
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/imports/preview
+  body: none
+  auth: inherit
+}
+
+docs {
+POST importspreview
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

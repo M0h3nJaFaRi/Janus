@@ -1,0 +1,27 @@
+meta {
+  name: POST v1ledgers
+  type: http
+  seq: 86
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers
+  body: none
+  auth: inherit
+}
+
+docs {
+POST v1ledgers
+
+
+Parameters:
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}
+
+script:post-response {
+  if (res.status === 201) {
+    const id = res.body?.data?.id;
+    if (id) { bru.setVar('ledgerId', id); }
+  }
+}

@@ -1,0 +1,22 @@
+meta {
+  name: PATCH {goalId}saved-amount
+  type: http
+  seq: 34
+}
+
+patch {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/budget/goals/{{goalId}}/saved-amount
+  body: none
+  auth: inherit
+}
+
+docs {
+PATCH {goalId}saved-amount
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **goalId** (path): Savings goal id.
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

@@ -1,0 +1,22 @@
+meta {
+  name: PUT {tagId}tax-deductible
+  type: http
+  seq: 95
+}
+
+put {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/tags/{{tagId}}/tax-deductible
+  body: none
+  auth: inherit
+}
+
+docs {
+PUT {tagId}tax-deductible
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **tagId** (path): Transaction tag id.
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

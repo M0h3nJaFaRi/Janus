@@ -1,0 +1,21 @@
+meta {
+  name: POST obligationsutility-bills
+  type: http
+  seq: 167
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/obligations/utility-bills
+  body: none
+  auth: inherit
+}
+
+docs {
+POST obligationsutility-bills
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

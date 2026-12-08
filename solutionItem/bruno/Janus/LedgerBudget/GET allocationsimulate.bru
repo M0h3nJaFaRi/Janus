@@ -1,0 +1,21 @@
+meta {
+  name: GET allocationsimulate
+  type: http
+  seq: 42
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/budget/goals/allocation/simulate
+  body: none
+  auth: inherit
+}
+
+docs {
+GET allocationsimulate
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **poolAmount** (query): 
+
+}

@@ -1,0 +1,22 @@
+meta {
+  name: POST {templateId}instantiate
+  type: http
+  seq: 37
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/budget/goal-templates/{{templateId}}/instantiate
+  body: none
+  auth: inherit
+}
+
+docs {
+POST {templateId}instantiate
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **templateId** (path): 
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

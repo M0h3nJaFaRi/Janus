@@ -1,0 +1,22 @@
+meta {
+  name: DELETE members{memberId}
+  type: http
+  seq: 92
+}
+
+delete {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/members/{{memberId}}
+  body: none
+  auth: inherit
+}
+
+docs {
+DELETE members{memberId}
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **memberId** (path): 
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

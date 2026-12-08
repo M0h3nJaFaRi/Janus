@@ -1,0 +1,21 @@
+meta {
+  name: GET reportsbalance-sheet
+  type: http
+  seq: 77
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/reports/balance-sheet
+  body: none
+  auth: inherit
+}
+
+docs {
+GET reportsbalance-sheet
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **asOf** (query): 
+
+}

@@ -1,0 +1,23 @@
+meta {
+  name: GET cash-flowforecast
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/cash-flow/forecast
+  body: none
+  auth: inherit
+}
+
+docs {
+GET cash-flowforecast
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **asOfOn** (query): 
+- **horizonDays** (query): 
+- **includeBudgetOverlay** (query): 
+
+}

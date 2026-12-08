@@ -1,0 +1,22 @@
+meta {
+  name: POST {obligationId}pay-premium
+  type: http
+  seq: 127
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/obligations/insurance-policies/{{obligationId}}/pay-premium
+  body: none
+  auth: inherit
+}
+
+docs {
+POST {obligationId}pay-premium
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **obligationId** (path): Obligation id within the ledger.
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

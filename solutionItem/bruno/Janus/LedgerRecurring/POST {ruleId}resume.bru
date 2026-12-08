@@ -1,0 +1,22 @@
+meta {
+  name: POST {ruleId}resume
+  type: http
+  seq: 70
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/recurring/rules/{{ruleId}}/resume
+  body: none
+  auth: inherit
+}
+
+docs {
+POST {ruleId}resume
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **ruleId** (path): 
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

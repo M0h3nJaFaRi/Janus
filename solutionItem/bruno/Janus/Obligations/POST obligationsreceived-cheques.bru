@@ -1,0 +1,21 @@
+meta {
+  name: POST obligationsreceived-cheques
+  type: http
+  seq: 152
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/obligations/received-cheques
+  body: none
+  auth: inherit
+}
+
+docs {
+POST obligationsreceived-cheques
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

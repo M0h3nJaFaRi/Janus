@@ -1,0 +1,21 @@
+meta {
+  name: GET obligationsras-giri
+  type: http
+  seq: 138
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/obligations/ras-giri
+  body: none
+  auth: inherit
+}
+
+docs {
+GET obligationsras-giri
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **referenceOn** (query): 
+
+}

@@ -1,0 +1,22 @@
+meta {
+  name: PUT {transactionId}classification
+  type: http
+  seq: 97
+}
+
+put {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/transactions/{{transactionId}}/classification
+  body: none
+  auth: inherit
+}
+
+docs {
+PUT {transactionId}classification
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **transactionId** (path): Ledger transaction id.
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

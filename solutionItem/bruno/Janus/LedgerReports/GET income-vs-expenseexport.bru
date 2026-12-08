@@ -1,0 +1,24 @@
+meta {
+  name: GET income-vs-expenseexport
+  type: http
+  seq: 84
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/reports/income-vs-expense/export
+  body: none
+  auth: inherit
+}
+
+docs {
+GET income-vs-expenseexport
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **from** (query): 
+- **to** (query): 
+- **currencyCode** (query): 
+- **format** (query): 
+
+}

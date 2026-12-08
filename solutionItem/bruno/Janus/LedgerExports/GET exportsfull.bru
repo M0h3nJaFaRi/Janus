@@ -1,0 +1,21 @@
+meta {
+  name: GET exportsfull
+  type: http
+  seq: 59
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/exports/full
+  body: none
+  auth: inherit
+}
+
+docs {
+GET exportsfull
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **format** (query): 
+
+}

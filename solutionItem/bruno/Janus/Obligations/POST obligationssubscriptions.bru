@@ -1,0 +1,21 @@
+meta {
+  name: POST obligationssubscriptions
+  type: http
+  seq: 160
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/obligations/subscriptions
+  body: none
+  auth: inherit
+}
+
+docs {
+POST obligationssubscriptions
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

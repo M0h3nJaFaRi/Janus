@@ -1,0 +1,22 @@
+meta {
+  name: POST {messageId}requeue
+  type: http
+  seq: 137
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/platform/notification-outbox/{{messageId}}/requeue
+  body: none
+  auth: inherit
+}
+
+docs {
+POST {messageId}requeue
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **messageId** (path): 
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

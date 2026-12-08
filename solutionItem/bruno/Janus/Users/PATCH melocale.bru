@@ -1,0 +1,20 @@
+meta {
+  name: PATCH melocale
+  type: http
+  seq: 180
+}
+
+patch {
+  url: {{baseUrl}}/api/{{apiVersion}}/users/me/locale
+  body: none
+  auth: inherit
+}
+
+docs {
+PATCH melocale
+
+
+Parameters:
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

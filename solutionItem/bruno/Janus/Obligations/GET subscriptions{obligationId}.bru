@@ -1,0 +1,21 @@
+meta {
+  name: GET subscriptions{obligationId}
+  type: http
+  seq: 162
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/obligations/subscriptions/{{obligationId}}
+  body: none
+  auth: inherit
+}
+
+docs {
+GET subscriptions{obligationId}
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **obligationId** (path): Obligation id within the ledger.
+
+}

@@ -1,0 +1,22 @@
+meta {
+  name: GET moneydisplay
+  type: http
+  seq: 176
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/platform/money/display
+  body: none
+  auth: inherit
+}
+
+docs {
+GET moneydisplay
+
+
+Parameters:
+- **amountRials** (query): 
+- **unit** (query): 
+- **persianDigits** (query): 
+
+}

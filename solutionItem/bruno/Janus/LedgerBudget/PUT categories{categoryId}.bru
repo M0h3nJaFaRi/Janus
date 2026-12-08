@@ -1,0 +1,23 @@
+meta {
+  name: PUT categories{categoryId}
+  type: http
+  seq: 49
+}
+
+put {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/budget/periods/{{periodId}}/categories/{{categoryId}}
+  body: none
+  auth: inherit
+}
+
+docs {
+PUT categories{categoryId}
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **periodId** (path): 
+- **categoryId** (path): Transaction category id.
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

@@ -1,0 +1,20 @@
+meta {
+  name: PUT settingsme
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/api/{{apiVersion}}/client/settings/me
+  body: none
+  auth: inherit
+}
+
+docs {
+PUT settingsme
+
+
+Parameters:
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

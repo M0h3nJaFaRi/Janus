@@ -1,0 +1,22 @@
+meta {
+  name: POST {obligationId}mark-premium-due
+  type: http
+  seq: 123
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/obligations/insurance-policies/{{obligationId}}/mark-premium-due
+  body: none
+  auth: inherit
+}
+
+docs {
+POST {obligationId}mark-premium-due
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **obligationId** (path): Obligation id within the ledger.
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

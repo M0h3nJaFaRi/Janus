@@ -1,0 +1,22 @@
+meta {
+  name: POST {occurrenceId}skip
+  type: http
+  seq: 73
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/recurring/occurrences/{{occurrenceId}}/skip
+  body: none
+  auth: inherit
+}
+
+docs {
+POST {occurrenceId}skip
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **occurrenceId** (path): 
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

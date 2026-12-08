@@ -1,0 +1,22 @@
+meta {
+  name: PUT rules{ruleId}
+  type: http
+  seq: 67
+}
+
+put {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/recurring/rules/{{ruleId}}
+  body: none
+  auth: inherit
+}
+
+docs {
+PUT rules{ruleId}
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **ruleId** (path): 
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

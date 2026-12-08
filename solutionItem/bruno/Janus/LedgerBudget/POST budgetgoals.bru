@@ -1,0 +1,21 @@
+meta {
+  name: POST budgetgoals
+  type: http
+  seq: 31
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/budget/goals
+  body: none
+  auth: inherit
+}
+
+docs {
+POST budgetgoals
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

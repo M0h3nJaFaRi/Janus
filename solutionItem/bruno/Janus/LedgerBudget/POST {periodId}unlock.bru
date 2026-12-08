@@ -1,0 +1,22 @@
+meta {
+  name: POST {periodId}unlock
+  type: http
+  seq: 47
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/budget/periods/{{periodId}}/unlock
+  body: none
+  auth: inherit
+}
+
+docs {
+POST {periodId}unlock
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **periodId** (path): 
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

@@ -1,0 +1,23 @@
+meta {
+  name: POST {chequeLeafId}spoil
+  type: http
+  seq: 113
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/obligations/cheque-books/{{chequeBookId}}/leaves/{{chequeLeafId}}/spoil
+  body: none
+  auth: inherit
+}
+
+docs {
+POST {chequeLeafId}spoil
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **chequeBookId** (path): 
+- **chequeLeafId** (path): 
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

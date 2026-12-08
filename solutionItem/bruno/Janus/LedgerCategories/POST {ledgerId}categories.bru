@@ -1,0 +1,21 @@
+meta {
+  name: POST {ledgerId}categories
+  type: http
+  seq: 51
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/categories
+  body: none
+  auth: inherit
+}
+
+docs {
+POST {ledgerId}categories
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

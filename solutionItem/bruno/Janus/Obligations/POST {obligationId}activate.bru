@@ -1,0 +1,22 @@
+meta {
+  name: POST {obligationId}activate
+  type: http
+  seq: 106
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/obligations/bank-guarantees/{{obligationId}}/activate
+  body: none
+  auth: inherit
+}
+
+docs {
+POST {obligationId}activate
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **obligationId** (path): Obligation id within the ledger.
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

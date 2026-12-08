@@ -1,0 +1,21 @@
+meta {
+  name: GET cheque-books{chequeBookId}
+  type: http
+  seq: 112
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/obligations/cheque-books/{{chequeBookId}}
+  body: none
+  auth: inherit
+}
+
+docs {
+GET cheque-books{chequeBookId}
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **chequeBookId** (path): 
+
+}

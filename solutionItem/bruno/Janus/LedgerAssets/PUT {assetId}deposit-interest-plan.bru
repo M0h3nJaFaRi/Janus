@@ -1,0 +1,22 @@
+meta {
+  name: PUT {assetId}deposit-interest-plan
+  type: http
+  seq: 17
+}
+
+put {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/assets/{{assetId}}/deposit-interest-plan
+  body: none
+  auth: inherit
+}
+
+docs {
+PUT {assetId}deposit-interest-plan
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **assetId** (path): Asset id within the ledger.
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

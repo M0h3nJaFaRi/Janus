@@ -1,0 +1,23 @@
+meta {
+  name: GET reportstax-deductible-expenses
+  type: http
+  seq: 80
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/reports/tax-deductible-expenses
+  body: none
+  auth: inherit
+}
+
+docs {
+GET reportstax-deductible-expenses
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **from** (query): 
+- **to** (query): 
+- **currencyCode** (query): 
+
+}

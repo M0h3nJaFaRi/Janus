@@ -1,0 +1,21 @@
+meta {
+  name: GET {periodId}unlock-audits
+  type: http
+  seq: 48
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/budget/periods/{{periodId}}/unlock-audits
+  body: none
+  auth: inherit
+}
+
+docs {
+GET {periodId}unlock-audits
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **periodId** (path): 
+
+}

@@ -1,0 +1,21 @@
+meta {
+  name: POST importscommit
+  type: http
+  seq: 62
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/imports/commit
+  body: none
+  auth: inherit
+}
+
+docs {
+POST importscommit
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

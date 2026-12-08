@@ -1,0 +1,21 @@
+meta {
+  name: PATCH budgetsettings
+  type: http
+  seq: 20
+}
+
+patch {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/budget/settings
+  body: none
+  auth: inherit
+}
+
+docs {
+PATCH budgetsettings
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

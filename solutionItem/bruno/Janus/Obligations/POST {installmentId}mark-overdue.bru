@@ -1,0 +1,23 @@
+meta {
+  name: POST {installmentId}mark-overdue
+  type: http
+  seq: 118
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/obligations/installment-plans/{{obligationId}}/installments/{{installmentId}}/mark-overdue
+  body: none
+  auth: inherit
+}
+
+docs {
+POST {installmentId}mark-overdue
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **obligationId** (path): Obligation id within the ledger.
+- **installmentId** (path): Installment id within a plan.
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

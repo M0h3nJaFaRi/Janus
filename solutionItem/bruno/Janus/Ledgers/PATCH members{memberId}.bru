@@ -1,0 +1,22 @@
+meta {
+  name: PATCH members{memberId}
+  type: http
+  seq: 91
+}
+
+patch {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/members/{{memberId}}
+  body: none
+  auth: inherit
+}
+
+docs {
+PATCH members{memberId}
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **memberId** (path): 
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

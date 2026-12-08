@@ -1,0 +1,22 @@
+meta {
+  name: GET {ledgerId}net-worth
+  type: http
+  seq: 63
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/net-worth
+  body: none
+  auth: inherit
+}
+
+docs {
+GET {ledgerId}net-worth
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **asOf** (query): 
+- **inflationBaseOn** (query): 
+
+}

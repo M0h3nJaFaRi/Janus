@@ -1,0 +1,21 @@
+meta {
+  name: GET {ruleId}occurrences
+  type: http
+  seq: 72
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/recurring/rules/{{ruleId}}/occurrences
+  body: none
+  auth: inherit
+}
+
+docs {
+GET {ruleId}occurrences
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **ruleId** (path): 
+
+}

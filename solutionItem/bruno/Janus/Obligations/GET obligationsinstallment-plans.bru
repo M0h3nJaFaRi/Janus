@@ -1,0 +1,20 @@
+meta {
+  name: GET obligationsinstallment-plans
+  type: http
+  seq: 115
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/obligations/installment-plans
+  body: none
+  auth: inherit
+}
+
+docs {
+GET obligationsinstallment-plans
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+
+}

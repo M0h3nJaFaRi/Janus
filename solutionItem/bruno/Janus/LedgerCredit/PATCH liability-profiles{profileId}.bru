@@ -1,0 +1,22 @@
+meta {
+  name: PATCH liability-profiles{profileId}
+  type: http
+  seq: 55
+}
+
+patch {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/credit/liability-profiles/{{profileId}}
+  body: none
+  auth: inherit
+}
+
+docs {
+PATCH liability-profiles{profileId}
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **profileId** (path): 
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

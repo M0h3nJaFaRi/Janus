@@ -1,0 +1,20 @@
+meta {
+  name: GET obligationsreceived-cheques
+  type: http
+  seq: 153
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/obligations/received-cheques
+  body: none
+  auth: inherit
+}
+
+docs {
+GET obligationsreceived-cheques
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+
+}

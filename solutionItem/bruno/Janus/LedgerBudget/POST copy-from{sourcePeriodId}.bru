@@ -1,0 +1,23 @@
+meta {
+  name: POST copy-from{sourcePeriodId}
+  type: http
+  seq: 44
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/budget/periods/{{targetPeriodId}}/copy-from/{{sourcePeriodId}}
+  body: none
+  auth: inherit
+}
+
+docs {
+POST copy-from{sourcePeriodId}
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **targetPeriodId** (path): 
+- **sourcePeriodId** (path): 
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

@@ -1,0 +1,22 @@
+meta {
+  name: DELETE envelopes{envelopeId}
+  type: http
+  seq: 27
+}
+
+delete {
+  url: {{baseUrl}}/api/{{apiVersion}}/ledgers/{{ledgerId}}/budget/envelopes/{{envelopeId}}
+  body: none
+  auth: inherit
+}
+
+docs {
+DELETE envelopes{envelopeId}
+
+
+Parameters:
+- **ledgerId** (path): Workspace ledger id (UUID). Auto-set from POST /ledgers or list response.
+- **envelopeId** (path): Budget envelope id.
+- **Idempotency-Key** (header): Non-empty GUID; safe replays return the original response.
+
+}

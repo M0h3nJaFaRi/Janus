@@ -1,0 +1,23 @@
+meta {
+  name: Janus API
+  type: collection
+}
+
+headers {
+  X-API-Key: {{apiKey}}
+  Accept-Language: en-US
+}
+
+script:pre-request {
+  const id = require('crypto').randomUUID();
+  req.setHeader('Idempotency-Key', id);
+  const uid = bru.getVar('userId');
+  if (uid) {
+    req.setHeader('X-User-Id', uid);
+  }
+}
+
+docs {
+  Janus API (Bruno). Variables: baseUrl, apiVersion, apiKey, userId, ledgerId.
+  userId auto-set on Register / GET users/me; ledgerId on POST ledgers.
+}
