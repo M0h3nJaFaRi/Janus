@@ -15,4 +15,10 @@ public interface IUserRepository
 
     /// <summary>Stages a new user.</summary>
     Task AddAsync(User user, CancellationToken cancellationToken = default);
+
+    /// <summary>Returns true when a non-deleted user has the email.</summary>
+    Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken = default);
+
+    /// <summary>Returns true when a non-deleted user has the phone.</summary>
+    Task<bool> ExistsByPhoneAsync(string phone, CancellationToken cancellationToken = default);
 }

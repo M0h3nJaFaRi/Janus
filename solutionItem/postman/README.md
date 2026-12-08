@@ -17,6 +17,24 @@ dotnet run
 - `Framework:Swagger:Enabled` = true
 - `Infrastructure:Acl:DevAuthEnabled` = true (هدر `X-User-Id` برای auth محلی)
 
+## ثبت‌نام کاربر (Development)
+
+```http
+POST /api/v1/users/register
+X-API-Key: mobile-app-sample-key-1
+Idempotency-Key: <uuid>
+Content-Type: application/json
+
+{
+  "displayName": "موحّد",
+  "email": "you@example.com",
+  "phone": null,
+  "preferredLocale": "fa-IR"
+}
+```
+
+پاسخ **`201`** شامل `id` (GUID) است — همان را در Environment به‌عنوان `devUserId` بگذار و برای `/api/v1/users/me` هدر `X-User-Id` بفرست.
+
 ## Import در Postman
 
 1. **Environment:** `Janus-Local.postman_environment.json`
