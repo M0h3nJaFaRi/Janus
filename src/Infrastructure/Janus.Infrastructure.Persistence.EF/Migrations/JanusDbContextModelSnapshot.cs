@@ -3040,6 +3040,215 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.ToTable("import_row_fingerprint", (string)null);
                 });
 
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Ingestion.IngestionRule", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(8)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(9)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<string>("DefinitionJson")
+                        .IsRequired()
+                        .HasColumnType("json")
+                        .HasColumnName("definition_json")
+                        .HasColumnOrder(6);
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(12)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(13)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_enabled")
+                        .HasColumnOrder(3);
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(7);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(10)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(11)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)")
+                        .HasColumnName("name")
+                        .HasColumnOrder(2);
+
+                    b.Property<ushort>("SortOrder")
+                        .HasColumnType("smallint unsigned")
+                        .HasColumnName("sort_order")
+                        .HasColumnOrder(4);
+
+                    b.Property<bool>("StopProcessing")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("stop_processing")
+                        .HasColumnOrder(5);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(14)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ingestion_rule");
+
+                    b.HasIndex("LedgerId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ingestion_rule_ledger_name");
+
+                    b.HasIndex("LedgerId", "SortOrder", "Id")
+                        .HasDatabaseName("ix_ingestion_rule_ledger_sort");
+
+                    b.ToTable("ingestion_rule", (string)null);
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Ingestion.IngestionRuleExecution", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<DateTimeOffset>("AppliedAtUtc")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("applied_at_utc")
+                        .HasColumnOrder(5);
+
+                    b.Property<string>("CorrelationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("correlation_id")
+                        .HasColumnOrder(8);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(10)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(11)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(14)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(15)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<bool>("DryRun")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("dry_run")
+                        .HasColumnOrder(6);
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(9);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(12)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(13)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<string>("OutcomeJson")
+                        .IsRequired()
+                        .HasColumnType("json")
+                        .HasColumnName("outcome_json")
+                        .HasColumnOrder(7);
+
+                    b.Property<byte[]>("RuleId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("rule_id")
+                        .HasColumnOrder(2);
+
+                    b.Property<byte[]>("TargetId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("target_id")
+                        .HasColumnOrder(4);
+
+                    b.Property<byte>("TargetKind")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("target_kind")
+                        .HasColumnOrder(3);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(16)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ingestion_rule_execution");
+
+                    b.HasIndex("LedgerId", "AppliedAtUtc")
+                        .HasDatabaseName("ix_ingestion_rule_execution_ledger_applied");
+
+                    b.HasIndex("RuleId", "TargetId")
+                        .HasDatabaseName("ix_ingestion_rule_execution_rule_target");
+
+                    b.ToTable("ingestion_rule_execution", (string)null);
+                });
+
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Ingestion.SmsTemplatePack", b =>
                 {
                     b.Property<byte[]>("Id")

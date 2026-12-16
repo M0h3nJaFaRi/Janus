@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Janus.Infrastructure.Persistence.EF.IntegrationTests" />
+    <InternalsVisibleTo Include="Janus.Application.UnitTests" />
   </ItemGroup>
 
 </Project>

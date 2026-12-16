@@ -83,6 +83,10 @@ public sealed class JanusDbContext : BaseDbContext
 
     public DbSet<SmsTemplatePack> SmsTemplatePacks => Set<SmsTemplatePack>();
 
+    public DbSet<IngestionRule> IngestionRules => Set<IngestionRule>();
+
+    public DbSet<IngestionRuleExecution> IngestionRuleExecutions => Set<IngestionRuleExecution>();
+
     public DbSet<BudgetLedgerSettings> BudgetLedgerSettings => Set<BudgetLedgerSettings>();
 
     public DbSet<BudgetPeriod> BudgetPeriods => Set<BudgetPeriod>();
