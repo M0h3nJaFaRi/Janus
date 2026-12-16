@@ -165,6 +165,7 @@ public static class DependencyInjection
         services.AddScoped<ILedgerTransactionClassificationRepository, LedgerTransactionClassificationRepository>();
         services.AddScoped<IImportProfileRepository, ImportProfileRepository>();
         services.AddScoped<IImportRowFingerprintRepository, ImportRowFingerprintRepository>();
+        services.AddScoped<ISmsTemplatePackRepository, SmsTemplatePackRepository>();
         services.AddScoped<IJanusUnitOfWork, JanusUnitOfWork>();
         services.TryAddScoped<IPostedJournalEntryReader, PostedJournalEntryReader>();
         services.AddScoped<ILedgerReportReadModel, LedgerReportReadModel>();

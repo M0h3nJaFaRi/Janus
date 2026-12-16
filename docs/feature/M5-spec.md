@@ -1,0 +1,58 @@
+# M5 — Ingestion & automation (specification)
+
+> **Status:** In progress — **B1** (M5-T1, M5-T2).  
+> **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M5-ingestion-automation.md`](../../prompts/M5-ingestion-automation.md), [ADR 0014](../adr/0014-ingestion-rules-engine-model.md), [ADR 0015](../adr/0015-offline-sync-conflict-policy.md).
+
+## 1. Purpose
+
+Reduce manual entry with SMS capture, rules, recurring detection, reconciliation, anomalies, bulk edit/undo, saved search, webhooks, and offline sync. **Hybrid model:** bank SMS text is parsed on the **client**; the **server** ships versioned template packs and validates structured drafts.
+
+| Batch | Tasks | Feature IDs (primary) | Deliverable |
+|-------|-------|----------------------|-------------|
+| **B1** | M5-T1, M5-T2 | ING-02 | ADR 0014–0015; this spec; SMS template pack model, API, bundled samples + test harness |
+| **B2** | M5-T3 | ING-03 | Rules engine dry-run + apply |
+| **B3** | M5-T4 | ING-04..06 | Recurring, reconciliation, anomaly |
+| **B4** | M5-T5 | LED-14..16 | Payee normalize, bulk edit/undo, search |
+| **B5** | M5-T6 | PLT-05 | Webhooks |
+| **B6** | M5-T7 | PLT-06 | Offline sync |
+
+**GitHub epic:** Part of #9 (verify in repo issues).
+
+## 2. SMS template library (B1, ING-02)
+
+### 2.1 Pack model
+
+- **`SmsTemplatePack`** (platform aggregate): semantic `version_label`, `published_at_utc`, unique `pack_key`.
+- **`SmsTemplatePattern`** (entity): `bank_code`, `message_kind`, .NET regex `pattern`, ordered **named groups**, `sort_order`.
+- **`SmsTemplateSample`** (entity): fixture SMS body + expected capture map for harness tests.
+
+### 2.2 API (skeleton)
+
+- `GET /api/v1/ingestion/sms-template-packs/latest` — returns the newest published pack (DTO includes patterns and named groups; **not** sample messages).
+- `GET /api/v1/ingestion/sms-template-packs/{versionLabel}` — fetch by version label.
+- Anonymous read allowed (catalog, like platform currencies).
+
+### 2.3 Client parsing (documented only)
+
+- Clients download the pack, compile regexes locally, extract named groups, map to draft fields (amount, balance, card mask, etc.), then submit drafts with **idempotency** (commit path in a later batch).
+- Server does not execute parsing in the request hot path except in the **template test harness** used in CI.
+
+### 2.4 Template test harness
+
+- **`SmsTemplatePatternMatcher`** (domain): match message → captures dictionary.
+- **`SmsTemplatePackTestHarness`**: every bundled sample must match its pattern and equal expected captures.
+- Bundled pack **`iran-banks` v1.0.0**: sample patterns for Mellat, Melli, Saman (synthetic messages; no real PAN).
+
+## 3. Rules engine (ADR 0014, B2+)
+
+JSON rule definitions per ledger; dry-run vs apply; execution log; scheduler re-application. See ADR 0014 — not implemented in B1.
+
+## 4. Sync (ADR 0015, B6+)
+
+Change-feed consumers; reject on `row_version` mismatch for financial rows; metadata LWW where documented. See ADR 0015 — not implemented in B1.
+
+## 5. Acceptance (B1)
+
+- ADRs 0014–0015 and this spec merged.
+- Every bundled SMS template sample passes harness tests.
+- API returns latest pack DTO with patterns and named groups.
