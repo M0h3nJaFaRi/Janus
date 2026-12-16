@@ -168,6 +168,9 @@ public static class DependencyInjection
         services.AddScoped<ISmsTemplatePackRepository, SmsTemplatePackRepository>();
         services.AddScoped<IIngestionRuleRepository, IngestionRuleRepository>();
         services.AddScoped<IIngestionRuleExecutionRepository, IngestionRuleExecutionRepository>();
+        services.AddScoped<IIngestionRecurringSuggestionRepository, IngestionRecurringSuggestionRepository>();
+        services.AddScoped<IReconciliationSessionRepository, ReconciliationSessionRepository>();
+        services.AddScoped<IIngestionAnomalyFlagRepository, IngestionAnomalyFlagRepository>();
         services.AddScoped<IJanusUnitOfWork, JanusUnitOfWork>();
         services.TryAddScoped<IPostedJournalEntryReader, PostedJournalEntryReader>();
         services.AddScoped<ILedgerReportReadModel, LedgerReportReadModel>();

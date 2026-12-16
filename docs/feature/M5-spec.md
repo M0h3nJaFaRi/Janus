@@ -1,6 +1,6 @@
 # M5 — Ingestion & automation (specification)
 
-> **Status:** In progress — **B1** merged; **B2** (M5-T3) in flight.  
+> **Status:** In progress — **B1–B2** merged; **B3** (M5-T4) in flight.  
 > **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M5-ingestion-automation.md`](../../prompts/M5-ingestion-automation.md), [ADR 0014](../adr/0014-ingestion-rules-engine-model.md), [ADR 0015](../adr/0015-offline-sync-conflict-policy.md).
 
 ## 1. Purpose
@@ -11,7 +11,7 @@ Reduce manual entry with SMS capture, rules, recurring detection, reconciliation
 |-------|-------|----------------------|-------------|
 | **B1** | M5-T1, M5-T2 | ING-02 | ADR 0014–0015; this spec; SMS template pack model, API, bundled samples + test harness |
 | **B2** | M5-T3 | ING-03 | Rules engine **dry-run** (apply deferred) |
-| **B3** | M5-T4 | ING-04..06 | Recurring, reconciliation, anomaly |
+| **B3** | M5-T4 | ING-04..06 | Recurring suggestions, reconciliation sessions, anomaly flags |
 | **B4** | M5-T5 | LED-14..16 | Payee normalize, bulk edit/undo, search |
 | **B5** | M5-T6 | PLT-05 | Webhooks |
 | **B6** | M5-T7 | PLT-06 | Offline sync |
@@ -64,11 +64,30 @@ Reduce manual entry with SMS capture, rules, recurring detection, reconciliation
 
 - Apply mode, scheduler re-application, webhook side effects.
 
-## 4. Sync (ADR 0015, B6+)
+## 4. Recurring, reconciliation, anomalies (B3)
+
+### 4.1 Recurring suggestions (ING-04)
+
+- **`ingestion_recurring_suggestion`**: detected patterns only; statuses `Pending` / `Dismissed`; **never auto-posts**.
+- `POST .../ingestion/recurring-suggestions/refresh` runs `RecurringTransactionPatternDetector` with configurable amount/cadence tolerance.
+- `POST .../recurring-suggestions/{id}/dismiss` dismisses a suggestion.
+
+### 4.2 Reconciliation (ING-05)
+
+- **`reconciliation_session`** + **`reconciliation_session_line`** cleared marks per transaction.
+- `POST .../reconciliation/sessions` opens a session (statement ending balance/date for a liquid account).
+- `POST .../reconciliation/sessions/{id}/mark-cleared` marks a transaction cleared; `GET` returns cleared ledger balance and **difference** vs statement.
+
+### 4.3 Anomaly flags (ING-06)
+
+- **`ingestion_anomaly_flag`**: duplicate window detection and category amount anomalies (median/MAD); dismissible.
+- `POST .../anomaly-flags/scan` creates open flags idempotently; `POST .../{id}/dismiss` dismisses.
+
+## 5. Sync (ADR 0015, B6+)
 
 Change-feed consumers; reject on `row_version` mismatch for financial rows; metadata LWW where documented. See ADR 0015 — not implemented in B1.
 
-## 5. Acceptance
+## 6. Acceptance
 
 ### B1
 
@@ -80,3 +99,9 @@ Change-feed consumers; reject on `row_version` mismatch for financial rows; meta
 
 - Dry-run produces match list with proposed actions and persists nothing.
 - Invalid `definition_json` rejected at rule create.
+
+### B3
+
+- Recurring refresh creates/updates suggestions without posting transactions.
+- Reconciliation report exposes statement vs cleared ledger difference.
+- Anomaly scan creates dismissible flags; duplicates respect window days.

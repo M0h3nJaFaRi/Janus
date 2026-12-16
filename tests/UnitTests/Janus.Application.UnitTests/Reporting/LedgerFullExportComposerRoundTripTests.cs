@@ -97,6 +97,9 @@ public sealed class LedgerFullExportComposerRoundTripTests
         public Task<LedgerTransaction?> GetByIdAsync(Guid ledgerId, Guid transactionId, CancellationToken cancellationToken = default) => Task.FromResult<LedgerTransaction?>(transaction);
         public Task<LedgerTransaction?> GetByIdForUpdateAsync(Guid ledgerId, Guid transactionId, CancellationToken cancellationToken = default) => GetByIdAsync(ledgerId, transactionId, cancellationToken);
         public Task<IReadOnlyList<LedgerTransaction>> ListForLedgerAsync(Guid ledgerId, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<LedgerTransaction>>([transaction]);
+
+        public Task<IReadOnlyList<LedgerTransaction>> ListForPrimaryAccountThroughAsync(Guid ledgerId, ulong primaryAccountId, DateOnly throughDate, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<LedgerTransaction>>([transaction]);
     }
 
     private sealed class FakeClassificationRepository : ILedgerTransactionClassificationRepository

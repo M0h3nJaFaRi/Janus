@@ -13,6 +13,7 @@ using Janus.Domain.Models.Core.Aggregate.JournalEntries;
 using Janus.Domain.Models.Core.Aggregate.JournalEntries.Entities;
 using Janus.Domain.Models.Core.Aggregate.Categories;
 using Janus.Domain.Models.Core.Aggregate.Ingestion;
+using Janus.Domain.Models.Core.Aggregate.Ingestion.Entities;
 using Janus.Domain.Models.Core.Aggregate.BudgetMonthLocks;
 using Janus.Domain.Models.Core.Aggregate.ChequeBooks;
 using Janus.Domain.Models.Core.Aggregate.LedgerLiabilityProfiles;
@@ -86,6 +87,14 @@ public sealed class JanusDbContext : BaseDbContext
     public DbSet<IngestionRule> IngestionRules => Set<IngestionRule>();
 
     public DbSet<IngestionRuleExecution> IngestionRuleExecutions => Set<IngestionRuleExecution>();
+
+    public DbSet<IngestionRecurringSuggestion> IngestionRecurringSuggestions => Set<IngestionRecurringSuggestion>();
+
+    public DbSet<ReconciliationSession> ReconciliationSessions => Set<ReconciliationSession>();
+
+    public DbSet<ReconciliationSessionLine> ReconciliationSessionLines => Set<ReconciliationSessionLine>();
+
+    public DbSet<IngestionAnomalyFlag> IngestionAnomalyFlags => Set<IngestionAnomalyFlag>();
 
     public DbSet<BudgetLedgerSettings> BudgetLedgerSettings => Set<BudgetLedgerSettings>();
 

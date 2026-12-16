@@ -24,8 +24,23 @@ internal sealed class LedgerTransactionRepository(JanusDbContext dbContext) : IL
 
   public async Task<IReadOnlyList<LedgerTransaction>> ListForLedgerAsync(Guid ledgerId, CancellationToken cancellationToken = default) =>
     await dbContext.LedgerTransactions.AsNoTracking()
+      .Include("_categorySplits")
       .Where(t => t.LedgerId == ledgerId)
       .OrderByDescending(t => t.OccurredOn)
       .ThenByDescending(t => t.CreatedAt)
+      .ToListAsync(cancellationToken);
+
+  public async Task<IReadOnlyList<LedgerTransaction>> ListForPrimaryAccountThroughAsync(
+    Guid ledgerId,
+    ulong primaryAccountId,
+    DateOnly throughOn,
+    CancellationToken cancellationToken = default) =>
+    await dbContext.LedgerTransactions.AsNoTracking()
+      .Include("_categorySplits")
+      .Where(t => t.LedgerId == ledgerId
+        && t.PrimaryAccountId == primaryAccountId
+        && t.OccurredOn <= throughOn)
+      .OrderBy(t => t.OccurredOn)
+      .ThenBy(t => t.Id)
       .ToListAsync(cancellationToken);
 }
