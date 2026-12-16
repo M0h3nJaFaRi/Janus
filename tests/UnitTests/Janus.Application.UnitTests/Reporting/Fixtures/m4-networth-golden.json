@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "referenceId": "M4-GOLDEN-01",
+  "description": "Household net worth parity (independent spreadsheet tab NetWorth)",
+  "asOfOn": "2025-06-30",
+  "inflationBaseOn": "2025-01-01",
+  "functionalCurrencyCode": "IRR",
+  "balanceSheetAccounts": [
+    { "accountId": 10, "name": "Bank Melli", "type": "Asset", "functionalBalance": 120000000 },
+    { "accountId": 11, "name": "Brokerage", "type": "Asset", "functionalBalance": 80000000 },
+    { "accountId": 12, "name": "Home", "type": "Asset", "functionalBalance": 200000000 },
+    { "accountId": 20, "name": "Mortgage", "type": "Liability", "functionalBalance": -150000000 },
+    { "accountId": 21, "name": "Personal loan", "type": "Liability", "functionalBalance": -30000000 }
+  ],
+  "expected": {
+    "totalAssets": 400000000,
+    "totalLiabilities": -180000000,
+    "netWorthFunctional": 220000000,
+    "multiBasis": {
+      "irr": 220000000,
+      "usd": 4400,
+      "goldGram": 44
+    },
+    "inflationRealNetWorth": 200000000
+  },
+  "exchangeRates": [
+    {
+      "baseCurrencyCode": "USD",
+      "quoteCurrencyCode": "IRR",
+      "rate": 50000,
+      "effectiveAtUtc": "2025-01-15T00:00:00+00:00"
+    }
+  ],
+  "goldQuotes": [
+    { "pricePerGramInQuoteCurrency": 5000000, "effectiveOn": "2025-01-01" }
+  ],
+  "inflationIndex": [
+    { "effectiveOn": "2025-01-01", "indexValue": 100 },
+    { "effectiveOn": "2025-06-30", "indexValue": 110 }
+  ],
+  "assetProfitLoss": [
+    {
+      "name": "Equity ETF",
+      "kind": "Investment",
+      "currencyCode": "IRR",
+      "assetAccountId": 11,
+      "lot": {
+        "quantity": 10,
+        "unitCost": 100,
+        "acquisitionFees": 50,
+        "acquiredOn": "2025-03-01"
+      },
+      "valuations": [
+        { "effectiveOn": "2025-06-30", "marketValue": 1200 },
+        { "effectiveOn": "2025-08-01", "marketValue": 1300 }
+      ],
+      "expectedAtAsOf": {
+        "costBasis": 1050,
+        "marketValue": 1200,
+        "unrealizedGainLoss": 150,
+        "realizedGainLoss": 0
+      }
+    },
+    {
+      "name": "Tehran flat",
+      "kind": "Property",
+      "currencyCode": "IRR",
+      "assetAccountId": 12,
+      "lot": {
+        "quantity": 1,
+        "unitCost": 1000000,
+        "acquisitionFees": 0,
+        "acquiredOn": "2024-01-01"
+      },
+      "valuations": [
+        { "effectiveOn": "2025-06-15", "marketValue": 950000 },
+        { "effectiveOn": "2025-09-01", "marketValue": 980000 }
+      ],
+      "expectedAtAsOf": {
+        "costBasis": 1000000,
+        "marketValue": 950000,
+        "unrealizedGainLoss": -50000,
+        "realizedGainLoss": 0
+      }
+    }
+  ],
+  "postedBalanceTimeline": [
+    {
+      "occurredOn": "2025-01-01",
+      "accountId": 10,
+      "name": "Bank Melli",
+      "type": "Asset",
+      "deltaFunctional": 120000000
+    },
+    {
+      "occurredOn": "2025-03-01",
+      "accountId": 11,
+      "name": "Brokerage",
+      "type": "Asset",
+      "deltaFunctional": 80000000
+    },
+    {
+      "occurredOn": "2025-02-01",
+      "accountId": 12,
+      "name": "Home",
+      "type": "Asset",
+      "deltaFunctional": 200000000
+    },
+    {
+      "occurredOn": "2025-01-01",
+      "accountId": 20,
+      "name": "Mortgage",
+      "type": "Liability",
+      "deltaFunctional": -150000000
+    },
+    {
+      "occurredOn": "2025-04-01",
+      "accountId": 21,
+      "name": "Personal loan",
+      "type": "Liability",
+      "deltaFunctional": -30000000
+    },
+    {
+      "occurredOn": "2025-07-15",
+      "accountId": 10,
+      "name": "Bank Melli",
+      "type": "Asset",
+      "deltaFunctional": 50000000
+    }
+  ]
+}

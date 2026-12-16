@@ -1,6 +1,6 @@
 # M4 — Assets & net worth (specification)
 
-> **Status:** In progress (batch **B8**: M4-T9 golden dataset; B1–B7 merged on `development`).  
+> **Status:** Complete through **B8** (M4-T9 golden dataset + spreadsheet parity on `development` via B8 PR).  
 > **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M4-assets-networth.md`](../../prompts/M4-assets-networth.md), [ADR 0012](../adr/0012-asset-lot-fifo-accounting.md), [ADR 0013](../adr/0013-asset-valuation-and-as-of.md).
 
 ## 1. Purpose
@@ -89,11 +89,14 @@ M4 records assets with purchase cost, manual valuations, FIFO portfolios, deprec
 - **RPT-07** `GET .../reports/tax-deductible-expenses?from=&to=` — expenses tagged with `transaction_tag.is_tax_deductible`; tag flag via create or `PUT .../tags/{id}/tax-deductible`.
 - **RPT-09** `GET .../reports/as-of?asOf=` — time-machine bundle: balance sheet + asset P&amp;L + multi-basis net worth (ADR 0013 as-of filters on journal `occurred_on` and valuation effective dates).
 
-## 12. Remaining scope (B8)
+## 12. Golden dataset (B8, M4-T9)
 
-### In scope (next)
+- Fixture **M4-GOLDEN-01**: [`M4-golden-dataset.md`](M4-golden-dataset.md) and `tests/.../Fixtures/m4-networth-golden.json`.
+- Harness: `M4NetWorthSpreadsheetParityTests` (balance sheet, multi-basis, inflation, asset P&amp;L, As-of stability vs post–as-of journal and valuation rows).
 
-- Spreadsheet golden dataset and parity harness; RPT-08 export wiring for report types.
+### Deferred
+
+- RPT-08 Excel/PDF export for M4 report types (balance sheet, net-worth trend, as-of bundle).
 
 ### Out of scope
 
