@@ -1,6 +1,6 @@
 # M5 — Ingestion & automation (specification)
 
-> **Status:** In progress — **B1** (M5-T1, M5-T2).  
+> **Status:** In progress — **B1** merged; **B2** (M5-T3) in flight.  
 > **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M5-ingestion-automation.md`](../../prompts/M5-ingestion-automation.md), [ADR 0014](../adr/0014-ingestion-rules-engine-model.md), [ADR 0015](../adr/0015-offline-sync-conflict-policy.md).
 
 ## 1. Purpose
@@ -10,7 +10,7 @@ Reduce manual entry with SMS capture, rules, recurring detection, reconciliation
 | Batch | Tasks | Feature IDs (primary) | Deliverable |
 |-------|-------|----------------------|-------------|
 | **B1** | M5-T1, M5-T2 | ING-02 | ADR 0014–0015; this spec; SMS template pack model, API, bundled samples + test harness |
-| **B2** | M5-T3 | ING-03 | Rules engine dry-run + apply |
+| **B2** | M5-T3 | ING-03 | Rules engine **dry-run** (apply deferred) |
 | **B3** | M5-T4 | ING-04..06 | Recurring, reconciliation, anomaly |
 | **B4** | M5-T5 | LED-14..16 | Payee normalize, bulk edit/undo, search |
 | **B5** | M5-T6 | PLT-05 | Webhooks |
@@ -43,16 +43,40 @@ Reduce manual entry with SMS capture, rules, recurring detection, reconciliation
 - **`SmsTemplatePackTestHarness`**: every bundled sample must match its pattern and equal expected captures.
 - Bundled pack **`iran-banks` v1.0.0**: sample patterns for Mellat, Melli, Saman (synthetic messages; no real PAN).
 
-## 3. Rules engine (ADR 0014, B2+)
+## 3. Rules engine (ADR 0014)
 
-JSON rule definitions per ledger; dry-run vs apply; execution log; scheduler re-application. See ADR 0014 — not implemented in B1.
+### 3.1 Rule model (B2)
+
+- **`ingestion_rule`**: `name`, `is_enabled`, `sort_order`, `stop_processing`, `definition_json` (schema v1).
+- **Conditions:** `and` / `or` groups and `compare` leaves on amount, occurred date, payee text (memo), account ids, category id, tag id.
+- **Actions (declarative):** `SetCategory`, `AddTag`, `SplitByCategory`, `AssignBudgetEnvelope`, `AssignProject`, `EmitWebhook`.
+
+### 3.2 Dry-run API (B2, ING-03)
+
+- `POST /api/v1/ledgers/{ledgerId}/ingestion/rules/dry-run` — evaluates enabled rules for a transaction snapshot; returns proposed actions; **no DB writes** (no execution rows, no ledger mutations).
+- `POST /api/v1/ledgers/{ledgerId}/ingestion/rules` — create rule (idempotent); `GET` lists rules.
+
+### 3.3 Execution log (stub)
+
+- Table **`ingestion_rule_execution`** exists for apply mode; dry-run returns log DTO in the response only. `IIngestionRuleExecutionRecorder` is a no-op until apply ships.
+
+### 3.4 Deferred
+
+- Apply mode, scheduler re-application, webhook side effects.
 
 ## 4. Sync (ADR 0015, B6+)
 
 Change-feed consumers; reject on `row_version` mismatch for financial rows; metadata LWW where documented. See ADR 0015 — not implemented in B1.
 
-## 5. Acceptance (B1)
+## 5. Acceptance
+
+### B1
 
 - ADRs 0014–0015 and this spec merged.
 - Every bundled SMS template sample passes harness tests.
 - API returns latest pack DTO with patterns and named groups.
+
+### B2
+
+- Dry-run produces match list with proposed actions and persists nothing.
+- Invalid `definition_json` rejected at rule create.

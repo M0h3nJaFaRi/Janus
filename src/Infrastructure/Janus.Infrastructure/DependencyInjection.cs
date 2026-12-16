@@ -1,5 +1,6 @@
 using Common.Framework.HealthChecks;
 using Janus.Application.Ingestion.Ports;
+using Janus.Infrastructure.Ingestion;
 using Janus.Application.Platform.Ports;
 using Janus.Application.Reporting.Ports;
 using Janus.Infrastructure.Ingestion;
@@ -31,6 +32,7 @@ public static class DependencyInjection
         services.AddSingleton<ISpreadsheetTabularReader, SpreadsheetTabularReader>();
         services.AddSingleton<IPlatformCurrencyCatalog, PlatformCurrencyCatalog>();
         services.AddScoped<ISmsTemplatePackCatalog, SmsTemplatePackCatalog>();
+        services.AddSingleton<IIngestionRuleExecutionRecorder, NoOpIngestionRuleExecutionRecorder>();
         services.AddSingleton<IPlatformMoneyFormatter, PlatformMoneyFormatter>();
         services.AddSingleton<INotificationChannelSender, LoggingNotificationChannelSender>();
 
