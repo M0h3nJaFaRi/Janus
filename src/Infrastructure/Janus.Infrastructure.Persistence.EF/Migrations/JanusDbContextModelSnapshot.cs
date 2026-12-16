@@ -6928,6 +6928,332 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.ToTable("notification_outbox", (string)null);
                 });
 
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.PlatformWebhooks.Entities.WebhookDeliveryLogEntry", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<int>("AttemptNumber")
+                        .HasColumnType("INT")
+                        .HasColumnName("attempt_number")
+                        .HasColumnOrder(4);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(9)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(10)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(13)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(14)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<byte[]>("DeliveryId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("delivery_id")
+                        .HasColumnOrder(3);
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(512)
+                        .HasColumnType("varchar(512)")
+                        .HasColumnName("error_message")
+                        .HasColumnOrder(7);
+
+                    b.Property<int?>("HttpStatusCode")
+                        .HasColumnType("INT")
+                        .HasColumnName("http_status_code")
+                        .HasColumnOrder(6);
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(8);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(11)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(12)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<bool>("Succeeded")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("succeeded")
+                        .HasColumnOrder(5);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(15)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.Property<byte[]>("WebhookOutboxMessageId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("webhook_outbox_message_id")
+                        .HasColumnOrder(2);
+
+                    b.HasKey("Id")
+                        .HasName("pk_webhook_delivery_log");
+
+                    b.HasIndex("LedgerId", "WebhookOutboxMessageId")
+                        .HasDatabaseName("ix_webhook_delivery_log_ledger_id_webhook_outbox_message_id");
+
+                    b.ToTable("webhook_delivery_log", (string)null);
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.PlatformWebhooks.WebhookOutboxMessage", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<int>("AttemptCount")
+                        .HasColumnType("INT")
+                        .HasColumnName("attempt_count")
+                        .HasColumnOrder(7);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(11)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(12)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(15)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(16)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<byte[]>("DeliveryId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("delivery_id")
+                        .HasColumnOrder(3);
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)")
+                        .HasColumnName("event_type")
+                        .HasColumnOrder(4);
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(512)
+                        .HasColumnType("varchar(512)")
+                        .HasColumnName("last_error")
+                        .HasColumnOrder(9);
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(10);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(13)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(14)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<DateTimeOffset?>("NextAttemptAtUtc")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("next_attempt_at_utc")
+                        .HasColumnOrder(8);
+
+                    b.Property<string>("PayloadJson")
+                        .IsRequired()
+                        .HasMaxLength(8000)
+                        .HasColumnType("varchar(8000)")
+                        .HasColumnName("payload_json")
+                        .HasColumnOrder(5);
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("status")
+                        .HasColumnOrder(6);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(17)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.Property<byte[]>("WebhookSubscriptionId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("webhook_subscription_id")
+                        .HasColumnOrder(2);
+
+                    b.HasKey("Id")
+                        .HasName("pk_webhook_outbox");
+
+                    b.HasIndex("DeliveryId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_webhook_outbox_delivery_id");
+
+                    b.HasIndex("LedgerId")
+                        .HasDatabaseName("ix_webhook_outbox_ledger_id");
+
+                    b.HasIndex("Status", "NextAttemptAtUtc")
+                        .HasDatabaseName("ix_webhook_outbox_status_next_attempt");
+
+                    b.ToTable("webhook_outbox", (string)null);
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.PlatformWebhooks.WebhookSubscription", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(8)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(9)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(12)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(13)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<string>("EventFilter")
+                        .HasMaxLength(512)
+                        .HasColumnType("varchar(512)")
+                        .HasColumnName("event_filter")
+                        .HasColumnOrder(6)
+                        .HasComment("Comma-separated event types; null or empty means all events.");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_enabled")
+                        .HasColumnOrder(5)
+                        .HasComment("Whether deliveries are sent for this subscription.");
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(7)
+                        .HasComment("Owning ledger.");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(10)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(11)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)")
+                        .HasColumnName("name")
+                        .HasColumnOrder(2)
+                        .HasComment("Display label for the subscription.");
+
+                    b.Property<string>("SigningSecret")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("varchar(256)")
+                        .HasColumnName("signing_secret")
+                        .HasColumnOrder(4)
+                        .HasComment("HMAC signing secret for outbound deliveries.");
+
+                    b.Property<string>("TargetUrl")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("varchar(2048)")
+                        .HasColumnName("target_url")
+                        .HasColumnOrder(3)
+                        .HasComment("HTTPS callback URL.");
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(14)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_webhook_subscription");
+
+                    b.HasIndex("LedgerId")
+                        .HasDatabaseName("ix_webhook_subscription_ledger_id");
+
+                    b.ToTable("webhook_subscription", (string)null);
+                });
+
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.SavedSearches.LedgerSavedSearchFilter", b =>
                 {
                     b.Property<byte[]>("Id")

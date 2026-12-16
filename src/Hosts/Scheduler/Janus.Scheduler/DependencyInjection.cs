@@ -27,6 +27,8 @@ public static class DependencyInjection
             ?? new ObligationReminderJobOptions();
         var notificationOutboxOptions = configuration.GetSection(NotificationOutboxJobOptions.SectionName).Get<NotificationOutboxJobOptions>()
             ?? new NotificationOutboxJobOptions();
+        var webhookOutboxOptions = configuration.GetSection(WebhookOutboxJobOptions.SectionName).Get<WebhookOutboxJobOptions>()
+            ?? new WebhookOutboxJobOptions();
         var depositInterestOptions = configuration.GetSection(DepositInterestAccrualJobOptions.SectionName).Get<DepositInterestAccrualJobOptions>()
             ?? new DepositInterestAccrualJobOptions();
 
@@ -43,6 +45,8 @@ public static class DependencyInjection
             .Bind(configuration.GetSection(ObligationReminderJobOptions.SectionName));
         services.AddOptions<NotificationOutboxJobOptions>()
             .Bind(configuration.GetSection(NotificationOutboxJobOptions.SectionName));
+        services.AddOptions<WebhookOutboxJobOptions>()
+            .Bind(configuration.GetSection(WebhookOutboxJobOptions.SectionName));
         services.AddOptions<DepositInterestAccrualJobOptions>()
             .Bind(configuration.GetSection(DepositInterestAccrualJobOptions.SectionName));
 
@@ -133,6 +137,20 @@ public static class DependencyInjection
                     .ForJob(NotificationOutboxDispatcherJob.JobIdentity)
                     .WithIdentity(NotificationOutboxDispatcherJob.TriggerIdentity)
                     .WithCronSchedule(notificationOutboxOptions.CronUtc, x => x.InTimeZone(TimeZoneInfo.Utc)));
+            }
+
+            if (webhookOutboxOptions.Enabled)
+            {
+                q.AddJob<WebhookOutboxDispatcherJob>(opts => opts
+                    .WithIdentity(WebhookOutboxDispatcherJob.JobIdentity)
+                    .UsingJobData("lockSeconds", webhookOutboxOptions.LockSeconds)
+                    .UsingJobData("batchSize", webhookOutboxOptions.BatchSize)
+                    .StoreDurably());
+
+                q.AddTrigger(opts => opts
+                    .ForJob(WebhookOutboxDispatcherJob.JobIdentity)
+                    .WithIdentity(WebhookOutboxDispatcherJob.TriggerIdentity)
+                    .WithCronSchedule(webhookOutboxOptions.CronUtc, x => x.InTimeZone(TimeZoneInfo.Utc)));
             }
 
             if (depositInterestOptions.Enabled)

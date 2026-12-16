@@ -26,6 +26,10 @@ public static class DeterministicJobIdempotency
     public static Guid ForNotificationOutboxDispatch(DateTimeOffset asOfUtc) =>
         HashGuid($"notification-outbox-dispatch:{asOfUtc.UtcDateTime:yyyy-MM-ddTHH:mm}");
 
+    /// <summary>One webhook outbox dispatch slice per UTC minute bucket.</summary>
+    public static Guid ForWebhookOutboxDispatch(DateTimeOffset asOfUtc) =>
+        HashGuid($"webhook-outbox-dispatch:{asOfUtc.UtcDateTime:yyyy-MM-ddTHH:mm}");
+
     /// <summary>One full reminder refresh sweep per UTC civil day.</summary>
     public static Guid ForReminderRefreshSweep(DateOnly asOfDate) =>
         HashGuid($"obligation-reminder-refresh:{asOfDate:yyyy-MM-dd}");

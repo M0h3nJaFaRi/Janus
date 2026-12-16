@@ -20,6 +20,8 @@ using Janus.Domain.Models.Core.Aggregate.LedgerLiabilityProfiles;
 using Janus.Domain.Models.Core.Aggregate.ObligationReminders;
 using Janus.Domain.Models.Core.Aggregate.Obligations;
 using Janus.Domain.Models.Core.Aggregate.PlatformNotifications;
+using Janus.Domain.Models.Core.Aggregate.PlatformWebhooks;
+using Janus.Domain.Models.Core.Aggregate.PlatformWebhooks.Entities;
 using Janus.Domain.Models.Core.Aggregate.LedgerRecurringRules;
 using Janus.Domain.Models.Core.Aggregate.BulkEdits;
 using Janus.Domain.Models.Core.Aggregate.BulkEdits.Entities;
@@ -142,6 +144,12 @@ public sealed class JanusDbContext : BaseDbContext
     public DbSet<ObligationReminderTrigger> ObligationReminderTriggers => Set<ObligationReminderTrigger>();
 
     public DbSet<NotificationOutboxMessage> NotificationOutboxMessages => Set<NotificationOutboxMessage>();
+
+    public DbSet<WebhookSubscription> WebhookSubscriptions => Set<WebhookSubscription>();
+
+    public DbSet<WebhookOutboxMessage> WebhookOutboxMessages => Set<WebhookOutboxMessage>();
+
+    public DbSet<WebhookDeliveryLogEntry> WebhookDeliveryLogEntries => Set<WebhookDeliveryLogEntry>();
 
     public DbSet<ExchangeRate> ExchangeRates => Set<ExchangeRate>();
 

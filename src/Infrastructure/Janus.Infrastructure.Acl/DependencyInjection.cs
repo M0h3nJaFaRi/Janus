@@ -33,6 +33,9 @@ public static class DependencyInjection
         services.AddTransient<DevUserMiddleware>();
         services.AddTransient<LedgerTenantMiddleware>();
 
+        services.AddHttpClient();
+        services.AddSingleton<Janus.Application.Platform.Ports.IWebhookHttpSender, Webhooks.HmacWebhookHttpSender>();
+
         return services;
     }
 }
