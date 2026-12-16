@@ -21,8 +21,13 @@ using Janus.Domain.Models.Core.Aggregate.ObligationReminders;
 using Janus.Domain.Models.Core.Aggregate.Obligations;
 using Janus.Domain.Models.Core.Aggregate.PlatformNotifications;
 using Janus.Domain.Models.Core.Aggregate.LedgerRecurringRules;
+using Janus.Domain.Models.Core.Aggregate.BulkEdits;
+using Janus.Domain.Models.Core.Aggregate.BulkEdits.Entities;
 using Janus.Domain.Models.Core.Aggregate.LedgerTransactions;
 using Janus.Domain.Models.Core.Aggregate.Ledgers;
+using Janus.Domain.Models.Core.Aggregate.Payees;
+using Janus.Domain.Models.Core.Aggregate.Payees.Entities;
+using Janus.Domain.Models.Core.Aggregate.SavedSearches;
 using Janus.Domain.Models.Core.Aggregate.Tags;
 using Janus.Domain.Models.Core.Aggregate.ExchangeRates;
 using Janus.Domain.Models.Core.Aggregate.MarketQuotes;
@@ -143,6 +148,16 @@ public sealed class JanusDbContext : BaseDbContext
     public DbSet<CommodityQuote> CommodityQuotes => Set<CommodityQuote>();
 
     public DbSet<InflationIndexPoint> InflationIndexPoints => Set<InflationIndexPoint>();
+
+    public DbSet<LedgerPayee> LedgerPayees => Set<LedgerPayee>();
+
+    public DbSet<LedgerPayeeAlias> LedgerPayeeAliases => Set<LedgerPayeeAlias>();
+
+    public DbSet<LedgerBulkEditSession> LedgerBulkEditSessions => Set<LedgerBulkEditSession>();
+
+    public DbSet<LedgerBulkEditChange> LedgerBulkEditChanges => Set<LedgerBulkEditChange>();
+
+    public DbSet<LedgerSavedSearchFilter> LedgerSavedSearchFilters => Set<LedgerSavedSearchFilter>();
 
     /// <inheritdoc />
     protected override Assembly ConfigurationsAssembly => typeof(JanusDbContext).Assembly;
