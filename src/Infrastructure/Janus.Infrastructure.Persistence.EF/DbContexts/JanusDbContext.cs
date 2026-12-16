@@ -81,6 +81,8 @@ public sealed class JanusDbContext : BaseDbContext
 
     public DbSet<ImportRowFingerprint> ImportRowFingerprints => Set<ImportRowFingerprint>();
 
+    public DbSet<SmsTemplatePack> SmsTemplatePacks => Set<SmsTemplatePack>();
+
     public DbSet<BudgetLedgerSettings> BudgetLedgerSettings => Set<BudgetLedgerSettings>();
 
     public DbSet<BudgetPeriod> BudgetPeriods => Set<BudgetPeriod>();

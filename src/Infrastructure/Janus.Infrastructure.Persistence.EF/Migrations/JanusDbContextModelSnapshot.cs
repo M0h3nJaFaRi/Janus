@@ -2698,6 +2698,181 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.ToTable("exchange_rate", (string)null);
                 });
 
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Ingestion.Entities.SmsTemplatePattern", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<string>("BankCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("bank_code")
+                        .HasColumnOrder(2);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(8)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(9)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(12)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(13)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<byte>("MessageKind")
+                        .HasColumnType("TINYINT UNSIGNED")
+                        .HasColumnName("message_kind")
+                        .HasColumnOrder(3);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(10)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(11)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<string>("NamedGroupsJson")
+                        .IsRequired()
+                        .HasColumnType("json")
+                        .HasColumnName("named_groups_json")
+                        .HasColumnOrder(5);
+
+                    b.Property<byte[]>("PackId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("pack_id")
+                        .HasColumnOrder(7);
+
+                    b.Property<string>("Pattern")
+                        .IsRequired()
+                        .HasColumnType("varchar(1024)")
+                        .HasColumnName("pattern")
+                        .HasColumnOrder(4);
+
+                    b.Property<ushort>("SortOrder")
+                        .HasColumnType("smallint unsigned")
+                        .HasColumnName("sort_order")
+                        .HasColumnOrder(6);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(14)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_sms_template_pattern");
+
+                    b.HasIndex("PackId", "BankCode", "MessageKind", "SortOrder")
+                        .HasDatabaseName("ix_sms_template_pattern_pack_bank_kind");
+
+                    b.ToTable("sms_template_pattern", (string)null);
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Ingestion.Entities.SmsTemplateSample", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(5)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(6)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(9)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(10)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<string>("ExpectedCapturesJson")
+                        .IsRequired()
+                        .HasColumnType("json")
+                        .HasColumnName("expected_captures_json")
+                        .HasColumnOrder(3);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(7)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(8)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<byte[]>("PatternId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("pattern_id")
+                        .HasColumnOrder(4);
+
+                    b.Property<string>("SampleMessage")
+                        .IsRequired()
+                        .HasColumnType("varchar(2048)")
+                        .HasColumnName("sample_message")
+                        .HasColumnOrder(2);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(11)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_sms_template_sample");
+
+                    b.HasIndex("PatternId")
+                        .HasDatabaseName("ix_sms_template_sample_pattern_id");
+
+                    b.ToTable("sms_template_sample", (string)null);
+                });
+
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Ingestion.ImportProfile", b =>
                 {
                     b.Property<byte[]>("Id")
@@ -2863,6 +3038,93 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .HasDatabaseName("ux_import_row_fingerprint_ledger_hash");
 
                     b.ToTable("import_row_fingerprint", (string)null);
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Ingestion.SmsTemplatePack", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(5)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(6)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(9)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(10)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(7)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(8)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<string>("PackKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("pack_key")
+                        .HasColumnOrder(2)
+                        .HasComment("Stable catalog key.");
+
+                    b.Property<DateTimeOffset>("PublishedAtUtc")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("published_at_utc")
+                        .HasColumnOrder(4)
+                        .HasComment("UTC publish instant.");
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(11)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.Property<string>("VersionLabel")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("version_label")
+                        .HasColumnOrder(3)
+                        .HasComment("Semantic version label.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_sms_template_pack");
+
+                    b.HasIndex("PackKey", "PublishedAtUtc")
+                        .HasDatabaseName("ix_sms_template_pack_key_published_at");
+
+                    b.HasIndex("PackKey", "VersionLabel")
+                        .IsUnique()
+                        .HasDatabaseName("ux_sms_template_pack_key_version");
+
+                    b.ToTable("sms_template_pack", (string)null);
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.JournalEntries.Entities.JournalLine", b =>
@@ -5828,22 +6090,18 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Accounts.Account", b =>
                 {
-                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Ledgers.Ledger", "Ledger")
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Ledgers.Ledger", null)
                         .WithMany()
                         .HasForeignKey("LedgerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_account_ledger_id");
 
-                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Accounts.Account", "Parent")
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Accounts.Account", null)
                         .WithMany()
                         .HasForeignKey("ParentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_account_parent_id");
-
-                    b.Navigation("Ledger");
-
-                    b.Navigation("Parent");
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Assets.Entities.AssetDepositInterestPlan", b =>
@@ -5998,6 +6256,26 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .HasConstraintName("fk_cheque_leaf_cheque_book_id");
                 });
 
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Ingestion.Entities.SmsTemplatePattern", b =>
+                {
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Ingestion.SmsTemplatePack", null)
+                        .WithMany("_patterns")
+                        .HasForeignKey("PackId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_sms_template_pattern_pack_id");
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Ingestion.Entities.SmsTemplateSample", b =>
+                {
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Ingestion.Entities.SmsTemplatePattern", null)
+                        .WithMany("_samples")
+                        .HasForeignKey("PatternId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_sms_template_sample_pattern_id");
+                });
+
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.JournalEntries.Entities.JournalLine", b =>
                 {
                     b.HasOne("Janus.Domain.Models.Core.Aggregate.Accounts.Account", null)
@@ -6065,7 +6343,7 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .HasConstraintName("fk_ledger_transaction_category_split_category_id");
 
                     b.HasOne("Janus.Domain.Models.Core.Aggregate.LedgerTransactions.LedgerTransaction", null)
-                        .WithMany()
+                        .WithMany("_categorySplits")
                         .HasForeignKey("LedgerTransactionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
@@ -6075,7 +6353,7 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.LedgerTransactions.LedgerTransactionTagLink", b =>
                 {
                     b.HasOne("Janus.Domain.Models.Core.Aggregate.LedgerTransactions.LedgerTransaction", null)
-                        .WithMany()
+                        .WithMany("_tagLinks")
                         .HasForeignKey("LedgerTransactionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
@@ -6248,9 +6526,26 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.Navigation("_leaves");
                 });
 
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Ingestion.Entities.SmsTemplatePattern", b =>
+                {
+                    b.Navigation("_samples");
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Ingestion.SmsTemplatePack", b =>
+                {
+                    b.Navigation("_patterns");
+                });
+
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.JournalEntries.JournalEntry", b =>
                 {
                     b.Navigation("_lines");
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.LedgerTransactions.LedgerTransaction", b =>
+                {
+                    b.Navigation("_categorySplits");
+
+                    b.Navigation("_tagLinks");
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.ObligationReminders.ObligationReminderSchedule", b =>

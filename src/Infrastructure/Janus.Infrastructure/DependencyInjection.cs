@@ -30,6 +30,7 @@ public static class DependencyInjection
 
         services.AddSingleton<ISpreadsheetTabularReader, SpreadsheetTabularReader>();
         services.AddSingleton<IPlatformCurrencyCatalog, PlatformCurrencyCatalog>();
+        services.AddScoped<ISmsTemplatePackCatalog, SmsTemplatePackCatalog>();
         services.AddSingleton<IPlatformMoneyFormatter, PlatformMoneyFormatter>();
         services.AddSingleton<INotificationChannelSender, LoggingNotificationChannelSender>();
 
