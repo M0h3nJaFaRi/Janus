@@ -1,7 +1,7 @@
 # M5 — Ingestion & automation (specification)
 
-> **Status:** In progress — **B1–B2** merged; **B3** (M5-T4) in flight.  
-> **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M5-ingestion-automation.md`](../../prompts/M5-ingestion-automation.md), [ADR 0014](../adr/0014-ingestion-rules-engine-model.md), [ADR 0015](../adr/0015-offline-sync-conflict-policy.md).
+> **Status:** In progress — **B1–B3** merged; **B4** (M5-T5) in flight.  
+> **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M5-ingestion-automation.md`](../../prompts/M5-ingestion-automation.md), [ADR 0014](../adr/0014-ingestion-rules-engine-model.md), [ADR 0015](../adr/0015-offline-sync-conflict-policy.md), [ADR 0016](../adr/0016-ledger-transaction-search.md).
 
 ## 1. Purpose
 
@@ -83,11 +83,30 @@ Reduce manual entry with SMS capture, rules, recurring detection, reconciliation
 - **`ingestion_anomaly_flag`**: duplicate window detection and category amount anomalies (median/MAD); dismissible.
 - `POST .../anomaly-flags/scan` creates open flags idempotently; `POST .../{id}/dismiss` dismisses.
 
-## 5. Sync (ADR 0015, B6+)
+## 5. Payee, bulk edit, search (B4)
+
+### 5.1 Payee normalization (LED-14)
+
+- **`ledger_payee`** canonical display names; **`ledger_payee_alias`** maps raw memo text to a payee.
+- Transaction **memo is never rewritten**; `GET .../payees/resolve-display` returns a display name when an alias exists.
+- Alias suggestions from distinct memos not yet mapped.
+
+### 5.2 Bulk edit and undo (LED-15)
+
+- **`ledger_bulk_edit_session`** + **`ledger_bulk_edit_change`** store before-state JSON per transaction.
+- Patch supports memo and/or classification (splits + tags); **month lock** enforced via `MonthLockPostingGuard`.
+- `POST .../bulk-edits/by-ids` and `.../by-search`; `POST .../{sessionId}/undo` restores snapshots.
+
+### 5.3 Search and saved filters (LED-16, ADR 0016)
+
+- `POST .../transaction-search/query` with `LedgerTransactionSearchSpecDto`.
+- **`ledger_saved_search_filter`** CRUD under `.../transaction-search/saved-filters`.
+
+## 6. Sync (ADR 0015, B6+)
 
 Change-feed consumers; reject on `row_version` mismatch for financial rows; metadata LWW where documented. See ADR 0015 — not implemented in B1.
 
-## 6. Acceptance
+## 7. Acceptance
 
 ### B1
 
@@ -105,3 +124,9 @@ Change-feed consumers; reject on `row_version` mismatch for financial rows; meta
 - Recurring refresh creates/updates suggestions without posting transactions.
 - Reconciliation report exposes statement vs cleared ledger difference.
 - Anomaly scan creates dismissible flags; duplicates respect window days.
+
+### B4
+
+- Payee aliases map memos to canonical names without mutating transaction memos.
+- Bulk edit undo restores memo and classification snapshots; locked months reject edits.
+- Search spec compiles to SQL; saved filters round-trip JSON.

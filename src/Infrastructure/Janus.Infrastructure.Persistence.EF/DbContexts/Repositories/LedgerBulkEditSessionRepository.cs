@@ -12,10 +12,13 @@ internal sealed class LedgerBulkEditSessionRepository(JanusDbContext dbContext) 
         await dbContext.LedgerBulkEditSessions.AddAsync(session, cancellationToken).ConfigureAwait(false);
     }
 
-    public Task<LedgerBulkEditSession?> GetByIdempotencyAsync(Guid ledgerId, string idempotencyId, CancellationToken cancellationToken = default) =>
-        dbContext.LedgerBulkEditSessions.AsNoTracking()
+    public Task<LedgerBulkEditSession?> GetByIdempotencyAsync(Guid ledgerId, Guid idempotencyId, CancellationToken cancellationToken = default)
+    {
+        var key = idempotencyId.ToString("D");
+        return dbContext.LedgerBulkEditSessions.AsNoTracking()
             .Include("_changes")
-            .FirstOrDefaultAsync(s => s.LedgerId == ledgerId && s.IdempotencyId == idempotencyId, cancellationToken);
+            .FirstOrDefaultAsync(s => s.LedgerId == ledgerId && s.IdempotencyId == key, cancellationToken);
+    }
 
     public Task<LedgerBulkEditSession?> GetByIdForUpdateAsync(Guid ledgerId, Guid sessionId, CancellationToken cancellationToken = default) =>
         dbContext.LedgerBulkEditSessions

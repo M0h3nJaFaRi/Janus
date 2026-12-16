@@ -97,6 +97,20 @@ public sealed class LedgerTransaction : AggregateRoot<Guid>, ILedgerScoped
     }
 
     /// <summary>
+    /// Updates user memo without touching journal posting (LED-14 / LED-15).
+    /// </summary>
+    public void UpdateMemo(string? memo, ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        var trimmed = string.IsNullOrWhiteSpace(memo) ? null : memo.Trim();
+        if (string.Equals(Memo, trimmed, StringComparison.Ordinal))
+            return;
+
+        Memo = trimmed;
+        Touch(modifiedBy);
+        RaiseDomainEvent(new LedgerTransactionEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
+    }
+
+    /// <summary>
     /// Replaces category splits and tag links (LED-04, LED-06).
     /// </summary>
     public void ReplaceClassification(

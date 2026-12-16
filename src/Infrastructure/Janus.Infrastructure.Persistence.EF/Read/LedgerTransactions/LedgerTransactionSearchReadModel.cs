@@ -68,7 +68,7 @@ public sealed class LedgerTransactionSearchReadModel(JanusDbContext db) : ILedge
         if (!string.IsNullOrWhiteSpace(spec.MemoContains))
         {
             var pattern = spec.MemoContains.Trim();
-            query = query.Where(t => t.Memo != null && EF.Functions.Like(t.Memo, $"%{pattern}%"));
+            query = query.Where(t => t.Memo != null && Microsoft.EntityFrameworkCore.EF.Functions.Like(t.Memo, $"%{pattern}%"));
         }
 
         var rows = await query
