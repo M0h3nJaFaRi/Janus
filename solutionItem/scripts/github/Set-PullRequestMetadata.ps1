@@ -34,7 +34,7 @@ param(
         'M2-B1', 'M2-B2', 'M2-B3', 'M2-B4', 'M2-B5', 'M2-B6',
         'M3-B1', 'M3-B2', 'M3-B3', 'M3-B4', 'M3-B5', 'M3-B6', 'M3-B7', 'M3-B8',
         'M4-B1', 'M4-B2', 'M4-B3', 'M4-B4', 'M4-B5', 'M4-B6', 'M4-B7', 'M4-B8',
-        'M5-B1', 'M5-B2', 'M5-B3'
+        'M5-B1', 'M5-B2', 'M5-B3', 'M5-B4'
     )]
     [string]$Preset,
 
@@ -260,6 +260,15 @@ $Presets = @{
             'area: database', 'area: api', 'host: api', 'priority:p2-medium', 'status:in-review'
         )
         ProjectArea   = 'Ingestion'
+        ProjectStatus = 'In Review'
+    }
+    'M5-B4' = @{
+        Milestone     = $null
+        Labels        = @(
+            'type:feat', 'type:docs', 'type:test', 'area:ledger', 'area: domain', 'area: application',
+            'area: database', 'area: api', 'host: api', 'priority:p2-medium', 'status:in-review'
+        )
+        ProjectArea   = 'Ledger'
         ProjectStatus = 'In Review'
     }
 }
