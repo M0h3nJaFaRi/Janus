@@ -6,8 +6,8 @@ using Common.Domain.Exceptions.Adapters;
 using Janus.Application.Contracts.Platform.Sync;
 using Janus.Application.Contracts.Persistence;
 using Janus.Application.Ledgers;
-using Janus.Domain.Models.Core.Aggregate.Ledgers.Enums;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Repository;
+using Janus.Domain.Models.Core.Collaboration;
 using Janus.Domain.Models.Core.Aggregate.LedgerTransactions.Repository;
 using Janus.Domain.Models.Core.Aggregate.PlatformLogging.Repository;
 
@@ -18,9 +18,7 @@ internal sealed class GetSyncChangeFeedAuthorizationPolicy(
     ILedgerMemberRepository members) : IAuthorizationPolicy<GetSyncChangeFeedQuery>
 {
     public Task<AuthorizationResult> AuthorizeAsync(GetSyncChangeFeedQuery request, CancellationToken cancellationToken) =>
-        LedgerMembership.RequireRoleAsync(
-            currentUser, members, request.LedgerId, cancellationToken,
-            LedgerMemberRole.Owner, LedgerMemberRole.Editor, LedgerMemberRole.Viewer);
+        LedgerMembership.RequireReadAsync(currentUser, members, request.LedgerId, cancellationToken);
 }
 
 internal sealed class GetSyncChangeFeedQueryHandler(IChangeLogRepository changeLog)
@@ -53,9 +51,7 @@ internal sealed class GetSyncCursorAuthorizationPolicy(
     ILedgerMemberRepository members) : IAuthorizationPolicy<GetSyncCursorQuery>
 {
     public Task<AuthorizationResult> AuthorizeAsync(GetSyncCursorQuery request, CancellationToken cancellationToken) =>
-        LedgerMembership.RequireRoleAsync(
-            currentUser, members, request.LedgerId, cancellationToken,
-            LedgerMemberRole.Owner, LedgerMemberRole.Editor, LedgerMemberRole.Viewer);
+        LedgerMembership.RequireReadAsync(currentUser, members, request.LedgerId, cancellationToken);
 }
 
 internal sealed class GetSyncCursorQueryHandler(IChangeLogRepository changeLog)
@@ -74,11 +70,8 @@ internal sealed class SyncPushLedgerTransactionMemoAuthorizationPolicy(
 {
     public async Task<AuthorizationResult> AuthorizeAsync(SyncPushLedgerTransactionMemoCommand request, CancellationToken cancellationToken)
     {
-        var required = request.ForceMergeMetadata
-            ? new[] { LedgerMemberRole.Owner, LedgerMemberRole.Editor }
-            : new[] { LedgerMemberRole.Owner, LedgerMemberRole.Editor };
-
-        return await LedgerMembership.RequireRoleAsync(currentUser, members, request.LedgerId, cancellationToken, required)
+        return await LedgerMembership.RequirePermissionAsync(
+                currentUser, members, request.LedgerId, LedgerPermission.PushSyncChanges, cancellationToken)
             .ConfigureAwait(false);
     }
 }

@@ -15,4 +15,7 @@ public interface IUserRepository
 
     /// <summary>Stages a new user.</summary>
     Task AddAsync(User user, CancellationToken cancellationToken = default);
+
+    /// <summary>Finds a user by normalized email (case-insensitive match on stored email).</summary>
+    Task<User?> GetByEmailAsync(string normalizedEmail, CancellationToken cancellationToken = default);
 }

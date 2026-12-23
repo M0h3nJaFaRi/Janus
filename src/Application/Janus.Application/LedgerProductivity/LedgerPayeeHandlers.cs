@@ -6,7 +6,6 @@ using Common.Domain.Exceptions.Adapters;
 using Janus.Application.Contracts.Ledger.Payees;
 using Janus.Application.Contracts.Persistence;
 using Janus.Application.Ledgers;
-using Janus.Domain.Models.Core.Aggregate.Ledgers.Enums;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Repository;
 using Janus.Domain.Models.Core.Aggregate.Payees;
 using Janus.Domain.Models.Core.Aggregate.Payees.Entities;
@@ -22,22 +21,14 @@ internal static class LedgerPayeeAuthorization
         ILedgerMemberRepository members,
         Guid ledgerId,
         CancellationToken cancellationToken) =>
-        LedgerMembership.RequireRoleAsync(
-            currentUser, members, ledgerId, cancellationToken, LedgerMemberRole.Owner, LedgerMemberRole.Editor);
+        LedgerMembership.RequireWriteAsync(currentUser, members, ledgerId, cancellationToken);
 
     public static Task<AuthorizationResult> ViewerAsync<T>(
         ICurrentUserAccessor currentUser,
         ILedgerMemberRepository members,
         Guid ledgerId,
         CancellationToken cancellationToken) =>
-        LedgerMembership.RequireRoleAsync(
-            currentUser,
-            members,
-            ledgerId,
-            cancellationToken,
-            LedgerMemberRole.Owner,
-            LedgerMemberRole.Editor,
-            LedgerMemberRole.Viewer);
+        LedgerMembership.RequireReadAsync(currentUser, members, ledgerId, cancellationToken);
 }
 
 internal sealed class CreateLedgerPayeeAuthorizationPolicy(

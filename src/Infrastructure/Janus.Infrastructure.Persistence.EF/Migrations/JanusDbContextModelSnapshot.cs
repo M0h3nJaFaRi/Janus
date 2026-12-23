@@ -5038,6 +5038,122 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.ToTable("ledger_transaction_tag_link", (string)null);
                 });
 
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Ledgers.Entities.LedgerInvitation", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key (invite token).");
+
+                    b.Property<DateTimeOffset?>("AcceptedAtUtc")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("accepted_at_utc")
+                        .HasColumnOrder(6)
+                        .HasComment("When the invitation was accepted.");
+
+                    b.Property<byte[]>("AcceptedByUserId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("accepted_by_user_id")
+                        .HasColumnOrder(7)
+                        .HasComment("User that accepted the invite.");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(10)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(11)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(14)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(15)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<DateTimeOffset>("ExpiresAtUtc")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("expires_at_utc")
+                        .HasColumnOrder(5)
+                        .HasComment("Invitation expiry (UTC).");
+
+                    b.Property<byte[]>("InvitedByUserId")
+                        .IsRequired()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("invited_by_user_id")
+                        .HasColumnOrder(9);
+
+                    b.Property<string>("InviteeEmail")
+                        .IsRequired()
+                        .HasMaxLength(320)
+                        .HasColumnType("varchar(320)")
+                        .HasColumnName("invitee_email")
+                        .HasColumnOrder(2)
+                        .HasComment("Normalized invitee email.");
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(8);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(12)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(13)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<byte>("Role")
+                        .HasColumnType("tinyint unsigned")
+                        .HasColumnName("role")
+                        .HasColumnOrder(3);
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint unsigned")
+                        .HasColumnName("status")
+                        .HasColumnOrder(4);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(16)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ledger_invitation");
+
+                    b.HasIndex("AcceptedByUserId");
+
+                    b.HasIndex("InvitedByUserId");
+
+                    b.HasIndex("InviteeEmail", "Status")
+                        .HasDatabaseName("ix_ledger_invitation_invitee_email_status");
+
+                    b.HasIndex("LedgerId", "InviteeEmail", "Status")
+                        .HasDatabaseName("ix_ledger_invitation_ledger_email_status");
+
+                    b.ToTable("ledger_invitation", (string)null);
+                });
+
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Ledgers.Entities.LedgerMember", b =>
                 {
                     b.Property<byte[]>("Id")
@@ -8020,6 +8136,29 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_ledger_transaction_tag_link_tag_id");
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Ledgers.Entities.LedgerInvitation", b =>
+                {
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("AcceptedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_ledger_invitation_accepted_by_user_id");
+
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("InvitedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ledger_invitation_invited_by_user_id");
+
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Ledgers.Ledger", null)
+                        .WithMany()
+                        .HasForeignKey("LedgerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ledger_invitation_ledger_id");
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Ledgers.Entities.LedgerMember", b =>
