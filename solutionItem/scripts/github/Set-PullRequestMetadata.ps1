@@ -274,7 +274,7 @@ $Presets = @{
     'M5-B5' = @{
         Milestone     = $null
         Labels        = @(
-            'type:feat', 'type:docs', 'type:test', 'area:platform', 'area: application',
+            'type:feat', 'type:docs', 'type:test', 'area:platform', 'area: domain', 'area: application',
             'area: database', 'area: api', 'host: api', 'host: scheduler', 'priority:p2-medium', 'status:in-review'
         )
         ProjectArea   = 'Platform'
@@ -317,7 +317,7 @@ if ($Labels.Count -gt 0) {
 Write-Host "[project] Janus Roadmap #$($script:JanusProjectNumber)"
 $null = & $gh project item-add $script:JanusProjectNumber --owner $script:JanusGitHubOwner --url $prUrl 2>&1
 if ($LASTEXITCODE -ne 0) {
-    $err = $Error[0].Exception.Message
+    $err = if ($Error.Count -gt 0) { $Error[0].Exception.Message } else { 'gh project item-add failed (see gh output)' }
     if ($err -notmatch 'already') {
         Write-Host "[project] item-add note: $err (continuing if item exists)"
     }
