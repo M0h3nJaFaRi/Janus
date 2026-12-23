@@ -35,6 +35,7 @@ using Janus.Domain.Models.Core.Aggregate.ExchangeRates;
 using Janus.Domain.Models.Core.Aggregate.MarketQuotes;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Entities;
 using Janus.Domain.Models.Core.Aggregate.PlatformLogging.Entities;
+using Janus.Domain.Models.Core.Aggregate.PlatformSync;
 using Janus.Domain.Models.Core.Aggregate.Users;
 using Microsoft.EntityFrameworkCore;
 using Common.Infrastructure.Persistence.EF.DbContexts;
@@ -68,6 +69,8 @@ public sealed class JanusDbContext : BaseDbContext
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     public DbSet<ChangeLog> ChangeLogs => Set<ChangeLog>();
+
+    public DbSet<LedgerSyncCursor> LedgerSyncCursors => Set<LedgerSyncCursor>();
 
     public DbSet<Account> Accounts => Set<Account>();
 
