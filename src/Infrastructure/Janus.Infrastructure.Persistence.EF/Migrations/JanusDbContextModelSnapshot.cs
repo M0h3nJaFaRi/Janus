@@ -3056,6 +3056,326 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.ToTable("exchange_rate", (string)null);
                 });
 
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.ExpenseShares.Entities.ExpenseShareParticipant", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1);
+
+                    b.Property<byte[]>("CounterpartyId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("counterparty_id")
+                        .HasColumnOrder(5);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(6)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(7)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(10)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(11)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<byte[]>("ExpenseShareId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("expense_share_id")
+                        .HasColumnOrder(4);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(8)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(9)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<int>("ShareDenominator")
+                        .HasColumnType("int")
+                        .HasColumnName("share_denominator")
+                        .HasColumnOrder(3);
+
+                    b.Property<int>("ShareNumerator")
+                        .HasColumnType("int")
+                        .HasColumnName("share_numerator")
+                        .HasColumnOrder(2);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(12)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "OwedAmount", "Janus.Domain.Models.Core.Aggregate.ExpenseShares.Entities.ExpenseShareParticipant.OwedAmount#Money", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<decimal>("Amount")
+                                .HasColumnType("decimal(18,4)")
+                                .HasColumnName("owed_amount");
+
+                            b1.Property<string>("Currency")
+                                .IsRequired()
+                                .HasMaxLength(3)
+                                .HasColumnType("varchar(3)")
+                                .HasColumnName("currency_code");
+                        });
+
+                    b.HasKey("Id")
+                        .HasName("pk_expense_share_participant");
+
+                    b.HasIndex("CounterpartyId");
+
+                    b.HasIndex("ExpenseShareId")
+                        .HasDatabaseName("ix_expense_share_participant_expense_share_id");
+
+                    b.HasIndex("ExpenseShareId", "CounterpartyId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_expense_share_participant_share_counterparty");
+
+                    b.ToTable("expense_share_participant", (string)null);
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.ExpenseShares.LedgerExpenseSettlement", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(7)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(8)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(11)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(12)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<byte[]>("FromCounterpartyId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("from_counterparty_id")
+                        .HasColumnOrder(5);
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(4);
+
+                    b.Property<string>("Memo")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("memo")
+                        .HasColumnOrder(3);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(9)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(10)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<DateOnly>("SettledOn")
+                        .HasColumnType("date")
+                        .HasColumnName("settled_on")
+                        .HasColumnOrder(2);
+
+                    b.Property<byte[]>("ToCounterpartyId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("to_counterparty_id")
+                        .HasColumnOrder(6);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(13)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Amount", "Janus.Domain.Models.Core.Aggregate.ExpenseShares.LedgerExpenseSettlement.Amount#Money", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<decimal>("Amount")
+                                .HasColumnType("decimal(18,4)")
+                                .HasColumnName("amount");
+
+                            b1.Property<string>("Currency")
+                                .IsRequired()
+                                .HasMaxLength(3)
+                                .HasColumnType("varchar(3)")
+                                .HasColumnName("currency_code");
+                        });
+
+                    b.HasKey("Id")
+                        .HasName("pk_ledger_expense_settlement");
+
+                    b.HasIndex("FromCounterpartyId");
+
+                    b.HasIndex("LedgerId")
+                        .HasDatabaseName("ix_ledger_expense_settlement_ledger_id");
+
+                    b.HasIndex("ToCounterpartyId");
+
+                    b.ToTable("ledger_expense_settlement", (string)null);
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.ExpenseShares.LedgerExpenseShare", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(7)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(8)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(11)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(12)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<DateOnly>("ExpenseOn")
+                        .HasColumnType("date")
+                        .HasColumnName("expense_on")
+                        .HasColumnOrder(3);
+
+                    b.Property<bool>("IsSettled")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_settled")
+                        .HasColumnOrder(4);
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(5);
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(9)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(10)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<byte[]>("PaidByCounterpartyId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("paid_by_counterparty_id")
+                        .HasColumnOrder(6);
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("title")
+                        .HasColumnOrder(2);
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(13)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "TotalAmount", "Janus.Domain.Models.Core.Aggregate.ExpenseShares.LedgerExpenseShare.TotalAmount#Money", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<decimal>("Amount")
+                                .HasColumnType("decimal(18,4)")
+                                .HasColumnName("total_amount");
+
+                            b1.Property<string>("Currency")
+                                .IsRequired()
+                                .HasMaxLength(3)
+                                .HasColumnType("varchar(3)")
+                                .HasColumnName("currency_code");
+                        });
+
+                    b.HasKey("Id")
+                        .HasName("pk_ledger_expense_share");
+
+                    b.HasIndex("LedgerId")
+                        .HasDatabaseName("ix_ledger_expense_share_ledger_id");
+
+                    b.HasIndex("PaidByCounterpartyId");
+
+                    b.HasIndex("LedgerId", "IsSettled")
+                        .HasDatabaseName("ix_ledger_expense_share_ledger_settled");
+
+                    b.ToTable("ledger_expense_share", (string)null);
+                });
+
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Ingestion.Entities.ReconciliationSessionLine", b =>
                 {
                     b.Property<byte[]>("Id")
@@ -8017,6 +8337,64 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .HasConstraintName("fk_counterparty_loan_entry_counterparty_id");
                 });
 
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.ExpenseShares.Entities.ExpenseShareParticipant", b =>
+                {
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Counterparties.LedgerCounterparty", null)
+                        .WithMany()
+                        .HasForeignKey("CounterpartyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_expense_share_participant_counterparty_id");
+
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.ExpenseShares.LedgerExpenseShare", null)
+                        .WithMany("_participants")
+                        .HasForeignKey("ExpenseShareId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_expense_share_participant_expense_share_id");
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.ExpenseShares.LedgerExpenseSettlement", b =>
+                {
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Counterparties.LedgerCounterparty", null)
+                        .WithMany()
+                        .HasForeignKey("FromCounterpartyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ledger_expense_settlement_from_counterparty_id");
+
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Ledgers.Ledger", null)
+                        .WithMany()
+                        .HasForeignKey("LedgerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ledger_expense_settlement_ledger_id");
+
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Counterparties.LedgerCounterparty", null)
+                        .WithMany()
+                        .HasForeignKey("ToCounterpartyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ledger_expense_settlement_to_counterparty_id");
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.ExpenseShares.LedgerExpenseShare", b =>
+                {
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Ledgers.Ledger", null)
+                        .WithMany()
+                        .HasForeignKey("LedgerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ledger_expense_share_ledger_id");
+
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Counterparties.LedgerCounterparty", null)
+                        .WithMany()
+                        .HasForeignKey("PaidByCounterpartyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ledger_expense_share_paid_by_counterparty_id");
+                });
+
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Ingestion.Entities.ReconciliationSessionLine", b =>
                 {
                     b.HasOne("Janus.Domain.Models.Core.Aggregate.Ingestion.ReconciliationSession", null)
@@ -8343,6 +8721,11 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.ChequeBooks.ChequeBook", b =>
                 {
                     b.Navigation("_leaves");
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.ExpenseShares.LedgerExpenseShare", b =>
+                {
+                    b.Navigation("_participants");
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Ingestion.Entities.SmsTemplatePattern", b =>

@@ -28,6 +28,7 @@ using Janus.Domain.Models.Core.Aggregate.BulkEdits.Entities;
 using Janus.Domain.Models.Core.Aggregate.LedgerTransactions;
 using Janus.Domain.Models.Core.Aggregate.Ledgers;
 using Janus.Domain.Models.Core.Aggregate.Counterparties;
+using Janus.Domain.Models.Core.Aggregate.ExpenseShares;
 using Janus.Domain.Models.Core.Aggregate.Payees;
 using Janus.Domain.Models.Core.Aggregate.Payees.Entities;
 using Janus.Domain.Models.Core.Aggregate.SavedSearches;
@@ -162,6 +163,10 @@ public sealed class JanusDbContext : BaseDbContext
     public DbSet<InflationIndexPoint> InflationIndexPoints => Set<InflationIndexPoint>();
 
     public DbSet<LedgerInvitation> LedgerInvitations => Set<LedgerInvitation>();
+
+    public DbSet<LedgerExpenseShare> LedgerExpenseShares => Set<LedgerExpenseShare>();
+
+    public DbSet<LedgerExpenseSettlement> LedgerExpenseSettlements => Set<LedgerExpenseSettlement>();
 
     public DbSet<LedgerCounterparty> LedgerCounterparties => Set<LedgerCounterparty>();
 

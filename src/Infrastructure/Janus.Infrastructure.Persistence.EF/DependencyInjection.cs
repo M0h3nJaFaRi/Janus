@@ -38,6 +38,7 @@ using Janus.Domain.Models.Core.Aggregate.BulkEdits.Repository;
 using Janus.Domain.Models.Core.Aggregate.LedgerTransactions.Repository;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Repository;
 using Janus.Domain.Models.Core.Aggregate.Counterparties.Repository;
+using Janus.Domain.Models.Core.Aggregate.ExpenseShares.Repository;
 using Janus.Domain.Models.Core.Aggregate.Payees.Repository;
 using Janus.Domain.Models.Core.Aggregate.SavedSearches.Repository;
 using Janus.Application.LedgerTransactions.Ports;
@@ -170,6 +171,8 @@ public static class DependencyInjection
         services.AddScoped<IJournalEntryRepository, JournalEntryRepository>();
         services.AddScoped<ILedgerTransactionRepository, LedgerTransactionRepository>();
         services.AddScoped<ILedgerInvitationRepository, LedgerInvitationRepository>();
+        services.AddScoped<ILedgerExpenseShareRepository, LedgerExpenseShareRepository>();
+        services.AddScoped<ILedgerExpenseSettlementRepository, LedgerExpenseSettlementRepository>();
         services.AddScoped<ILedgerCounterpartyRepository, LedgerCounterpartyRepository>();
         services.AddScoped<ICounterpartyLoanEntryRepository, CounterpartyLoanEntryRepository>();
         services.AddScoped<ILedgerPayeeRepository, LedgerPayeeRepository>();
