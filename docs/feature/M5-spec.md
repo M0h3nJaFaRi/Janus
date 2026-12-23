@@ -1,6 +1,6 @@
 # M5 — Ingestion & automation (specification)
 
-> **Status:** In progress — **B1–B3** merged; **B4** (M5-T5) in flight.  
+> **Status:** In progress — **B1–B4** merged; **B5** (M5-T6) in flight.  
 > **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M5-ingestion-automation.md`](../../prompts/M5-ingestion-automation.md), [ADR 0014](../adr/0014-ingestion-rules-engine-model.md), [ADR 0015](../adr/0015-offline-sync-conflict-policy.md), [ADR 0016](../adr/0016-ledger-transaction-search.md).
 
 ## 1. Purpose
@@ -102,11 +102,25 @@ Reduce manual entry with SMS capture, rules, recurring detection, reconciliation
 - `POST .../transaction-search/query` with `LedgerTransactionSearchSpecDto`.
 - **`ledger_saved_search_filter`** CRUD under `.../transaction-search/saved-filters`.
 
-## 6. Sync (ADR 0015, B6+)
+## 6. Webhooks (B5, PLT-05)
+
+### 6.1 Subscriptions
+
+- **`webhook_subscription`**: ledger-scoped target URL, signing secret, optional event filter, enabled flag.
+- CRUD under `/api/v1/ledgers/{ledgerId}/platform/webhooks/subscriptions`.
+
+### 6.2 Outbox and delivery
+
+- **`webhook_outbox`**: queued payloads with global unique **`delivery_id`** (idempotent enqueue).
+- **`webhook_delivery_log`**: append-only attempt history per outbox row.
+- HMAC-SHA256 headers: `X-Janus-Delivery-Id`, `X-Janus-Timestamp`, `X-Janus-Signature`, `X-Janus-Event-Type`.
+- `DispatchWebhookOutboxCommand` + Quartz `WebhookOutboxDispatcherJob` with exponential backoff.
+
+## 7. Sync (ADR 0015, B6+)
 
 Change-feed consumers; reject on `row_version` mismatch for financial rows; metadata LWW where documented. See ADR 0015 — not implemented in B1.
 
-## 7. Acceptance
+## 8. Acceptance
 
 ### B1
 
@@ -130,3 +144,9 @@ Change-feed consumers; reject on `row_version` mismatch for financial rows; meta
 - Payee aliases map memos to canonical names without mutating transaction memos.
 - Bulk edit undo restores memo and classification snapshots; locked months reject edits.
 - Search spec compiles to SQL; saved filters round-trip JSON.
+
+### B5
+
+- Webhook subscriptions CRUD; secrets not echoed in list DTOs beyond create/update request.
+- Duplicate `delivery_id` enqueue returns existing outbox row (no second message).
+- Delivery log records each attempt; receiver can key idempotency on `X-Janus-Delivery-Id`.

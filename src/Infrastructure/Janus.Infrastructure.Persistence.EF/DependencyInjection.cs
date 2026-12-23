@@ -30,6 +30,7 @@ using Janus.Domain.Models.Core.Aggregate.ChequeBooks.Repository;
 using Janus.Domain.Models.Core.Aggregate.ObligationReminders.Repository;
 using Janus.Domain.Models.Core.Aggregate.Obligations.Repository;
 using Janus.Domain.Models.Core.Aggregate.PlatformNotifications.Repository;
+using Janus.Domain.Models.Core.Aggregate.PlatformWebhooks.Repository;
 using Janus.Domain.Models.Core.Aggregate.LedgerRecurringRules.Repository;
 using Janus.Domain.Models.Core.Aggregate.BulkEdits.Repository;
 using Janus.Domain.Models.Core.Aggregate.LedgerTransactions.Repository;
@@ -206,6 +207,9 @@ public static class DependencyInjection
         services.AddScoped<IObligationReminderScheduleRepository, ObligationReminderScheduleRepository>();
         services.AddScoped<IObligationReminderTriggerRepository, ObligationReminderTriggerRepository>();
         services.AddScoped<INotificationOutboxRepository, NotificationOutboxRepository>();
+        services.AddScoped<IWebhookSubscriptionRepository, WebhookSubscriptionRepository>();
+        services.AddScoped<IWebhookOutboxRepository, WebhookOutboxRepository>();
+        services.AddScoped<IWebhookDeliveryLogRepository, WebhookDeliveryLogRepository>();
         services.AddScoped<IBudgetActivityReadModel, BudgetActivityReadModel>();
         services.AddScoped<ICashFlowForecastReadModel, CashFlowForecastReadModel>();
         services.AddScoped<INetWorthReadModel, NetWorthReadModel>();

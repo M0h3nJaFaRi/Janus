@@ -89,6 +89,7 @@ public static class DependencyInjection
                 .AddApplication(configuration)
                 .AddInfrastructure(configuration)
                 .AddInfrastructureEf(configuration)
+                .AddAcl(configuration)
                 .AddDomain(configuration);
 
         services.AddServiceHealth(configuration)
