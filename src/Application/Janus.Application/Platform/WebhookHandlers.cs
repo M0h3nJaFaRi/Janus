@@ -9,8 +9,8 @@ using Janus.Application.Contracts.Platform.Webhooks;
 using Janus.Application.Contracts.Persistence;
 using Janus.Application.Ledgers;
 using Janus.Application.Platform.Ports;
-using Janus.Domain.Models.Core.Aggregate.Ledgers.Enums;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Repository;
+using Janus.Domain.Models.Core.Collaboration;
 using Janus.Domain.Models.Core.Aggregate.PlatformWebhooks;
 using Janus.Domain.Models.Core.Aggregate.PlatformWebhooks.Entities;
 using Janus.Domain.Models.Core.Aggregate.PlatformWebhooks.Enums;
@@ -23,7 +23,8 @@ internal sealed class CreateWebhookSubscriptionAuthorizationPolicy(
     ILedgerMemberRepository members) : IAuthorizationPolicy<CreateWebhookSubscriptionCommand>
 {
     public Task<AuthorizationResult> AuthorizeAsync(CreateWebhookSubscriptionCommand request, CancellationToken cancellationToken) =>
-        LedgerMembership.RequireRoleAsync(currentUser, members, request.LedgerId, cancellationToken, LedgerMemberRole.Owner);
+        LedgerMembership.RequirePermissionAsync(
+            currentUser, members, request.LedgerId, LedgerPermission.ManageWebhookSubscriptions, cancellationToken);
 }
 
 internal sealed class CreateWebhookSubscriptionCommandHandler(
@@ -52,7 +53,8 @@ internal sealed class UpdateWebhookSubscriptionAuthorizationPolicy(
     ILedgerMemberRepository members) : IAuthorizationPolicy<UpdateWebhookSubscriptionCommand>
 {
     public Task<AuthorizationResult> AuthorizeAsync(UpdateWebhookSubscriptionCommand request, CancellationToken cancellationToken) =>
-        LedgerMembership.RequireRoleAsync(currentUser, members, request.LedgerId, cancellationToken, LedgerMemberRole.Owner);
+        LedgerMembership.RequirePermissionAsync(
+            currentUser, members, request.LedgerId, LedgerPermission.ManageWebhookSubscriptions, cancellationToken);
 }
 
 internal sealed class UpdateWebhookSubscriptionCommandHandler(
@@ -75,7 +77,8 @@ internal sealed class DeleteWebhookSubscriptionAuthorizationPolicy(
     ILedgerMemberRepository members) : IAuthorizationPolicy<DeleteWebhookSubscriptionCommand>
 {
     public Task<AuthorizationResult> AuthorizeAsync(DeleteWebhookSubscriptionCommand request, CancellationToken cancellationToken) =>
-        LedgerMembership.RequireRoleAsync(currentUser, members, request.LedgerId, cancellationToken, LedgerMemberRole.Owner);
+        LedgerMembership.RequirePermissionAsync(
+            currentUser, members, request.LedgerId, LedgerPermission.ManageWebhookSubscriptions, cancellationToken);
 }
 
 internal sealed class DeleteWebhookSubscriptionCommandHandler(
@@ -98,9 +101,8 @@ internal sealed class ListWebhookSubscriptionsAuthorizationPolicy(
     ILedgerMemberRepository members) : IAuthorizationPolicy<ListWebhookSubscriptionsQuery>
 {
     public Task<AuthorizationResult> AuthorizeAsync(ListWebhookSubscriptionsQuery request, CancellationToken cancellationToken) =>
-        LedgerMembership.RequireRoleAsync(
-            currentUser, members, request.LedgerId, cancellationToken,
-            LedgerMemberRole.Owner, LedgerMemberRole.Editor);
+        LedgerMembership.RequirePermissionAsync(
+            currentUser, members, request.LedgerId, LedgerPermission.ViewWebhookDiagnostics, cancellationToken);
 }
 
 internal sealed class ListWebhookSubscriptionsQueryHandler(IWebhookSubscriptionRepository subscriptions)
@@ -118,7 +120,8 @@ internal sealed class EnqueueWebhookOutboxMessageAuthorizationPolicy(
     ILedgerMemberRepository members) : IAuthorizationPolicy<EnqueueWebhookOutboxMessageCommand>
 {
     public Task<AuthorizationResult> AuthorizeAsync(EnqueueWebhookOutboxMessageCommand request, CancellationToken cancellationToken) =>
-        LedgerMembership.RequireRoleAsync(currentUser, members, request.LedgerId, cancellationToken, LedgerMemberRole.Owner, LedgerMemberRole.Editor);
+        LedgerMembership.RequirePermissionAsync(
+            currentUser, members, request.LedgerId, LedgerPermission.ManageWebhookSubscriptions, cancellationToken);
 }
 
 internal sealed class EnqueueWebhookOutboxMessageCommandHandler(
@@ -161,9 +164,8 @@ internal sealed class ListWebhookOutboxMessagesAuthorizationPolicy(
     ILedgerMemberRepository members) : IAuthorizationPolicy<ListWebhookOutboxMessagesQuery>
 {
     public Task<AuthorizationResult> AuthorizeAsync(ListWebhookOutboxMessagesQuery request, CancellationToken cancellationToken) =>
-        LedgerMembership.RequireRoleAsync(
-            currentUser, members, request.LedgerId, cancellationToken,
-            LedgerMemberRole.Owner, LedgerMemberRole.Editor);
+        LedgerMembership.RequirePermissionAsync(
+            currentUser, members, request.LedgerId, LedgerPermission.ViewWebhookDiagnostics, cancellationToken);
 }
 
 internal sealed class ListWebhookOutboxMessagesQueryHandler(IWebhookOutboxRepository outbox)
@@ -181,9 +183,8 @@ internal sealed class ListWebhookDeliveryLogAuthorizationPolicy(
     ILedgerMemberRepository members) : IAuthorizationPolicy<ListWebhookDeliveryLogQuery>
 {
     public Task<AuthorizationResult> AuthorizeAsync(ListWebhookDeliveryLogQuery request, CancellationToken cancellationToken) =>
-        LedgerMembership.RequireRoleAsync(
-            currentUser, members, request.LedgerId, cancellationToken,
-            LedgerMemberRole.Owner, LedgerMemberRole.Editor);
+        LedgerMembership.RequirePermissionAsync(
+            currentUser, members, request.LedgerId, LedgerPermission.ViewWebhookDiagnostics, cancellationToken);
 }
 
 internal sealed class ListWebhookDeliveryLogQueryHandler(IWebhookDeliveryLogRepository logs)

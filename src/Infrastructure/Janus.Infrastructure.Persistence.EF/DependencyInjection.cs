@@ -169,6 +169,7 @@ public static class DependencyInjection
         services.AddScoped<IAccountRepository, AccountRepository>();
         services.AddScoped<IJournalEntryRepository, JournalEntryRepository>();
         services.AddScoped<ILedgerTransactionRepository, LedgerTransactionRepository>();
+        services.AddScoped<ILedgerInvitationRepository, LedgerInvitationRepository>();
         services.AddScoped<ILedgerCounterpartyRepository, LedgerCounterpartyRepository>();
         services.AddScoped<ICounterpartyLoanEntryRepository, CounterpartyLoanEntryRepository>();
         services.AddScoped<ILedgerPayeeRepository, LedgerPayeeRepository>();

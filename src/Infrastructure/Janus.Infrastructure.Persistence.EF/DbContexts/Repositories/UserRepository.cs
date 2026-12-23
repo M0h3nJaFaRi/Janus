@@ -18,4 +18,8 @@ internal sealed class UserRepository(JanusDbContext dbContext) : IUserRepository
         ArgumentNullException.ThrowIfNull(user);
         await dbContext.Users.AddAsync(user, cancellationToken).ConfigureAwait(false);
     }
+
+    public Task<User?> GetByEmailAsync(string normalizedEmail, CancellationToken cancellationToken = default) =>
+        dbContext.Users.AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Email != null && u.Email == normalizedEmail, cancellationToken);
 }

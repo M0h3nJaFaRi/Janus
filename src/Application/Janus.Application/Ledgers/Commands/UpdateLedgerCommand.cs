@@ -5,8 +5,8 @@ using Common.Domain.Exceptions.Adapters;
 using Janus.Application.Contracts.Ledgers;
 using Janus.Application.Contracts.Ledgers.UpdateLedger;
 using Janus.Application.Contracts.Persistence;
-using Janus.Domain.Models.Core.Aggregate.Ledgers.Enums;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Repository;
+using Janus.Domain.Models.Core.Collaboration;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.ValueObjects;
 
 namespace Janus.Application.Ledgers.Commands;
@@ -16,7 +16,8 @@ internal sealed class UpdateLedgerAuthorizationPolicy(
     ILedgerMemberRepository members) : IAuthorizationPolicy<UpdateLedgerCommand>
 {
     public Task<AuthorizationResult> AuthorizeAsync(UpdateLedgerCommand request, CancellationToken cancellationToken) =>
-        LedgerMembership.RequireRoleAsync(currentUser, members, request.LedgerId, cancellationToken, LedgerMemberRole.Owner);
+        LedgerMembership.RequirePermissionAsync(
+            currentUser, members, request.LedgerId, LedgerPermission.ManageLedgerSettings, cancellationToken);
 }
 
 internal sealed class UpdateLedgerCommandHandler(

@@ -10,6 +10,7 @@ using Janus.Application.Contracts.Persistence;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Entities;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Enums;
 using Janus.Domain.Models.Core.Aggregate.Ledgers.Repository;
+using Janus.Domain.Models.Core.Collaboration;
 
 namespace Janus.Application.Ledgers.Commands;
 
@@ -18,7 +19,8 @@ internal sealed class AddLedgerMemberAuthorizationPolicy(
     ILedgerMemberRepository members) : IAuthorizationPolicy<AddLedgerMemberCommand>
 {
     public Task<AuthorizationResult> AuthorizeAsync(AddLedgerMemberCommand request, CancellationToken cancellationToken) =>
-        LedgerMembership.RequireRoleAsync(currentUser, members, request.LedgerId, cancellationToken, LedgerMemberRole.Owner);
+        LedgerMembership.RequirePermissionAsync(
+            currentUser, members, request.LedgerId, LedgerPermission.ManageMembers, cancellationToken);
 }
 
 internal sealed class AddLedgerMemberCommandHandler(
@@ -53,7 +55,8 @@ internal sealed class ChangeLedgerMemberRoleAuthorizationPolicy(
     ILedgerMemberRepository members) : IAuthorizationPolicy<ChangeLedgerMemberRoleCommand>
 {
     public Task<AuthorizationResult> AuthorizeAsync(ChangeLedgerMemberRoleCommand request, CancellationToken cancellationToken) =>
-        LedgerMembership.RequireRoleAsync(currentUser, members, request.LedgerId, cancellationToken, LedgerMemberRole.Owner);
+        LedgerMembership.RequirePermissionAsync(
+            currentUser, members, request.LedgerId, LedgerPermission.ManageMembers, cancellationToken);
 }
 
 internal sealed class ChangeLedgerMemberRoleCommandHandler(
@@ -79,7 +82,8 @@ internal sealed class RemoveLedgerMemberAuthorizationPolicy(
     ILedgerMemberRepository members) : IAuthorizationPolicy<RemoveLedgerMemberCommand>
 {
     public Task<AuthorizationResult> AuthorizeAsync(RemoveLedgerMemberCommand request, CancellationToken cancellationToken) =>
-        LedgerMembership.RequireRoleAsync(currentUser, members, request.LedgerId, cancellationToken, LedgerMemberRole.Owner);
+        LedgerMembership.RequirePermissionAsync(
+            currentUser, members, request.LedgerId, LedgerPermission.ManageMembers, cancellationToken);
 }
 
 internal sealed class RemoveLedgerMemberCommandHandler(

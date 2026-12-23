@@ -161,6 +161,8 @@ public sealed class JanusDbContext : BaseDbContext
 
     public DbSet<InflationIndexPoint> InflationIndexPoints => Set<InflationIndexPoint>();
 
+    public DbSet<LedgerInvitation> LedgerInvitations => Set<LedgerInvitation>();
+
     public DbSet<LedgerCounterparty> LedgerCounterparties => Set<LedgerCounterparty>();
 
     public DbSet<CounterpartyLoanEntry> CounterpartyLoanEntries => Set<CounterpartyLoanEntry>();

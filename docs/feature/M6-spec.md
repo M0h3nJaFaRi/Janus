@@ -1,6 +1,6 @@
 # M6 — Collaboration & planning (specification)
 
-> **Status:** In progress — **B1** foundation.  
+> **Status:** In progress — **B2** delivered (M6-T3).  
 > **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M6-collaboration-planning.md`](../../prompts/M6-collaboration-planning.md), [ADR 0017](../adr/0017-ledger-member-permission-matrix.md).
 
 ## 1. Purpose
@@ -9,8 +9,8 @@ Shared ledgers, interpersonal loan tracking, expense splitting, projects, read-o
 
 | Batch | Tasks | Feature IDs (primary) | Deliverable |
 |-------|-------|----------------------|-------------|
-| **B1** | M6-T1, M6-T2 | CPT-01, CPT-03 (foundation) | ADR 0017; this spec; permission enum + matrix; counterparty + loan entry domain |
-| **B2** | M6-T3 | CPT-02, CPT-03, IDN-03 | Invitations, shared ledger lifecycle; central permission enforcement |
+| **B1** | M6-T1, M6-T2 | CPT-01, CPT-03 (foundation) | ADR 0017; permission enum + matrix; counterparty + loan entry domain, API, migration |
+| **B2** | M6-T3 | CPT-02, CPT-03, IDN-03 | Email invitations, accept flow; `LedgerMembership` + matrix on handlers; UI permission catalog endpoint |
 | **B3** | M6-T4 | CPT-04 | Expense shares, settle-up |
 | **B4** | M6-T5 | PRJ-01 | Projects / trips |
 | **B5** | M6-T6 | PLN-01..06 | Planning read models |
@@ -20,43 +20,40 @@ Shared ledgers, interpersonal loan tracking, expense splitting, projects, read-o
 
 **GitHub epic:** #10 (verify in repo issues).
 
-## 2. Permission matrix (B1, CPT-03 foundation)
+## 2. Permission matrix (CPT-03 / IDN-03)
 
-- **`LedgerPermission`** — stable capability codes for authorization checks.
-- **`LedgerPermissionMatrix.IsAllowed`** — role × permission table in [ADR 0017](../adr/0017-ledger-member-permission-matrix.md).
-- **Tests:** `LedgerPermissionMatrixTests` exhaustively assert the ADR table.
-- **Deferred (B2+):** wire Application handlers, API exposure of effective permissions for UI, invitation flows.
+- **`LedgerPermission`** — stable capability codes (ADR 0017).
+- **`LedgerPermissionMatrix.IsAllowed`** — authoritative role × permission table.
+- **`LedgerPermissionCatalog.ForRole`** — effective permission list for UI (`GetMyLedgerPermissionsQuery`).
+- **Application:** `LedgerMembership.RequirePermissionAsync` / `RequireReadAsync` / `RequireWriteAsync`; legacy `RequireRoleAsync` maps owner+editor+viewer → read and owner+editor → write.
+- **Enforcement (B2):** Ledger settings, members, webhooks, sync, payees, and counterparty handlers use explicit `LedgerPermission` where applicable; remaining ledger mutations use matrix-backed read/write gates.
+- **Tests:** `LedgerPermissionMatrixTests`, `LedgerPermissionCatalogTests`.
 
-## 3. Counterparties & loan ledger (B1, CPT-01)
+## 3. Shared ledger & invitations (B2, CPT-02)
 
-### 3.1 Counterparty aggregate
+### 3.1 Member lifecycle (existing M0 + B2)
 
-- **`ledger_counterparty`** (future persistence): ledger-scoped person/organization for interpersonal loans (distinct from obligation `counterparty_name` text).
-- Fields: `display_name`; soft delete; domain events Created / Edited / Deleted.
-- Repository port: `ILedgerCounterpartyRepository`.
+- **`ledger_member`** — owner / editor / viewer; add / change role / remove via `/ledgers/{ledgerId}/members` (`ManageMembers`).
+- Direct add by `user_id` remains for owners; invitations cover email-based onboarding.
 
-### 3.2 Loan entries
+### 3.2 Invitations
 
-- **`counterparty_loan_entry`** (future persistence): append-style rows per counterparty.
-- **`CounterpartyLoanEntryKind`:** `OpenReceivable`, `SettleReceivable`, `OpenPayable`, `SettlePayable`.
-- **`Money`** amount (positive), `occurred_on` business date, optional `memo`, optional link to `ledger_transaction_id` (journal bridge in a later batch).
-- Repository port: `ICounterpartyLoanEntryRepository`.
+- **`ledger_invitation`** — pending invite by normalized email, role (editor or viewer), 7-day TTL, statuses: Pending, Accepted, Revoked, Expired.
+- **Owner APIs:** `POST/GET/DELETE /ledgers/{ledgerId}/collaboration/invitations`.
+- **Invitee APIs:** `GET /me/ledger-invitations`, `POST /me/ledger-invitations/{id}/accept` (creates `ledger_member` on success; email must match signed-in user).
+- Domain: `LedgerInvitation` with Created / Revoked / Accepted / Expired events.
 
-### 3.3 Balances
+### 3.3 IDN-03 UI support
 
-- **`CounterpartyLoanBalanceCalculator`** (pure domain): per currency,
-  - **Receivable** = Σ(`OpenReceivable`) − Σ(`SettleReceivable`)
-  - **Payable** = Σ(`OpenPayable`) − Σ(`SettlePayable`)
-- Partial settlements supported via multiple settle rows; negative net documented as over-settlement.
-- Tests: `CounterpartyLoanBalanceCalculatorTests` with worked examples.
+- **`GET /ledgers/{ledgerId}/collaboration/my-permissions`** — current user role + string list of granted `LedgerPermission` values.
 
-### 3.4 Deferred (post-B1)
+## 4. Counterparties & loan ledger (B1, CPT-01)
 
-- EF configurations, migrations, Application commands, API, posting to main ledger, expense split (CPT-04).
+- **`ledger_counterparty`**, **`counterparty_loan_entry`**, balance calculator, API under `/ledgers/{ledgerId}/collaboration/counterparties`.
+- Authorization: `ViewCounterparties` / `ManageCounterparties`.
 
-## 4–11. Later batches (outline)
+## 5–10. Later batches (outline)
 
-- **B2:** Invitations, member lifecycle, audit hooks.
 - **B3:** Expense share ratios, minimal-transfer settle-up.
 - **B4:** `project_id` on transactions, project budgets.
 - **B5:** Safe-to-spend, simulators, what-if (no persistence).
