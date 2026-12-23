@@ -1,6 +1,6 @@
 # M5 — Ingestion & automation (specification)
 
-> **Status:** In progress — **B1–B4** merged; **B5** (M5-T6) in flight.  
+> **Status:** In progress — **B1–B5** merged; **B6** (M5-T7) in flight.  
 > **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M5-ingestion-automation.md`](../../prompts/M5-ingestion-automation.md), [ADR 0014](../adr/0014-ingestion-rules-engine-model.md), [ADR 0015](../adr/0015-offline-sync-conflict-policy.md), [ADR 0016](../adr/0016-ledger-transaction-search.md).
 
 ## 1. Purpose
@@ -116,10 +116,19 @@ Reduce manual entry with SMS capture, rules, recurring detection, reconciliation
 - HMAC-SHA256 headers: `X-Janus-Delivery-Id`, `X-Janus-Timestamp`, `X-Janus-Signature`, `X-Janus-Event-Type`.
 - `DispatchWebhookOutboxCommand` + Quartz `WebhookOutboxDispatcherJob` with exponential backoff.
 
-## 7. Sync (ADR 0015, B6+)
+## 7. Offline sync (B6, PLT-06, ADR 0015)
 
-Change-feed consumers; reject on `row_version` mismatch for financial rows; metadata LWW where documented. See ADR 0015 — not implemented in B1.
+### 7.1 Change feed
 
+- **`ledger_sync_cursor`**: per-ledger `next_seq` allocator; rows appended to **`change_log`** on tracked mutations in the same transaction (ADR 0005).
+- Tracked entity types (initial): `ledger_transaction`, `ledger_payee`.
+- `GET .../platform/sync/cursor` — latest seq.
+- `GET .../platform/sync/changes?afterSeq=&limit=` — monotonic tail; `delete` operations are tombstones.
+
+### 7.2 Client push (metadata)
+
+- `POST .../platform/sync/push/transaction-memo` — requires `expectedRowVersion`; on mismatch returns **409** with server snapshot and `latestChangeSeq` unless `forceMergeMetadata` (editor-only, memo-only per ADR 0015).
+- All pushes require idempotency header.
 ## 8. Acceptance
 
 ### B1
@@ -150,3 +159,9 @@ Change-feed consumers; reject on `row_version` mismatch for financial rows; meta
 - Webhook subscriptions CRUD; secrets not echoed in list DTOs beyond create/update request.
 - Duplicate `delivery_id` enqueue returns existing outbox row (no second message).
 - Delivery log records each attempt; receiver can key idempotency on `X-Janus-Delivery-Id`.
+
+### B6
+
+- Change feed returns strictly increasing `seq` per ledger; deletes emit tombstones.
+- Memo push rejects on `row_version` mismatch with recoverable snapshot (409).
+- `forceMergeMetadata` allows memo-only merge for editors when versions differ.

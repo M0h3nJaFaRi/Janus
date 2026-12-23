@@ -7254,6 +7254,24 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.ToTable("webhook_subscription", (string)null);
                 });
 
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.PlatformSync.LedgerSyncCursor", b =>
+                {
+                    b.Property<byte[]>("LedgerId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(1);
+
+                    b.Property<ulong>("NextSeq")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("next_seq")
+                        .HasColumnOrder(2);
+
+                    b.HasKey("LedgerId")
+                        .HasName("pk_ledger_sync_cursor");
+
+                    b.ToTable("ledger_sync_cursor", (string)null);
+                });
+
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.SavedSearches.LedgerSavedSearchFilter", b =>
                 {
                     b.Property<byte[]>("Id")
@@ -7946,6 +7964,16 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_change_log_ledger_id");
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.PlatformSync.LedgerSyncCursor", b =>
+                {
+                    b.HasOne("Janus.Domain.Models.Core.Aggregate.Ledgers.Ledger", null)
+                        .WithMany()
+                        .HasForeignKey("LedgerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ledger_sync_cursor_ledger_id");
                 });
 
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.Assets.Asset", b =>
