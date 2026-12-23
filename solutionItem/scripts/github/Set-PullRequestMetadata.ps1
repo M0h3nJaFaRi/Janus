@@ -302,8 +302,8 @@ $Presets = @{
     'M6-B2' = @{
         Milestone     = $null
         Labels        = @(
-            'type:feat', 'type:docs', 'type:test', 'area:collaboration', 'area: identity',
-            'area: application', 'area: database', 'area: api', 'priority:p2-medium', 'status:in-review'
+            'type:feat', 'type:docs', 'type:test', 'area:collaboration', 'area: application',
+            'area: database', 'area: api', 'priority:p2-medium', 'status:in-review'
         )
         ProjectArea   = 'Collaboration'
         ProjectStatus = 'In Review'
