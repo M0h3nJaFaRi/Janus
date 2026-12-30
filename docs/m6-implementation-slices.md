@@ -10,7 +10,7 @@
 | **B2** | M6-T3 | دعوت، اعضای مشترک، اعمال matrix در Application (CPT-02, CPT-03, تکمیل IDN-03) |
 | **B3** | M6-T4 | تسهیم هزینه و settle-up (CPT-04) |
 | **B4** | M6-T5 + M6-T6 + M6-T7 + M6-T8 | PRJ-01؛ موتور planning (PLN-01..06)؛ BUD-10/BUD-11؛ RPT-10/RPT-11 |
-| **B5** | M6-T9 | تست exhaustive permissions + parity فرمول‌ها |
+| **B5** | M6-T9 | تست exhaustive permissions + parity فرمول‌ها (**complete** — epic M6 پس از merge) |
 
 شاخهٔ پیشنهادی: `feature/10-m6-b{N}-<short-description>` (epic M6 — GitHub **#10** را در issues ریپو تأیید کن).
 
