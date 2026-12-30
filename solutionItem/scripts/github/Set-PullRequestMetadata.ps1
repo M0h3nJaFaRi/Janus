@@ -330,7 +330,7 @@ $Presets = @{
     'M6-B5' = @{
         Milestone     = $null
         Labels        = @(
-            'type:test', 'type:docs', 'area:collaboration', 'area:budgeting', 'area:reporting', 'area:security',
+            'type:test', 'type:docs', 'area:collaboration', 'area:budgeting', 'area:reporting',
             'priority:p2-medium', 'status:in-review'
         )
         ProjectArea   = 'Collaboration'
