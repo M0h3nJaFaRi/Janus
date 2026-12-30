@@ -338,7 +338,7 @@ $Presets = @{
         ProjectStatus = 'In Review'
     }
     'M7-B1' = @{
-        Milestone     = 'M7 — Advanced'
+        Milestone     = 'M7 — Production Readiness'
         Labels        = @(
             'type:feat', 'type:docs', 'type:test', 'area:assets', 'area:reporting', 'area:ledger',
             'area: domain', 'area: application', 'area: api', 'host: api',
@@ -348,7 +348,7 @@ $Presets = @{
         ProjectStatus = 'In Review'
     }
     'M7-B2' = @{
-        Milestone     = 'M7 — Advanced'
+        Milestone     = 'M7 — Production Readiness'
         Labels        = @(
             'type:feat', 'type:docs', 'type:test', 'area:ledger', 'area:reporting', 'area:platform',
             'area: domain', 'area: application', 'area: api', 'host: api',
@@ -358,7 +358,7 @@ $Presets = @{
         ProjectStatus = 'In Review'
     }
     'M7-B3' = @{
-        Milestone     = 'M7 — Advanced'
+        Milestone     = 'M7 — Production Readiness'
         Labels        = @('type:docs', 'area:platform', 'priority:p3-low', 'status:in-review')
         ProjectArea   = 'Platform'
         ProjectStatus = 'In Review'
