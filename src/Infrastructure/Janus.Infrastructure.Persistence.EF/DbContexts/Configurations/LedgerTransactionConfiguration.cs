@@ -1,6 +1,7 @@
 using Janus.Domain.Models.Core.Aggregate.JournalEntries;
 using Janus.Domain.Models.Core.Aggregate.LedgerTransactions;
 using Janus.Domain.Models.Core.Aggregate.Ledgers;
+using Janus.Domain.Models.Core.Aggregate.Projects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -78,6 +79,15 @@ internal sealed class LedgerTransactionConfiguration : JanusConfiguration<Ledger
       .HasMaxLength(500)
       .HasColumnType("varchar(500)")
       .IsRequired(false);
+
+    builder.Property(x => x.ProjectId)
+      .HasColumnName("project_id")
+      .HasColumnOrder(order.Next())
+      .HasColumnType("binary(16)")
+      .HasConversion(
+        g => g.HasValue ? g.Value.ToByteArray() : null,
+        b => b == null ? null : new Guid(b))
+      .IsRequired(false);
   }
 
   protected override void ConfigureForeignKeys(EntityTypeBuilder<LedgerTransaction> builder, ColumnOrder order)
@@ -105,6 +115,12 @@ internal sealed class LedgerTransactionConfiguration : JanusConfiguration<Ledger
       .HasConstraintName("fk_ledger_transaction_journal_entry_id")
       .OnDelete(DeleteBehavior.Restrict);
 
+    builder.HasOne<LedgerProject>()
+      .WithMany()
+      .HasForeignKey(x => x.ProjectId)
+      .HasConstraintName("fk_ledger_transaction_project_id")
+      .OnDelete(DeleteBehavior.SetNull);
+
     builder.HasMany<LedgerTransactionCategorySplit>("_categorySplits")
       .WithOne()
       .HasForeignKey(x => x.LedgerTransactionId)
@@ -124,6 +140,7 @@ internal sealed class LedgerTransactionConfiguration : JanusConfiguration<Ledger
     builder.HasIndex(x => x.JournalEntryId).HasDatabaseName("ix_ledger_transaction_journal_entry_id");
     builder.HasIndex(x => new { x.LedgerId, x.OccurredOn }).HasDatabaseName("ix_ledger_transaction_ledger_id_occurred_on");
     builder.HasIndex(x => new { x.LedgerId, x.Kind, x.OccurredOn }).HasDatabaseName("ix_ledger_transaction_ledger_id_kind_occurred_on");
+    builder.HasIndex(x => new { x.LedgerId, x.ProjectId }).HasDatabaseName("ix_ledger_transaction_ledger_id_project_id");
   }
 
   protected override void ConfigureIgnoredProperties(EntityTypeBuilder<LedgerTransaction> builder)

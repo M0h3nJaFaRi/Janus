@@ -29,6 +29,9 @@ using Janus.Domain.Models.Core.Aggregate.LedgerTransactions;
 using Janus.Domain.Models.Core.Aggregate.Ledgers;
 using Janus.Domain.Models.Core.Aggregate.Counterparties;
 using Janus.Domain.Models.Core.Aggregate.ExpenseShares;
+using Janus.Domain.Models.Core.Aggregate.Planning;
+using Janus.Domain.Models.Core.Aggregate.Projects;
+using Janus.Domain.Models.Core.Aggregate.Reporting;
 using Janus.Domain.Models.Core.Aggregate.Payees;
 using Janus.Domain.Models.Core.Aggregate.Payees.Entities;
 using Janus.Domain.Models.Core.Aggregate.SavedSearches;
@@ -171,6 +174,12 @@ public sealed class JanusDbContext : BaseDbContext
     public DbSet<LedgerCounterparty> LedgerCounterparties => Set<LedgerCounterparty>();
 
     public DbSet<CounterpartyLoanEntry> CounterpartyLoanEntries => Set<CounterpartyLoanEntry>();
+
+    public DbSet<LedgerProject> LedgerProjects => Set<LedgerProject>();
+
+    public DbSet<PlanningWishlistItem> PlanningWishlistItems => Set<PlanningWishlistItem>();
+
+    public DbSet<LedgerFinancialSummary> LedgerFinancialSummaries => Set<LedgerFinancialSummary>();
 
     public DbSet<LedgerPayee> LedgerPayees => Set<LedgerPayee>();
 

@@ -49,6 +49,9 @@ public sealed class LedgerTransaction : AggregateRoot<Guid>, ILedgerScoped
     /// <summary>Optional user memo.</summary>
     public string? Memo { get; private set; }
 
+    /// <summary>Optional project/trip/event link (PRJ-01).</summary>
+    public Guid? ProjectId { get; private set; }
+
     /// <summary>Category allocation lines.</summary>
     public IReadOnlyList<LedgerTransactionCategorySplit> CategorySplits => _categorySplits;
 
@@ -99,6 +102,17 @@ public sealed class LedgerTransaction : AggregateRoot<Guid>, ILedgerScoped
     /// <summary>
     /// Updates user memo without touching journal posting (LED-14 / LED-15).
     /// </summary>
+    /// <summary>Assigns or clears the project link without changing journal posting.</summary>
+    public void AssignProject(Guid? projectId, ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
+    {
+        if (ProjectId == projectId)
+            return;
+
+        ProjectId = projectId;
+        Touch(modifiedBy);
+        RaiseDomainEvent(new LedgerTransactionEditedEvent(LedgerId, Id, DomainEventTiming.Resolve(occurredAtUtc)));
+    }
+
     public void UpdateMemo(string? memo, ulong? modifiedBy = null, DateTimeOffset occurredAtUtc = default)
     {
         var trimmed = string.IsNullOrWhiteSpace(memo) ? null : memo.Trim();

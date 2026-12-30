@@ -94,5 +94,6 @@ public sealed class LedgerTransactionSearchReadModel(JanusDbContext db) : ILedge
             transaction.CurrencyCode,
             transaction.PrimaryAccountId,
             transaction.CounterAccountId,
-            transaction.Memo);
+            transaction.Memo,
+            transaction.ProjectId);
 }

@@ -17,5 +17,6 @@ internal static class LedgerTransactionMapping
       transaction.CurrencyCode,
       transaction.PrimaryAccountId,
       transaction.CounterAccountId,
-      transaction.Memo);
+      transaction.Memo,
+      transaction.ProjectId);
 }
