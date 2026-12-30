@@ -23,6 +23,7 @@ using Janus.Domain.Models.Core.Aggregate.Assets.Repository;
 using Janus.Domain.Models.Core.Aggregate.Accounts.Repository;
 using Janus.Domain.Models.Core.Aggregate.JournalEntries.Repository;
 using Janus.Domain.Models.Core.Aggregate.Categories.Repository;
+using Janus.Domain.Models.Core.Aggregate.CustomFields.Repository;
 using Janus.Domain.Models.Core.Aggregate.Ingestion.Repository;
 using Janus.Domain.Models.Core.Aggregate.BudgetMonthLocks.Repository;
 using Janus.Domain.Models.Core.Aggregate.LedgerLiabilityProfiles.Repository;
@@ -190,6 +191,8 @@ public static class DependencyInjection
         services.AddScoped<ILedgerTransactionSearchReadModel, LedgerTransactionSearchReadModel>();
         services.AddScoped<ITransactionCategoryRepository, TransactionCategoryRepository>();
         services.AddScoped<ITransactionTagRepository, TransactionTagRepository>();
+        services.AddScoped<ILedgerCustomFieldDefinitionRepository, LedgerCustomFieldDefinitionRepository>();
+        services.AddScoped<ILedgerCustomFieldValueRepository, LedgerCustomFieldValueRepository>();
         services.AddScoped<ILedgerTransactionClassificationRepository, LedgerTransactionClassificationRepository>();
         services.AddScoped<IImportProfileRepository, ImportProfileRepository>();
         services.AddScoped<IImportRowFingerprintRepository, ImportRowFingerprintRepository>();
@@ -202,6 +205,7 @@ public static class DependencyInjection
         services.AddScoped<IJanusUnitOfWork, JanusUnitOfWork>();
         services.TryAddScoped<IPostedJournalEntryReader, PostedJournalEntryReader>();
         services.AddScoped<ILedgerReportReadModel, LedgerReportReadModel>();
+        services.AddScoped<ICustomReportReadModel, CustomReportReadModel>();
         services.AddScoped<Janus.Application.Assets.Ports.IInvestmentAnalyticsReadModel, Read.Assets.InvestmentAnalyticsReadModel>();
         services.AddScoped<IBudgetPeriodComparisonReadModel, BudgetPeriodComparisonReadModel>();
         services.AddScoped<ILedgerIdEnumerator, LedgerIdEnumerator>();
