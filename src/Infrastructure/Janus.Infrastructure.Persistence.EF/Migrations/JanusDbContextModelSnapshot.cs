@@ -2955,6 +2955,220 @@ namespace Janus.Infrastructure.Persistence.EF.Migrations
                     b.ToTable("ledger_counterparty", (string)null);
                 });
 
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.CustomFields.LedgerCustomFieldDefinition", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<byte>("AppliesTo")
+                        .HasColumnType("tinyint unsigned")
+                        .HasColumnName("applies_to")
+                        .HasColumnOrder(4)
+                        .HasComment("Target entity kind.");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(7)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(8)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(11)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(12)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(6)
+                        .HasComment("Owning ledger.");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(9)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(10)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)")
+                        .HasColumnName("name")
+                        .HasColumnOrder(2)
+                        .HasComment("Display name unique per ledger.");
+
+                    b.Property<string>("SelectOptionsJson")
+                        .IsRequired()
+                        .HasColumnType("varchar(2048)")
+                        .HasColumnName("select_options_json")
+                        .HasColumnOrder(5)
+                        .HasComment("JSON array of SingleSelect option keys.");
+
+                    b.Property<byte>("ValueType")
+                        .HasColumnType("tinyint unsigned")
+                        .HasColumnName("value_type")
+                        .HasColumnOrder(3)
+                        .HasComment("Typed storage discriminator.");
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(13)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ledger_custom_field_definition");
+
+                    b.HasIndex("LedgerId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ledger_custom_field_definition_ledger_id_name");
+
+                    b.ToTable("ledger_custom_field_definition", (string)null);
+                });
+
+            modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.CustomFields.LedgerCustomFieldValue", b =>
+                {
+                    b.Property<byte[]>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("id")
+                        .HasColumnOrder(1)
+                        .HasComment("Primary key.");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at")
+                        .HasColumnOrder(10)
+                        .HasComment("Record creation date and time in UTC.");
+
+                    b.Property<ulong?>("CreatedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("created_by")
+                        .HasColumnOrder(11)
+                        .HasComment("Identifier of the user who created the record.");
+
+                    b.Property<byte[]>("DefinitionId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("definition_id")
+                        .HasColumnOrder(8)
+                        .HasComment("Field definition.");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("deleted_at")
+                        .HasColumnOrder(14)
+                        .HasComment("Record soft deletion date and time in UTC.");
+
+                    b.Property<ulong?>("DeletedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("deleted_by")
+                        .HasColumnOrder(15)
+                        .HasComment("Identifier of the user who deleted the record.");
+
+                    b.Property<byte[]>("LedgerId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_id")
+                        .HasColumnOrder(7)
+                        .HasComment("Owning ledger.");
+
+                    b.Property<byte[]>("LedgerTransactionId")
+                        .IsRequired()
+                        .HasColumnType("BINARY(16)")
+                        .HasColumnName("ledger_transaction_id")
+                        .HasColumnOrder(9)
+                        .HasComment("Transaction receiving the value.");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at")
+                        .HasColumnOrder(12)
+                        .HasComment("Last record modification date and time in UTC.");
+
+                    b.Property<ulong?>("ModifiedBy")
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("modified_by")
+                        .HasColumnOrder(13)
+                        .HasComment("Identifier of the user who last modified the record.");
+
+                    b.Property<ulong?>("ValueBoolean")
+                        .HasColumnType("bit(1)")
+                        .HasColumnName("value_boolean")
+                        .HasColumnOrder(4)
+                        .HasComment("Boolean value.");
+
+                    b.Property<DateOnly?>("ValueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("value_date")
+                        .HasColumnOrder(5)
+                        .HasComment("Date value.");
+
+                    b.Property<decimal?>("ValueNumber")
+                        .HasColumnType("decimal(28,8)")
+                        .HasColumnName("value_number")
+                        .HasColumnOrder(3)
+                        .HasComment("Numeric value.");
+
+                    b.Property<string>("ValueOptionKey")
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("value_option_key")
+                        .HasColumnOrder(6)
+                        .HasComment("SingleSelect option key.");
+
+                    b.Property<string>("ValueText")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("value_text")
+                        .HasColumnOrder(2)
+                        .HasComment("Text value.");
+
+                    b.Property<ulong>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint unsigned")
+                        .HasColumnName("row_version")
+                        .HasColumnOrder(16)
+                        .HasComment("Record version used for optimistic concurrency control.");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ledger_custom_field_value");
+
+                    b.HasIndex("LedgerId", "LedgerTransactionId")
+                        .HasDatabaseName("ix_ledger_custom_field_value_ledger_id_transaction_id");
+
+                    b.HasIndex("LedgerId", "DefinitionId", "LedgerTransactionId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ledger_custom_field_value_ledger_definition_transaction");
+
+                    b.ToTable("ledger_custom_field_value", (string)null);
+                });
+
             modelBuilder.Entity("Janus.Domain.Models.Core.Aggregate.ExchangeRates.ExchangeRate", b =>
                 {
                     b.Property<byte[]>("Id")

@@ -12,6 +12,7 @@ using Janus.Domain.Models.Core.Aggregate.Accounts;
 using Janus.Domain.Models.Core.Aggregate.JournalEntries;
 using Janus.Domain.Models.Core.Aggregate.JournalEntries.Entities;
 using Janus.Domain.Models.Core.Aggregate.Categories;
+using Janus.Domain.Models.Core.Aggregate.CustomFields;
 using Janus.Domain.Models.Core.Aggregate.Ingestion;
 using Janus.Domain.Models.Core.Aggregate.Ingestion.Entities;
 using Janus.Domain.Models.Core.Aggregate.BudgetMonthLocks;
@@ -190,6 +191,10 @@ public sealed class JanusDbContext : BaseDbContext
     public DbSet<LedgerBulkEditChange> LedgerBulkEditChanges => Set<LedgerBulkEditChange>();
 
     public DbSet<LedgerSavedSearchFilter> LedgerSavedSearchFilters => Set<LedgerSavedSearchFilter>();
+
+    public DbSet<LedgerCustomFieldDefinition> LedgerCustomFieldDefinitions => Set<LedgerCustomFieldDefinition>();
+
+    public DbSet<LedgerCustomFieldValue> LedgerCustomFieldValues => Set<LedgerCustomFieldValue>();
 
     /// <inheritdoc />
     protected override Assembly ConfigurationsAssembly => typeof(JanusDbContext).Assembly;
