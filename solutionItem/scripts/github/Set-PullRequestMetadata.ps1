@@ -35,7 +35,8 @@ param(
         'M3-B1', 'M3-B2', 'M3-B3', 'M3-B4', 'M3-B5', 'M3-B6', 'M3-B7', 'M3-B8',
         'M4-B1', 'M4-B2', 'M4-B3', 'M4-B4', 'M4-B5', 'M4-B6', 'M4-B7', 'M4-B8',
         'M5-B1', 'M5-B2', 'M5-B3', 'M5-B4', 'M5-B5', 'M5-B6',
-        'M6-B1', 'M6-B2', 'M6-B3', 'M6-B4', 'M6-B5'
+        'M6-B1', 'M6-B2', 'M6-B3', 'M6-B4', 'M6-B5',
+        'M7-B1', 'M7-B2', 'M7-B3'
     )]
     [string]$Preset,
 
@@ -334,6 +335,32 @@ $Presets = @{
             'priority:p2-medium', 'status:in-review'
         )
         ProjectArea   = 'Collaboration'
+        ProjectStatus = 'In Review'
+    }
+    'M7-B1' = @{
+        Milestone     = 'M7 — Advanced'
+        Labels        = @(
+            'type:feat', 'type:docs', 'type:test', 'area:assets', 'area:reporting', 'area:ledger',
+            'area: domain', 'area: application', 'area: api', 'host: api',
+            'priority:p2-medium', 'status:in-review'
+        )
+        ProjectArea   = 'Assets'
+        ProjectStatus = 'In Review'
+    }
+    'M7-B2' = @{
+        Milestone     = 'M7 — Advanced'
+        Labels        = @(
+            'type:feat', 'type:docs', 'type:test', 'area:ledger', 'area:reporting', 'area:platform',
+            'area: domain', 'area: application', 'area: api', 'host: api',
+            'priority:p2-medium', 'status:in-review'
+        )
+        ProjectArea   = 'Platform'
+        ProjectStatus = 'In Review'
+    }
+    'M7-B3' = @{
+        Milestone     = 'M7 — Advanced'
+        Labels        = @('type:docs', 'area:platform', 'priority:p3-low', 'status:in-review')
+        ProjectArea   = 'Platform'
         ProjectStatus = 'In Review'
     }
 }
