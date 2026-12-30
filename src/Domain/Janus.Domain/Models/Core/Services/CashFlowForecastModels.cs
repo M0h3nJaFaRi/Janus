@@ -19,6 +19,9 @@ public enum CashFlowSourceKind : byte
     ObligationSingleDue = 1,
     RecurringOccurrence = 2,
     BudgetEnvelope = 3,
+
+    /// <summary>Ephemeral what-if adjustment (PLN-06); never persisted.</summary>
+    WhatIfAdjustment = 4,
 }
 
 /// <summary>Normalized input row for <see cref="CashFlowForecastEngine"/>.</summary>

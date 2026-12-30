@@ -38,6 +38,10 @@ public static class DeterministicJobIdempotency
     public static Guid ForDepositInterestAccrual(DateOnly asOfDate) =>
         HashGuid($"deposit-interest-accrual:{asOfDate:yyyy-MM-dd}");
 
+    /// <summary>One financial summary generation sweep per UTC civil day.</summary>
+    public static Guid ForFinancialSummaryGeneration(DateOnly asOfDate) =>
+        HashGuid($"financial-summary-generation:{asOfDate:yyyy-MM-dd}");
+
     private static Guid HashGuid(string payload)
     {
         var bytes = Encoding.UTF8.GetBytes(payload);

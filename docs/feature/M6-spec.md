@@ -1,6 +1,6 @@
 # M6 — Collaboration & planning (specification)
 
-> **Status:** In progress — **B3** delivered (M6-T4 / CPT-04).  
+> **Status:** In progress — **B4** in flight (M6-T5..T8: PRJ-01, PLN, BUD-10/11, RPT-10/11). **B3** delivered (M6-T4 / CPT-04).  
 > **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M6-collaboration-planning.md`](../../prompts/M6-collaboration-planning.md), [ADR 0017](../adr/0017-ledger-member-permission-matrix.md).
 
 ## 1. Purpose
@@ -12,11 +12,8 @@ Shared ledgers, interpersonal loan tracking, expense splitting, projects, read-o
 | **B1** | M6-T1, M6-T2 | CPT-01, CPT-03 (foundation) | ADR 0017; permission enum + matrix; counterparty + loan entry domain, API, migration |
 | **B2** | M6-T3 | CPT-02, CPT-03, IDN-03 | Email invitations, accept flow; `LedgerMembership` + matrix on handlers; UI permission catalog endpoint |
 | **B3** | M6-T4 | CPT-04 | Expense shares, rational ratios, net balances, minimal-transfer settle-up plan, settlement recording |
-| **B4** | M6-T5 | PRJ-01 | Projects / trips |
-| **B5** | M6-T6 | PLN-01..06 | Planning read models |
-| **B6** | M6-T7 | BUD-10, BUD-11 | Rebalancing suggestions, age of money |
-| **B7** | M6-T8 | RPT-10, RPT-11 | Health score, summary jobs |
-| **B8** | M6-T9 | — | Exhaustive permission + formula parity tests |
+| **B4** | M6-T5, T6, T7, T8 | PRJ-01, PLN-01..06, BUD-10/11, RPT-10/11 | Projects, planning read APIs, budget insights, health score + summary job |
+| **B5** | M6-T9 | — | Exhaustive permission + formula parity tests |
 
 **GitHub epic:** #10 (verify in repo issues).
 
@@ -64,9 +61,27 @@ Shared ledgers, interpersonal loan tracking, expense splitting, projects, read-o
 
 `/ledgers/{ledgerId}/collaboration/expense-shares`
 
-## 6–10. Later batches (outline)
+## 6. Projects (B4, PRJ-01)
 
-- **B4:** `project_id` on transactions, project budgets.
-- **B5:** Safe-to-spend, simulators, what-if (no persistence).
-- **B6–B7:** BUD-10/11, RPT-10/11 jobs and DTOs.
-- **B8:** Cross-cutting test gate for permissions and formulas.
+- **`ledger_project`**, optional **`project_id`** on `ledger_transaction`.
+- APIs under `/ledgers/{ledgerId}/projects` (CRUD, rollup, assign transaction).
+
+## 7. Planning read models (B4, PLN-01..06)
+
+- Domain calculators: safe-to-spend, loan amortization, debt payoff, irregular income smoothing, what-if (no persistence except wishlist).
+- **`planning_wishlist_item`** for PLN-04.
+- APIs under `/ledgers/{ledgerId}/planning/...`.
+
+## 8. Budget insights (B4, BUD-10, BUD-11)
+
+- Rebalancing suggestions from period allocations vs activity; age-of-money FIFO.
+- `/ledgers/{ledgerId}/budgeting/insights/...`.
+
+## 9. Health score & summaries (B4, RPT-10, RPT-11)
+
+- Weighted **`FinancialHealthScoreCalculator`** breakdown via API.
+- **`ledger_financial_summary`** + scheduler job `FinancialSummaryGenerationJob`.
+
+## 10. Later batch
+
+- **B5 (M6-T9):** Cross-cutting permission and formula parity tests.

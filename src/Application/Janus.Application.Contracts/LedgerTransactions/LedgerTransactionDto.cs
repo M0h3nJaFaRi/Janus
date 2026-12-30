@@ -12,4 +12,5 @@ public sealed record LedgerTransactionDto(
   string CurrencyCode,
   ulong PrimaryAccountId,
   ulong CounterAccountId,
-  string? Memo);
+  string? Memo,
+  Guid? ProjectId);

@@ -31,6 +31,8 @@ public static class DependencyInjection
             ?? new WebhookOutboxJobOptions();
         var depositInterestOptions = configuration.GetSection(DepositInterestAccrualJobOptions.SectionName).Get<DepositInterestAccrualJobOptions>()
             ?? new DepositInterestAccrualJobOptions();
+        var financialSummaryOptions = configuration.GetSection(FinancialSummaryJobOptions.SectionName).Get<FinancialSummaryJobOptions>()
+            ?? new FinancialSummaryJobOptions();
 
         var quartzOptions = configuration.GetSection(QuartzSchedulerOptions.SectionName).Get<QuartzSchedulerOptions>()
             ?? new QuartzSchedulerOptions();
@@ -49,6 +51,8 @@ public static class DependencyInjection
             .Bind(configuration.GetSection(WebhookOutboxJobOptions.SectionName));
         services.AddOptions<DepositInterestAccrualJobOptions>()
             .Bind(configuration.GetSection(DepositInterestAccrualJobOptions.SectionName));
+        services.AddOptions<FinancialSummaryJobOptions>()
+            .Bind(configuration.GetSection(FinancialSummaryJobOptions.SectionName));
 
         services.AddQuartz(q =>
         {
@@ -164,6 +168,19 @@ public static class DependencyInjection
                     .ForJob(DepositInterestAccrualJob.JobIdentity)
                     .WithIdentity(DepositInterestAccrualJob.TriggerIdentity)
                     .WithCronSchedule(depositInterestOptions.CronUtc, x => x.InTimeZone(TimeZoneInfo.Utc)));
+            }
+
+            if (financialSummaryOptions.Enabled)
+            {
+                q.AddJob<FinancialSummaryGenerationJob>(opts => opts
+                    .WithIdentity(FinancialSummaryGenerationJob.JobIdentity)
+                    .UsingJobData("lockSeconds", financialSummaryOptions.LockSeconds)
+                    .StoreDurably());
+
+                q.AddTrigger(opts => opts
+                    .ForJob(FinancialSummaryGenerationJob.JobIdentity)
+                    .WithIdentity(FinancialSummaryGenerationJob.TriggerIdentity)
+                    .WithCronSchedule(financialSummaryOptions.CronUtc, x => x.InTimeZone(TimeZoneInfo.Utc)));
             }
         });
 
