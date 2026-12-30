@@ -35,7 +35,7 @@ param(
         'M3-B1', 'M3-B2', 'M3-B3', 'M3-B4', 'M3-B5', 'M3-B6', 'M3-B7', 'M3-B8',
         'M4-B1', 'M4-B2', 'M4-B3', 'M4-B4', 'M4-B5', 'M4-B6', 'M4-B7', 'M4-B8',
         'M5-B1', 'M5-B2', 'M5-B3', 'M5-B4', 'M5-B5', 'M5-B6',
-        'M6-B1', 'M6-B2', 'M6-B3', 'M6-B4'
+        'M6-B1', 'M6-B2', 'M6-B3', 'M6-B4', 'M6-B5'
     )]
     [string]$Preset,
 
@@ -322,6 +322,15 @@ $Presets = @{
         Labels        = @(
             'type:feat', 'type:docs', 'type:test', 'area:collaboration', 'area:budgeting', 'area:reporting',
             'area: application', 'area: database', 'area: api', 'host: api', 'host: scheduler',
+            'priority:p2-medium', 'status:in-review'
+        )
+        ProjectArea   = 'Collaboration'
+        ProjectStatus = 'In Review'
+    }
+    'M6-B5' = @{
+        Milestone     = $null
+        Labels        = @(
+            'type:test', 'type:docs', 'area:collaboration', 'area:budgeting', 'area:reporting',
             'priority:p2-medium', 'status:in-review'
         )
         ProjectArea   = 'Collaboration'

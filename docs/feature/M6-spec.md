@@ -1,6 +1,6 @@
 # M6 — Collaboration & planning (specification)
 
-> **Status:** In progress — **B4** in flight (M6-T5..T8: PRJ-01, PLN, BUD-10/11, RPT-10/11). **B3** delivered (M6-T4 / CPT-04).  
+> **Status:** **Complete** after **B5** (M6-T9 tests) merges — implementation batches B1–B5 delivered (#10).  
 > **Authoritative rules:** [`PROJECT_RULES.md`](../../PROJECT_RULES.md), [`00-context.md`](../../00-context.md), [`prompts/M6-collaboration-planning.md`](../../prompts/M6-collaboration-planning.md), [ADR 0017](../adr/0017-ledger-member-permission-matrix.md).
 
 ## 1. Purpose
@@ -23,7 +23,7 @@ Shared ledgers, interpersonal loan tracking, expense splitting, projects, read-o
 - **`LedgerPermissionMatrix.IsAllowed`** — authoritative role × permission table.
 - **`LedgerPermissionCatalog.ForRole`** — effective permission list for UI (`GetMyLedgerPermissionsQuery`).
 - **Application:** `LedgerMembership.RequirePermissionAsync` / `RequireReadAsync` / `RequireWriteAsync`.
-- **Tests:** `LedgerPermissionMatrixTests`, `LedgerPermissionCatalogTests`.
+- **Tests:** `LedgerPermissionMatrixTests`, `LedgerPermissionCatalogParityTests`, `M6UseCasePermissionCatalog` + `M6CollaborationPlanningAuthorizationTests`, formula worked examples in `M6FormulaWorkedExamplesTests`.
 
 ## 3. Shared ledger & invitations (B2, CPT-02)
 
